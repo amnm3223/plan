@@ -122,6 +122,10 @@
 
       <!-- 右側アクション -->
       <div class="flex items-center gap-2">
+        <button type="button" onclick="exportBackupJson()" title="他の端末に引き継ぐための全データ保存" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden md:inline">データ保存</span>
+        </button>
         <button type="button" onclick="exportToExcel()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 transition-all">
           <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Excel出力</span>
@@ -656,6 +660,36 @@
             <span id="uploaded-template-name" class="text-xs text-emerald-700 font-medium">標準週指導計画フォーマットを使用中</span>
           </div>
         </div>
+
+        <!-- 端末間データ引き継ぎ・バックアップ（GitHub Pages / スマホ・PC連携用） -->
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-indigo-950 font-bold text-sm">
+              <i data-lucide="smartphone" class="w-4 h-4 text-indigo-600"></i>
+              <span>端末間のデータ引き継ぎ・自動保存管理</span>
+            </div>
+            <span id="last-saved-indicator" class="text-[11px] font-bold text-indigo-700 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">自動保存：有効</span>
+          </div>
+          <p class="text-xs text-indigo-900 leading-relaxed">
+            入力・編集した内容は<strong>この端末のブラウザに自動保存</strong>されるため、スマホでページを閉じても次回そのまま続きから開けます。<br>
+            別のスマホやPCで作業したい場合は、下の<strong>「全データをファイルに保存」</strong>で書き出したファイル（.json）を別端末で読み込んでください。
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" onclick="exportBackupJson()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-colors">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>全データをファイルに保存（.json）</span>
+            </button>
+            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-indigo-300 text-xs font-bold text-indigo-800 hover:bg-indigo-100/60 transition-colors">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>別端末の保存データを読み込む</span>
+              <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJson(this)" />
+            </label>
+            <button type="button" onclick="resetAllSavedData()" class="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-rose-200 text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>初期状態にリセット</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -799,52 +833,55 @@
        ========================================== -->
   <script>
     // ==========================================
-    // 1. マスターデータ定義（書写は国語に含む／打ち切り科目あり）
+    // 1. 教科マスター（書写は国語に含む／打ち切り・行事対応）
     // ==========================================
     const SUBJECTS = [
-      { id: 'kokugo',    name: '国語',     subNote: '書写含む', bg: 'bg-rose-50',    border: 'border-rose-200',    text: 'text-rose-700',    badge: 'bg-rose-100 text-rose-800',       baseHours: 129, targetHours: 136.7 },
-      { id: 'shakai',    name: '社会',     subNote: '',         bg: 'bg-amber-50',   border: 'border-amber-200',   text: 'text-amber-800',   badge: 'bg-amber-100 text-amber-800',     baseHours: 38,  targetHours: 39.0 },
-      { id: 'sansu',     name: '算数',     subNote: '',         bg: 'bg-sky-50',     border: 'border-sky-200',     text: 'text-sky-700',     badge: 'bg-sky-100 text-sky-800',         baseHours: 95,  targetHours: 97.6 },
-      { id: 'rika',      name: '理科',     subNote: '',         bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700', badge: 'bg-emerald-100 text-emerald-800', baseHours: 49,  targetHours: 50.2 },
-      { id: 'ongaku',    name: '音楽',     subNote: '',         bg: 'bg-purple-50',  border: 'border-purple-200',  text: 'text-purple-700',  badge: 'bg-purple-100 text-purple-800',   baseHours: 33,  targetHours: 33.5 },
-      { id: 'zuko',      name: '図工',     subNote: '',         bg: 'bg-orange-50',  border: 'border-orange-200',  text: 'text-orange-700',  badge: 'bg-orange-100 text-orange-800',   baseHours: 33,  targetHours: 33.5 },
-      { id: 'taiiku',    name: '体育',     subNote: '',         bg: 'bg-lime-50',    border: 'border-lime-200',    text: 'text-lime-800',    badge: 'bg-lime-100 text-lime-800',       baseHours: 57,  targetHours: 58.6 },
-      { id: 'gaikokugo', name: '外国語活動', subNote: '',       bg: 'bg-indigo-50',  border: 'border-indigo-200',  text: 'text-indigo-700',  badge: 'bg-indigo-100 text-indigo-800',   baseHours: 19,  targetHours: 19.5 },
-      { id: 'doutoku',   name: '道徳',     subNote: '',         bg: 'bg-teal-50',    border: 'border-teal-200',    text: 'text-teal-700',    badge: 'bg-teal-100 text-teal-800',       baseHours: 19,  targetHours: 19.5 },
-      { id: 'sogo',      name: '総合',     subNote: '',         bg: 'bg-cyan-50',    border: 'border-cyan-200',    text: 'text-cyan-700',    badge: 'bg-cyan-100 text-cyan-800',       baseHours: 38,  targetHours: 39.0 },
-      { id: 'gakkatu',   name: '学活',     subNote: '',         bg: 'bg-fuchsia-50', border: 'border-fuchsia-200', text: 'text-fuchsia-700', badge: 'bg-fuchsia-100 text-fuchsia-800', baseHours: 19,  targetHours: 19.5 },
-      { id: 'gyoji',     name: '行事',     subNote: '',         bg: 'bg-slate-100',  border: 'border-slate-300',   text: 'text-slate-700',   badge: 'bg-slate-200 text-slate-800',     baseHours: 1,   targetHours: 0 },
-      { id: 'uchikiri',  name: '打ち切り', subNote: 'カット時数', bg: 'bg-zinc-100',   border: 'border-zinc-300',    text: 'text-zinc-700',    badge: 'bg-zinc-200 text-zinc-800',       baseHours: 2,   targetHours: 0 }
+      { id: 'kokugo', name: '国語', subNote: '書写含む', bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-800', badge: 'bg-rose-100 text-rose-800', baseHours: 134, targetHours: 136.7 },
+      { id: 'shakai', name: '社会', bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800', badge: 'bg-amber-100 text-amber-800', baseHours: 40, targetHours: 39 },
+      { id: 'sansu', name: '算数', bg: 'bg-sky-50', border: 'border-sky-200', text: 'text-sky-800', badge: 'bg-sky-100 text-sky-800', baseHours: 100, targetHours: 97.6 },
+      { id: 'rika', name: '理科', bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-800', badge: 'bg-emerald-100 text-emerald-800', baseHours: 52, targetHours: 50.2 },
+      { id: 'ongaku', name: '音楽', bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-800', badge: 'bg-purple-100 text-purple-800', baseHours: 35, targetHours: 33.5 },
+      { id: 'zuko', name: '図工', bg: 'bg-orange-50', border: 'border-orange-200', text: 'text-orange-800', badge: 'bg-orange-100 text-orange-800', baseHours: 35, targetHours: 33.5 },
+      { id: 'taiiku', name: '体育', bg: 'bg-teal-50', border: 'border-teal-200', text: 'text-teal-800', badge: 'bg-teal-100 text-teal-800', baseHours: 60, targetHours: 58.6 },
+      { id: 'gaikokugo', name: '外国語活動', bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-800', badge: 'bg-indigo-100 text-indigo-800', baseHours: 20, targetHours: 19.5 },
+      { id: 'doutoku', name: '道徳', bg: 'bg-pink-50', border: 'border-pink-200', text: 'text-pink-800', badge: 'bg-pink-100 text-pink-800', baseHours: 20, targetHours: 19.5 },
+      { id: 'sogo', name: '総合', bg: 'bg-lime-50', border: 'border-lime-200', text: 'text-lime-800', badge: 'bg-lime-100 text-lime-800', baseHours: 40, targetHours: 39 },
+      { id: 'gakkatsu', name: '学活', bg: 'bg-cyan-50', border: 'border-cyan-200', text: 'text-cyan-800', badge: 'bg-cyan-100 text-cyan-800', baseHours: 20, targetHours: 19.5 },
+      { id: 'gyoji', name: '行事', bg: 'bg-yellow-50', border: 'border-yellow-200', text: 'text-yellow-800', badge: 'bg-yellow-100 text-yellow-800', baseHours: 1, targetHours: 0 },
+      { id: 'uchikiri', name: '打ち切り', bg: 'bg-zinc-100', border: 'border-zinc-300', text: 'text-zinc-700', badge: 'bg-zinc-200 text-zinc-800', baseHours: 0, targetHours: 0 }
     ];
 
-    // 初期単元マスターデータ（書写は国語の単元・指導内容として内包／type: 'regular' | 'module'）
+    function getSubject(id) {
+      return SUBJECTS.find(s => s.id === id) || null;
+    }
+
+    // ==========================================
+    // 2. 初期サンプルデータ（単元マスター・A/B基本時間割・アプリ状態）
+    // ==========================================
     let unitsData = [
       {
-        id: 'u-mod-kokugo-1',
+        id: 'u-kokugo-1',
         subjectId: 'kokugo',
-        type: 'module',
-        title: '朝モジュール：漢字・語彙トレーニング',
+        type: 'regular',
+        title: '手紙の書き方（書写含む）',
         lessons: [
-          '新出漢字の読み練習①',
-          '新出漢字の書き取り練習②',
-          '同音異義語・熟語の意味調べ',
-          '主語と述語を見つける練習',
-          '視写トレーニング（短文）',
-          '漢字小テスト・ふり返り'
+          '手紙の組み立てを知る',
+          '伝えたいことをメモに書き出す',
+          'あて名の書き方を知る（書写・硬筆）',
+          'はがきに清書する（書写・硬筆）',
+          '書いた手紙を読み合う'
         ]
       },
       {
-        id: 'u-mod-sansu-1',
-        subjectId: 'sansu',
-        type: 'module',
-        title: '朝モジュール：計算スピード＆基礎定着',
+        id: 'u-kokugo-shosha',
+        subjectId: 'kokugo',
+        type: 'regular',
+        title: '書写（毛筆）：はらいの書き方',
         lessons: [
-          '100ます計算（たし算・ひき算）',
-          'かけ算の筆算フラッシュ練習',
-          'あまりのあるわり算プリント',
-          '大きな数のしくみ復習ドリル',
-          '長さ・かさ・重さの単位換算',
-          '計算力チェックテスト'
+          '左はらいの筆使いを確かめる',
+          '「大」の文字を練習する',
+          '右はらいの筆使いを確かめる',
+          '「木」を清書して振り返る'
         ]
       },
       {
@@ -864,47 +901,7 @@
           '球の直径をはかる',
           '練習問題',
           'たしかめ問題',
-          'ふり返り'
-        ]
-      },
-      {
-        id: 'u-sansu-2',
-        subjectId: 'sansu',
-        type: 'regular',
-        title: '三角形を調べよう',
-        lessons: [
-          'いろいろな三角形を仲間分けする',
-          '二等辺三角形と正三角形の性質',
-          'コンパスを使った三角形のかき方',
-          '三角形の角の大きさをくらべる',
-          'もようづくり・敷き詰め',
-          'たしかめ問題'
-        ]
-      },
-      {
-        id: 'u-kokugo-1',
-        subjectId: 'kokugo',
-        type: 'regular',
-        title: '手紙の書き方（書写を含む）',
-        lessons: [
-          '手紙の組み立てを知る',
-          '伝えたいことをメモに書き出す',
-          'あて名の書き方を知る【書写】',
-          'はがきの表書きを練習する【書写】',
-          '下書きをする',
-          '清書をして読み合う',
-          '毛筆：はらいの筆使い【書写】',
-          '毛筆：まとめの清書【書写】'
-        ]
-      },
-      {
-        id: 'u-kokugo-2',
-        subjectId: 'kokugo',
-        type: 'regular',
-        title: '書写：毛筆「曲がりとそり」',
-        lessons: [
-          '曲がりとそりの筆使いを知る【書写】',
-          '「元」の清書をする【書写】'
+          'ふりかえり'
         ]
       },
       {
@@ -913,10 +910,9 @@
         type: 'regular',
         title: '火事や事故からくらしを守る',
         lessons: [
-          '学校の消防設備を調べる',
-          '消防団の働きを知る',
-          '消防署の人の工夫を調べる',
-          '火事のまとめをする'
+          '地域の消防設備を調べる',
+          '消防署の働きを知る',
+          '火事をふせぐ工夫をまとめる'
         ]
       },
       {
@@ -926,55 +922,80 @@
         title: 'たねから育てる植物',
         lessons: [
           'たねをまく',
-          '芽が出たようすを観察する',
-          '葉のふえ方を調べる',
-          '花が咲いたようすを観察する'
+          '芽のようすを観察する',
+          '育ち方のきまりをまとめる'
         ]
       },
       {
         id: 'u-taiiku-1',
         subjectId: 'taiiku',
         type: 'regular',
-        title: 'なわとび・体つくり運動',
+        title: 'なわとび',
         lessons: [
           '前とびの回数をはかる',
           'あやとび・交差とび',
-          '二重とびに挑戦',
-          'リズムなわとび発表会'
+          '二重とびに挑戦'
+        ]
+      },
+      {
+        id: 'u-mod-sansu-1',
+        subjectId: 'sansu',
+        type: 'module',
+        title: '朝モジュール：計算スピードアップ',
+        lessons: [
+          '100ます計算（たし算）',
+          '100ます計算（ひき算）',
+          'あまりのあるわり算タイムアタック',
+          '大きな数のしくみ復習プリント',
+          '長さ・かさ単位変換ドリル',
+          '図形（円と球）フラッシュ問題'
+        ]
+      },
+      {
+        id: 'u-mod-kokugo-1',
+        subjectId: 'kokugo',
+        type: 'module',
+        title: '朝モジュール：新出漢字・語彙定着',
+        lessons: [
+          '3年新出漢字①（書き順チェック）',
+          '3年新出漢字②（熟語づくり）',
+          '反対の意味の言葉・似た意味の言葉',
+          'ローマ字読み書きドリル',
+          '漢字小テスト（50問挑戦）'
         ]
       }
     ];
 
-    // A週・B週の基本時間割（modules: 15分モジュール枠、3回で1コマ換算）
     let baseTimetables = {
       A: {
-        modules: ['', 'kokugo', 'sansu', 'kokugo', ''],
+        modules: { 0: '', 1: 'sansu', 2: 'kokugo', 3: 'sansu', 4: '' },
         1: ['kokugo', 'kokugo', 'kokugo', 'kokugo', 'kokugo'],
         2: ['sansu', 'sansu', 'sansu', 'sansu', 'sansu'],
-        3: ['taiiku', 'shakai', 'rika', 'taiiku', 'shakai'],
-        4: ['rika', 'zuko', 'zuko', 'kokugo', 'ongaku'],
-        5: ['ongaku', 'taiiku', 'gakkatu', 'ongaku', 'kokugo'],
-        6: ['sogo', 'sogo', 'doutoku', 'gaikokugo', '']
+        3: ['taiiku', 'shakai', 'rika', 'shakai', 'taiiku'],
+        4: ['rika', 'doutoku', 'zuko', 'zuko', 'rika'],
+        5: ['ongaku', 'taiiku', 'gakkatsu', 'ongaku', 'kokugo'],
+        6: ['sogo', '', 'gaikokugo', 'sogo', '']
       },
       B: {
-        modules: ['', 'sansu', 'kokugo', 'sansu', ''],
-        1: ['kokugo', 'sansu', 'kokugo', 'sansu', 'kokugo'],
-        2: ['sansu', 'kokugo', 'sansu', 'kokugo', 'sansu'],
-        3: ['shakai', 'taiiku', 'rika', 'shakai', 'taiiku'],
-        4: ['rika', 'zuko', 'zuko', 'doutoku', 'ongaku'],
-        5: ['ongaku', 'rika', 'gakkatu', 'gaikokugo', 'kokugo'],
-        6: ['sogo', 'sogo', '', 'sogo', '']
+        modules: { 0: '', 1: 'kokugo', 2: 'sansu', 3: 'kokugo', 4: '' },
+        1: ['sansu', 'kokugo', 'sansu', 'kokugo', 'sansu'],
+        2: ['kokugo', 'sansu', 'kokugo', 'sansu', 'kokugo'],
+        3: ['shakai', 'taiiku', 'rika', 'taiiku', 'shakai'],
+        4: ['rika', 'doutoku', 'ongaku', 'zuko', 'rika'],
+        5: ['gaikokugo', 'sogo', 'gakkatsu', 'zuko', 'kokugo'],
+        6: ['sogo', '', '', 'uchikiri', '']
       }
     };
 
-    // アプリ全体の状態管理
     const state = {
-      currentWeekIndex: 23, // 基準：第23週 (2026-10-19 月曜始まり)
-      baseMonday: new Date(2026, 9, 19),
+      currentWeekIndex: 23,
       maxPeriods: 6,
       selectedBrush: 'kokugo',
       editingPattern: 'A',
       startWeekPattern: 'A',
+      editingTarget: null,
+      editingEventDay: null,
+      currentEventType: 'event',
       editingUnitId: null,
       terms: {
         term1: { start: '2026-04-06', end: '2026-07-17' },
@@ -982,26 +1003,19 @@
         term3: { start: '2027-01-08', end: '2027-03-24' }
       },
       presetEvents: [
-        { id: 'pe-1', date: '2026-10-27', name: '避難訓練', gradeLabel: '全学年', type: 'event', startPeriod: 1, duration: 1 }
+        { id: 'pe-init-1', date: '2026-10-27', name: '避難訓練', gradeLabel: '全学年', type: 'event', startPeriod: 5, duration: 1 }
       ],
-      weeks: {},
-      editingTarget: null,
-      editingEventDay: null,
-      currentEventType: 'event'
+      weeks: {}
     };
 
-    // ==========================================
-    // 2. ユーティリティ＆日付・学期・モジュール判定関数
-    // ==========================================
-    function getSubject(id) {
-      return SUBJECTS.find(s => s.id === id) || null;
-    }
-
-    function getActiveModuleDays() {
-      const gradeEl = document.getElementById('setting-grade');
-      const grade = gradeEl ? parseInt(gradeEl.value, 10) : 3;
-      // 1・2年生は火(1)・水(2)、3〜6年生は火(1)・水(2)・木(3)
-      return grade <= 2 ? [1, 2] : [1, 2, 3];
+    // ユーティリティ関数群
+    function getWeekMonday(weekIndex) {
+      // 第23週 = 2026年10月19日(月) を基準に算出
+      const baseMonday = new Date(2026, 9, 19);
+      const diffDays = (weekIndex - 23) * 7;
+      const result = new Date(baseMonday);
+      result.setDate(baseMonday.getDate() + diffDays);
+      return result;
     }
 
     function formatDateYMD(dateObj) {
@@ -1011,51 +1025,54 @@
       return `${y}-${m}-${d}`;
     }
 
-    function getWeekMonday(weekIndex) {
-      const diffWeeks = weekIndex - 23;
-      const d = new Date(state.baseMonday);
-      d.setDate(d.getDate() + diffWeeks * 7);
-      return d;
+    function formatJapaneseDate(dateObj) {
+      const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
+      return `${dateObj.getMonth() + 1}月${dateObj.getDate()}日(${dayNames[dateObj.getDay()]})`;
     }
 
-    function formatJapaneseDate(dateObj, withDay = true) {
-      const days = ['日', '月', '火', '水', '木', '金', '土'];
-      const m = dateObj.getMonth() + 1;
-      const d = dateObj.getDate();
-      return withDay ? `${m}月${d}日(${days[dateObj.getDay()]})` : `${m}/${d}`;
+    function getDefaultPatternForWeek(weekIndex) {
+      const isOddOffset = Math.abs(weekIndex - 23) % 2 === 1;
+      if (state.startWeekPattern === 'A') {
+        return isOddOffset ? 'B' : 'A';
+      } else {
+        return isOddOffset ? 'A' : 'B';
+      }
+    }
+
+    function getActiveModuleDays() {
+      const gradeVal = parseInt(document.getElementById('setting-grade')?.value || '3', 10);
+      // 1・2年生は火(1)・水(2)、3〜6年生は火(1)・水(2)・木(3)
+      return (gradeVal === 1 || gradeVal === 2) ? [1, 2] : [1, 2, 3];
     }
 
     function getTermInfoForDate(ymd) {
       const { term1, term2, term3 } = state.terms;
-      if (term1.start && term1.end && ymd >= term1.start && ymd <= term1.end) {
-        return { termName: '1学期', isCeremonyStart: ymd === term1.start, isCeremonyEnd: ymd === term1.end };
-      }
-      if (term2.start && term2.end && ymd >= term2.start && ymd <= term2.end) {
-        return { termName: '2学期', isCeremonyStart: ymd === term2.start, isCeremonyEnd: ymd === term2.end };
-      }
-      if (term3.start && term3.end && ymd >= term3.start && ymd <= term3.end) {
-        return { termName: '3学期', isCeremonyStart: ymd === term3.start, isCeremonyEnd: ymd === term3.end };
-      }
-      return { termName: '長期休業期間', isCeremonyStart: false, isCeremonyEnd: false };
-    }
+      if (ymd === term1.start) return { termName: '1学期', isCeremonyStart: true, isCeremonyEnd: false };
+      if (ymd === term1.end) return { termName: '1学期', isCeremonyStart: false, isCeremonyEnd: true };
+      if (ymd >= term1.start && ymd <= term1.end) return { termName: '1学期', isCeremonyStart: false, isCeremonyEnd: false };
 
-    function getDefaultPatternForWeek(weekIndex) {
-      const diff = Math.abs(weekIndex - 23);
-      if (diff % 2 === 0) return state.startWeekPattern;
-      return state.startWeekPattern === 'A' ? 'B' : 'A';
+      if (ymd === term2.start) return { termName: '2学期', isCeremonyStart: true, isCeremonyEnd: false };
+      if (ymd === term2.end) return { termName: '2学期', isCeremonyStart: false, isCeremonyEnd: true };
+      if (ymd >= term2.start && ymd <= term2.end) return { termName: '2学期', isCeremonyStart: false, isCeremonyEnd: false };
+
+      if (ymd === term3.start) return { termName: '3学期', isCeremonyStart: true, isCeremonyEnd: false };
+      if (ymd === term3.end) return { termName: '3学期', isCeremonyStart: false, isCeremonyEnd: true };
+      if (ymd >= term3.start && ymd <= term3.end) return { termName: '3学期', isCeremonyStart: false, isCeremonyEnd: false };
+
+      return { termName: '長期休業期間', isCeremonyStart: false, isCeremonyEnd: false };
     }
 
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const toast = document.createElement('div');
-      const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
-      toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all transform translate-y-2 opacity-0`;
-      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${message}</span>`;
+      const bgClass = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
+      toast.className = `${bgClass} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all opacity-0 translate-y-2`;
+      toast.innerHTML = `<span>${message}</span>`;
       container.appendChild(toast);
-      lucide.createIcons();
 
       requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
+        toast.classList.remove('opacity-0', 'translate-y-2');
       });
 
       setTimeout(() => {
@@ -1065,8 +1082,146 @@
     }
 
     // ==========================================
-    // 3. 初期化＆タブ切り替え
+    // 3. 初期化＆タブ切り替え・自動保存(localStorage)
     // ==========================================
+    const STORAGE_KEY = 'smart_weekly_plan_v1';
+
+    function saveAppToStorage() {
+      try {
+        const payload = {
+          version: 1,
+          savedAt: new Date().toISOString(),
+          schoolMeta: {
+            year: document.getElementById('setting-year')?.value || '2026',
+            grade: document.getElementById('setting-grade')?.value || '3',
+            cls: document.getElementById('setting-class')?.value || '1組'
+          },
+          unitsData,
+          baseTimetables,
+          state: {
+            currentWeekIndex: state.currentWeekIndex,
+            selectedBrush: state.selectedBrush,
+            editingPattern: state.editingPattern,
+            startWeekPattern: state.startWeekPattern,
+            terms: state.terms,
+            presetEvents: state.presetEvents,
+            weeks: state.weeks
+          }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const indicator = document.getElementById('last-saved-indicator');
+        if (indicator) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          indicator.textContent = `自動保存済 (${hh}:${mm})`;
+        }
+      } catch (e) {
+        console.warn('localStorageへの保存に失敗しました:', e);
+      }
+    }
+
+    function applyLoadedPayload(payload) {
+      if (!payload || typeof payload !== 'object') return false;
+      if (Array.isArray(payload.unitsData)) unitsData = payload.unitsData;
+      if (payload.baseTimetables && payload.baseTimetables.A && payload.baseTimetables.B) {
+        baseTimetables = payload.baseTimetables;
+      }
+      if (payload.state) {
+        if (typeof payload.state.currentWeekIndex === 'number') state.currentWeekIndex = payload.state.currentWeekIndex;
+        if (payload.state.selectedBrush !== undefined) state.selectedBrush = payload.state.selectedBrush;
+        if (payload.state.editingPattern) state.editingPattern = payload.state.editingPattern;
+        if (payload.state.startWeekPattern) state.startWeekPattern = payload.state.startWeekPattern;
+        if (payload.state.terms) state.terms = payload.state.terms;
+        if (Array.isArray(payload.state.presetEvents)) state.presetEvents = payload.state.presetEvents;
+        if (payload.state.weeks && typeof payload.state.weeks === 'object') state.weeks = payload.state.weeks;
+      }
+      if (payload.schoolMeta) {
+        if (document.getElementById('setting-year')) document.getElementById('setting-year').value = payload.schoolMeta.year || '2026';
+        if (document.getElementById('setting-grade')) document.getElementById('setting-grade').value = payload.schoolMeta.grade || '3';
+        if (document.getElementById('setting-class')) document.getElementById('setting-class').value = payload.schoolMeta.cls || '1組';
+        const metaBadge = document.querySelector('#meta-badge-display span');
+        if (metaBadge) metaBadge.textContent = `${payload.schoolMeta.year || '2026'}年度 ${payload.schoolMeta.grade || '3'}年${payload.schoolMeta.cls || '1組'}`;
+      }
+      if (document.getElementById('setting-start-pattern')) document.getElementById('setting-start-pattern').value = state.startWeekPattern;
+      if (state.terms?.term1) {
+        document.getElementById('term1-start').value = state.terms.term1.start || '2026-04-06';
+        document.getElementById('term1-end').value = state.terms.term1.end || '2026-07-17';
+      }
+      if (state.terms?.term2) {
+        document.getElementById('term2-start').value = state.terms.term2.start || '2026-08-25';
+        document.getElementById('term2-end').value = state.terms.term2.end || '2026-12-24';
+      }
+      if (state.terms?.term3) {
+        document.getElementById('term3-start').value = state.terms.term3.start || '2027-01-08';
+        document.getElementById('term3-end').value = state.terms.term3.end || '2027-03-24';
+      }
+      return true;
+    }
+
+    function loadAppFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const payload = JSON.parse(raw);
+        return applyLoadedPayload(payload);
+      } catch (e) {
+        console.warn('localStorageの読み込みに失敗しました:', e);
+        return false;
+      }
+    }
+
+    function exportBackupJson() {
+      saveAppToStorage();
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const year = document.getElementById('setting-year')?.value || '2026';
+      const grade = document.getElementById('setting-grade')?.value || '3';
+      const cls = document.getElementById('setting-class')?.value || '1組';
+      const today = formatDateYMD(new Date());
+
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `週案データ_${year}年度_${grade}年${cls}_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('全データをファイルに保存しました（別端末で読み込めます）');
+    }
+
+    function importBackupJson(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const payload = JSON.parse(e.target.result);
+          if (!applyLoadedPayload(payload)) {
+            throw new Error('Invalid format');
+          }
+          saveAppToStorage();
+          renderTimetableEditor();
+          renderUnitList();
+          renderPresetEventsList();
+          renderWeeklyBoard();
+          showToast('別端末の保存データを読み込みました！');
+        } catch (err) {
+          showToast('保存データの読み込みに失敗しました（.jsonファイルを選択してください）', 'error');
+        }
+        input.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllSavedData() {
+      localStorage.removeItem(STORAGE_KEY);
+      showToast('保存データを初期化しました。ページを再読み込みします...');
+      setTimeout(() => location.reload(), 900);
+    }
+
     function initApp() {
       const subjectSelect = document.getElementById('import-subject');
       const filterSelect = document.getElementById('filter-unit-subject');
@@ -1078,8 +1233,13 @@
         filterSelect.add(opt2);
       });
 
-      // 第23週の初期データを作成
-      generateWeekFromTimetable(23, null, 'A');
+      // 保存済みデータがあれば復元、なければ第23週の初期データを作成
+      const restored = loadAppFromStorage();
+      if (!restored || !state.weeks[state.currentWeekIndex]) {
+        generateWeekFromTimetable(23, null, 'A');
+        saveAppToStorage();
+      }
+
       renderTimetableEditor();
       renderUnitList();
       renderPresetEventsList();
@@ -1288,6 +1448,7 @@
     function saveWeeklyFocus(val) {
       if (state.weeks[state.currentWeekIndex]) {
         state.weeks[state.currentWeekIndex].focusText = val;
+        saveAppToStorage();
       }
     }
 
@@ -1463,6 +1624,7 @@
       }
 
       renderHoursSummary();
+      saveAppToStorage();
       lucide.createIcons();
     }
 
@@ -1940,6 +2102,13 @@
         return;
       }
       baseTimetables[state.editingPattern].modules[dayIdx] = state.selectedBrush;
+      saveAppToStorage();
+      renderTimetableEditor();
+    }
+
+    function paintBaseCell(period, dayIdx) {
+      baseTimetables[state.editingPattern][period][dayIdx] = state.selectedBrush;
+      saveAppToStorage();
       renderTimetableEditor();
     }
 
@@ -2010,6 +2179,7 @@
       }
 
       resetUnitForm();
+      saveAppToStorage();
       renderUnitList();
     }
 
@@ -2043,6 +2213,7 @@
     function confirmDeleteUnit(unitId) {
       unitsData = unitsData.filter(u => u.id !== unitId);
       if (state.editingUnitId === unitId) resetUnitForm();
+      saveAppToStorage();
       renderUnitList();
       showToast('単元を削除しました');
     }
@@ -2366,6 +2537,7 @@
       };
 
       document.querySelector('#meta-badge-display span').textContent = `${year}年度 ${grade}年${cls}`;
+      saveAppToStorage();
       renderWeeklyBoard();
       switchTab('weekly');
       showToast(`年度・学期日程・${grade}年のモジュール設定を保存しました`);
