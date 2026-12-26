@@ -177,6 +177,10 @@
             </button>
           </div>
 
+          <button type="button" onclick="jumpToTodayWeek()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+            今週へ戻る
+          </button>
+
           <span id="meta-badge-display" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-600">
             <i data-lucide="school" class="w-3.5 h-3.5 text-brand-600"></i>
             <span>2026年度 3年1組</span>
@@ -319,7 +323,6 @@
             <p class="text-sm text-slate-500 mt-0.5">隔週で異なるA週・B週の時間割、15分モジュール、打ち切り枠を設定できます。書写は「国語」として配置します。</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <!-- A週 / B週 切り替えスイッチ -->
             <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
               <button type="button" onclick="switchTimetablePattern('A')" id="pattern-btn-A" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-xs transition-all">
                 A週の時間割
@@ -337,7 +340,6 @@
           </div>
         </div>
 
-        <!-- 教科パレット -->
         <div class="my-5">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold text-slate-600">
@@ -345,12 +347,9 @@
             </span>
             <span class="text-xs text-slate-400">※1・2年は火水、3〜6年は火水木の朝モジュール枠が有効です</span>
           </div>
-          <div id="timetable-subject-palette" class="flex flex-wrap gap-2">
-            <!-- JSで教科ボタンを生成 -->
-          </div>
+          <div id="timetable-subject-palette" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- 時間割グリッド -->
         <div class="overflow-x-auto mt-2">
           <table class="w-full border-collapse min-w-[680px]">
             <thead>
@@ -371,9 +370,7 @@
                 <th id="base-module-4" class="p-1.5"></th>
               </tr>
             </thead>
-            <tbody id="base-timetable-body" class="divide-y divide-slate-200">
-              <!-- JSで描画 -->
-            </tbody>
+            <tbody id="base-timetable-body" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -384,7 +381,6 @@
          ========================================================== -->
     <section id="view-units" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- 左：新規登録＆編集フォーム -->
         <div id="unit-form-card" class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80 space-y-4 transition-all duration-300">
           <div class="flex items-center justify-between">
             <div>
@@ -403,8 +399,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">教科（※書写は「国語」）</label>
-                <select id="import-subject" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500">
-                </select>
+                <select id="import-subject" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500"></select>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">授業区分（45分 / 15分ﾓｼﾞｭｰﾙ）</label>
@@ -435,7 +430,6 @@
           </div>
         </div>
 
-        <!-- 右：登録済み単元マスター一覧 -->
         <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-lg font-extrabold text-slate-900">登録済みの単元・モジュール一覧</h3>
@@ -451,9 +445,7 @@
             </div>
           </div>
 
-          <div id="registered-units-container" class="space-y-3 max-h-[640px] overflow-y-auto pr-1">
-            <!-- JSで描画 -->
-          </div>
+          <div id="registered-units-container" class="space-y-3 max-h-[640px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -463,7 +455,6 @@
          ========================================================== -->
     <section id="view-settings" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- 左：年度・学年・学期日程（始業式・終業式）設定 -->
         <div class="lg:col-span-5 space-y-5">
           <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80 space-y-4">
             <div>
@@ -575,7 +566,6 @@
             </button>
           </div>
 
-          <!-- Excel/CSVアップロード & テキストコピペ一括抽出 -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-slate-700">① Excel / CSVファイルまたはコピペから一括抽出</span>
@@ -594,7 +584,6 @@
             </button>
           </div>
 
-          <!-- 1件ずつ個別追加 -->
           <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/70 space-y-2.5">
             <div class="text-xs font-extrabold text-amber-900">② 個別に事前予定を追加</div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
@@ -618,7 +607,6 @@
             </div>
           </div>
 
-          <!-- 登録済み事前予定リスト -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-slate-700">登録済みの事前行事・予定一覧</span>
@@ -626,9 +614,7 @@
                 すべてクリア
               </button>
             </div>
-            <div id="preset-events-list" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1">
-              <!-- JSで描画 -->
-            </div>
+            <div id="preset-events-list" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -659,7 +645,7 @@
                 <option value="7">7月</option>
                 <option value="8">8月</option>
                 <option value="9">9月</option>
-                <option value="10" selected>10月</option>
+                <option value="10">10月</option>
                 <option value="11">11月</option>
                 <option value="12">12月</option>
                 <option value="1">翌1月</option>
@@ -688,9 +674,7 @@
                 <th class="py-1.5 px-1 text-center w-16">6校時</th>
               </tr>
             </thead>
-            <tbody id="annual-plan-tbody" class="divide-y divide-slate-200 bg-white">
-              <!-- JSで描画 -->
-            </tbody>
+            <tbody id="annual-plan-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
           </table>
         </div>
       </div>
@@ -698,7 +682,7 @@
   </main>
 
   <!-- ==========================================
-       MODAL 1: コマ編集モーダル（教科・単元・何時間目・打ち切りを選ぶだけ）
+       MODAL 1: コマ編集モーダル
        ========================================== -->
   <div id="cell-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -754,7 +738,7 @@
   </div>
 
   <!-- ==========================================
-       MODAL 2: 行事・休み登録モーダル（入れると単元が後ろへ自動スライド）
+       MODAL 2: 行事・休み登録モーダル
        ========================================== -->
   <div id="event-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -1011,14 +995,41 @@
       weeks: {}
     };
 
-    // ユーティリティ関数群
+    // ==========================================
+    // 3. 日付・年度週番号・学期判定・ストレージ永続化
+    // ==========================================
+    function getAcademicStartMonday(schoolYear) {
+      // 年度の4月1日を含む週の月曜日を第1週とする
+      const apr1 = new Date(schoolYear, 3, 1);
+      const day = apr1.getDay(); // 0:日, 1:月, ..., 6:土
+      const diff = day === 0 ? -6 : 1 - day;
+      const mon = new Date(apr1);
+      mon.setDate(apr1.getDate() + diff);
+      return mon;
+    }
+
+    function getWeekIndexForDate(dateObj = new Date()) {
+      const target = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = target.getDay();
+      // 土曜・日曜の場合は次の月曜日の週を表示
+      const diffToMonday = day === 0 ? 1 : (day === 6 ? 2 : 1 - day);
+      const targetMonday = new Date(target);
+      targetMonday.setDate(target.getDate() + diffToMonday);
+
+      const yearInput = document.getElementById('setting-year');
+      const schoolYear = yearInput ? (parseInt(yearInput.value, 10) || 2026) : 2026;
+      const firstMonday = getAcademicStartMonday(schoolYear);
+      const diffWeeks = Math.round((targetMonday - firstMonday) / (7 * 86400000));
+      return Math.max(1, 1 + diffWeeks);
+    }
+
     function getWeekMonday(weekIndex) {
-      // 第23週 = 2026年10月19日(月) を基準に算出
-      const baseMonday = new Date(2026, 9, 19);
-      const diffDays = (weekIndex - 23) * 7;
-      const result = new Date(baseMonday);
-      result.setDate(baseMonday.getDate() + diffDays);
-      return result;
+      const yearInput = document.getElementById('setting-year');
+      const schoolYear = yearInput ? (parseInt(yearInput.value, 10) || 2026) : 2026;
+      const firstMonday = getAcademicStartMonday(schoolYear);
+      const d = new Date(firstMonday);
+      d.setDate(firstMonday.getDate() + (weekIndex - 1) * 7);
+      return d;
     }
 
     function formatDateYMD(dateObj) {
@@ -1028,633 +1039,574 @@
       return `${y}-${m}-${d}`;
     }
 
-    function formatJapaneseDate(dateObj) {
-      const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
-      return `${dateObj.getMonth() + 1}月${dateObj.getDate()}日(${dayNames[dateObj.getDay()]})`;
-    }
-
-    function getDefaultPatternForWeek(weekIndex) {
-      const isOddOffset = Math.abs(weekIndex - 23) % 2 === 1;
-      if (state.startWeekPattern === 'A') {
-        return isOddOffset ? 'B' : 'A';
-      } else {
-        return isOddOffset ? 'A' : 'B';
-      }
+    function getTermForDate(dateObj) {
+      const ymd = formatDateYMD(dateObj);
+      const t1 = state.terms.term1;
+      const t2 = state.terms.term2;
+      const t3 = state.terms.term3;
+      if (t1 && ymd >= t1.start && ymd <= t1.end) return { id: 'term1', label: '1学期', isVacation: false };
+      if (t2 && ymd >= t2.start && ymd <= t2.end) return { id: 'term2', label: '2学期', isVacation: false };
+      if (t3 && ymd >= t3.start && ymd <= t3.end) return { id: 'term3', label: '3学期', isVacation: false };
+      return { id: 'vacation', label: '長期休暇', isVacation: true };
     }
 
     function getActiveModuleDays() {
-      const gradeVal = parseInt(document.getElementById('setting-grade')?.value || '3', 10);
-      // 1・2年生は火(1)・水(2)、3〜6年生は火(1)・水(2)・木(3)
-      return (gradeVal === 1 || gradeVal === 2) ? [1, 2] : [1, 2, 3];
+      const gradeEl = document.getElementById('setting-grade');
+      const grade = gradeEl ? parseInt(gradeEl.value, 10) : 3;
+      // 1・2年は火水(1,2)、3〜6年は火水木(1,2,3)
+      return grade <= 2 ? [1, 2] : [1, 2, 3];
     }
 
-    function getTermInfoForDate(ymd) {
-      const { term1, term2, term3 } = state.terms;
-      if (ymd === term1.start) return { termName: '1学期', isCeremonyStart: true, isCeremonyEnd: false, isVacation: false };
-      if (ymd === term1.end) return { termName: '1学期', isCeremonyStart: false, isCeremonyEnd: true, isVacation: false };
-      if (ymd >= term1.start && ymd <= term1.end) return { termName: '1学期', isCeremonyStart: false, isCeremonyEnd: false, isVacation: false };
-
-      if (ymd === term2.start) return { termName: '2学期', isCeremonyStart: true, isCeremonyEnd: false, isVacation: false };
-      if (ymd === term2.end) return { termName: '2学期', isCeremonyStart: false, isCeremonyEnd: true, isVacation: false };
-      if (ymd >= term2.start && ymd <= term2.end) return { termName: '2学期', isCeremonyStart: false, isCeremonyEnd: false, isVacation: false };
-
-      if (ymd === term3.start) return { termName: '3学期', isCeremonyStart: true, isCeremonyEnd: false, isVacation: false };
-      if (ymd === term3.end) return { termName: '3学期', isCeremonyStart: false, isCeremonyEnd: true, isVacation: false };
-      if (ymd >= term3.start && ymd <= term3.end) return { termName: '3学期', isCeremonyStart: false, isCeremonyEnd: false, isVacation: false };
-
-      // どの長期休暇かを自動判定
-      let vacName = '長期休暇';
-      if (ymd > term1.end && ymd < term2.start) vacName = '夏季休業（夏休み）';
-      else if (ymd > term2.end && ymd < term3.start) vacName = '冬季休業（冬休み）';
-      else if (ymd > term3.end || ymd < term1.start) vacName = '学年末・春季休業';
-
-      return { termName: vacName, isCeremonyStart: false, isCeremonyEnd: false, isVacation: true };
+    function getDefaultPatternForWeek(weekIndex) {
+      const base = state.startWeekPattern || 'A';
+      const isEvenOffset = Math.abs(weekIndex - 1) % 2 === 0;
+      if (isEvenOffset) return base;
+      return base === 'A' ? 'B' : 'A';
     }
 
-    function showToast(message, type = 'success') {
+    function showToast(message) {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      const toast = document.createElement('div');
-      const bgClass = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
-      toast.className = `${bgClass} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all opacity-0 translate-y-2`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('opacity-0', 'translate-y-2');
-      });
-
+      const el = document.createElement('div');
+      el.className = 'bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-lg border border-slate-700 flex items-center gap-2 transition-all';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${message}</span>`;
+      container.appendChild(el);
       setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
     }
 
-    // ==========================================
-    // 3. 初期化＆タブ切り替え・自動保存(localStorage)
-    // ==========================================
-    const STORAGE_KEY = 'smart_weekly_plan_v1';
+    const STORAGE_KEY = 'smart_weekly_plan_v2';
 
     function saveAppToStorage() {
       try {
         const payload = {
-          version: 1,
-          savedAt: new Date().toISOString(),
-          schoolMeta: {
-            year: document.getElementById('setting-year')?.value || '2026',
-            grade: document.getElementById('setting-grade')?.value || '3',
-            cls: document.getElementById('setting-class')?.value || '1組'
-          },
           unitsData,
           baseTimetables,
           state: {
-            currentWeekIndex: state.currentWeekIndex,
-            selectedBrush: state.selectedBrush,
-            editingPattern: state.editingPattern,
             startWeekPattern: state.startWeekPattern,
             terms: state.terms,
             presetEvents: state.presetEvents,
             weeks: state.weeks
+          },
+          settings: {
+            year: document.getElementById('setting-year')?.value || '2026',
+            grade: document.getElementById('setting-grade')?.value || '3',
+            className: document.getElementById('setting-class')?.value || '1組'
           }
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         const indicator = document.getElementById('last-saved-indicator');
         if (indicator) {
           const now = new Date();
-          const hh = String(now.getHours()).padStart(2, '0');
-          const mm = String(now.getMinutes()).padStart(2, '0');
-          indicator.textContent = `自動保存済 (${hh}:${mm})`;
+          indicator.textContent = `自動保存済 (${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')})`;
         }
       } catch (e) {
-        console.warn('localStorageへの保存に失敗しました:', e);
+        console.warn('localStorage保存エラー:', e);
       }
-    }
-
-    function applyLoadedPayload(payload) {
-      if (!payload || typeof payload !== 'object') return false;
-      if (Array.isArray(payload.unitsData)) unitsData = payload.unitsData;
-      if (payload.baseTimetables && payload.baseTimetables.A && payload.baseTimetables.B) {
-        baseTimetables = payload.baseTimetables;
-      }
-      if (payload.state) {
-        if (typeof payload.state.currentWeekIndex === 'number') state.currentWeekIndex = payload.state.currentWeekIndex;
-        if (payload.state.selectedBrush !== undefined) state.selectedBrush = payload.state.selectedBrush;
-        if (payload.state.editingPattern) state.editingPattern = payload.state.editingPattern;
-        if (payload.state.startWeekPattern) state.startWeekPattern = payload.state.startWeekPattern;
-        if (payload.state.terms) state.terms = payload.state.terms;
-        if (Array.isArray(payload.state.presetEvents)) state.presetEvents = payload.state.presetEvents;
-        if (payload.state.weeks && typeof payload.state.weeks === 'object') state.weeks = payload.state.weeks;
-      }
-      if (payload.schoolMeta) {
-        if (document.getElementById('setting-year')) document.getElementById('setting-year').value = payload.schoolMeta.year || '2026';
-        if (document.getElementById('setting-grade')) document.getElementById('setting-grade').value = payload.schoolMeta.grade || '3';
-        if (document.getElementById('setting-class')) document.getElementById('setting-class').value = payload.schoolMeta.cls || '1組';
-        const metaBadge = document.querySelector('#meta-badge-display span');
-        if (metaBadge) metaBadge.textContent = `${payload.schoolMeta.year || '2026'}年度 ${payload.schoolMeta.grade || '3'}年${payload.schoolMeta.cls || '1組'}`;
-      }
-      if (document.getElementById('setting-start-pattern')) document.getElementById('setting-start-pattern').value = state.startWeekPattern;
-      if (state.terms?.term1) {
-        document.getElementById('term1-start').value = state.terms.term1.start || '2026-04-06';
-        document.getElementById('term1-end').value = state.terms.term1.end || '2026-07-17';
-      }
-      if (state.terms?.term2) {
-        document.getElementById('term2-start').value = state.terms.term2.start || '2026-08-25';
-        document.getElementById('term2-end').value = state.terms.term2.end || '2026-12-24';
-      }
-      if (state.terms?.term3) {
-        document.getElementById('term3-start').value = state.terms.term3.start || '2027-01-08';
-        document.getElementById('term3-end').value = state.terms.term3.end || '2027-03-24';
-      }
-      return true;
     }
 
     function loadAppFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return false;
-        const payload = JSON.parse(raw);
-        return applyLoadedPayload(payload);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.unitsData) && parsed.unitsData.length > 0) {
+          unitsData = parsed.unitsData;
+        }
+        if (parsed.baseTimetables && parsed.baseTimetables.A && parsed.baseTimetables.B) {
+          baseTimetables = parsed.baseTimetables;
+        }
+        if (parsed.state) {
+          if (parsed.state.startWeekPattern) state.startWeekPattern = parsed.state.startWeekPattern;
+          if (parsed.state.terms) state.terms = parsed.state.terms;
+          if (Array.isArray(parsed.state.presetEvents)) state.presetEvents = parsed.state.presetEvents;
+          if (parsed.state.weeks) state.weeks = parsed.state.weeks;
+        }
+        if (parsed.settings) {
+          if (document.getElementById('setting-year')) document.getElementById('setting-year').value = parsed.settings.year || '2026';
+          if (document.getElementById('setting-grade')) document.getElementById('setting-grade').value = parsed.settings.grade || '3';
+          if (document.getElementById('setting-class')) document.getElementById('setting-class').value = parsed.settings.className || '1組';
+        }
+        if (document.getElementById('setting-start-pattern')) {
+          document.getElementById('setting-start-pattern').value = state.startWeekPattern;
+        }
+        if (state.terms.term1) {
+          document.getElementById('term1-start').value = state.terms.term1.start;
+          document.getElementById('term1-end').value = state.terms.term1.end;
+        }
+        if (state.terms.term2) {
+          document.getElementById('term2-start').value = state.terms.term2.start;
+          document.getElementById('term2-end').value = state.terms.term2.end;
+        }
+        if (state.terms.term3) {
+          document.getElementById('term3-start').value = state.terms.term3.start;
+          document.getElementById('term3-end').value = state.terms.term3.end;
+        }
+        updateMetaDisplay();
       } catch (e) {
-        console.warn('localStorageの読み込みに失敗しました:', e);
-        return false;
+        console.warn('localStorage読込エラー:', e);
       }
     }
 
     function exportBackupJson() {
       saveAppToStorage();
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const year = document.getElementById('setting-year')?.value || '2026';
-      const grade = document.getElementById('setting-grade')?.value || '3';
-      const cls = document.getElementById('setting-class')?.value || '1組';
-      const today = formatDateYMD(new Date());
-
+      const raw = localStorage.getItem(STORAGE_KEY) || '{}';
       const blob = new Blob([raw], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `週案データ_${year}年度_${grade}年${cls}_${today}.json`;
-      document.body.appendChild(a);
+      a.download = `スマート週案データ_${formatDateYMD(new Date())}.json`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('全データをファイルに保存しました（別端末で読み込めます）');
+      showToast('全データをファイルに保存しました');
     }
 
     function importBackupJson(input) {
       const file = input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         try {
-          const payload = JSON.parse(e.target.result);
-          if (!applyLoadedPayload(payload)) {
-            throw new Error('Invalid format');
+          const parsed = JSON.parse(e.target.result);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          loadAppFromStorage();
+          if (!state.weeks[state.currentWeekIndex]) {
+            generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
           }
-          saveAppToStorage();
           renderTimetableEditor();
           renderUnitList();
           renderPresetEventsList();
           renderWeeklyBoard();
-          showToast('別端末の保存データを読み込みました！');
+          showToast('別端末の保存データを読み込みました');
         } catch (err) {
-          showToast('保存データの読み込みに失敗しました（.jsonファイルを選択してください）', 'error');
+          showToast('ファイルの読み込みに失敗しました');
         }
-        input.value = '';
       };
       reader.readAsText(file);
+      input.value = '';
     }
 
     function resetAllSavedData() {
       localStorage.removeItem(STORAGE_KEY);
-      showToast('保存データを初期化しました。ページを再読み込みします...');
-      setTimeout(() => location.reload(), 900);
-    }
-
-    function initApp() {
-      const subjectSelect = document.getElementById('import-subject');
-      const filterSelect = document.getElementById('filter-unit-subject');
-      SUBJECTS.filter(s => s.id !== 'gyoji' && s.id !== 'uchikiri').forEach(sub => {
-        const label = sub.subNote ? `${sub.name}（${sub.subNote}）` : sub.name;
-        const opt1 = new Option(label, sub.id);
-        const opt2 = new Option(label, sub.id);
-        subjectSelect.add(opt1);
-        filterSelect.add(opt2);
-      });
-
-      // 保存済みデータがあれば復元、なければ第23週の初期データを作成
-      const restored = loadAppFromStorage();
-      if (!restored || !state.weeks[state.currentWeekIndex]) {
-        generateWeekFromTimetable(23, null, 'A');
-        saveAppToStorage();
-      }
-
-      renderTimetableEditor();
-      renderUnitList();
-      renderPresetEventsList();
-      renderWeeklyBoard();
-      lucide.createIcons();
-    }
-
-    function switchTab(tabName) {
-      ['weekly', 'timetable', 'units', 'settings', 'annual'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.add('hidden');
-        const btn = document.getElementById(`tab-btn-${t}`);
-        btn.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
-      });
-
-      document.getElementById(`view-${tabName}`).classList.remove('hidden');
-      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-      activeBtn.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-700 shadow-sm';
-
-      if (tabName === 'timetable') renderTimetableEditor();
-      if (tabName === 'units') renderUnitList();
-      if (tabName === 'weekly') renderWeeklyBoard();
-      if (tabName === 'annual') renderAnnualPlanView();
-      if (tabName === 'settings') {
-        const gradeVal = document.getElementById('setting-grade')?.value || '3';
-        const hintEl = document.getElementById('target-grade-hint');
-        if (hintEl) hintEl.textContent = `${gradeVal}年`;
-        renderPresetEventsList();
-      }
-      lucide.createIcons();
+      location.reload();
     }
 
     // ==========================================
-    // 4. 週案データ生成・単元自動展開（45分授業＆15分モジュール別進度）
+    // 4. 週データの自動生成・単元進度引き継ぎ・長期休暇判定
     // ==========================================
-    function findLastSchoolWeekIndex(beforeWeekIndex) {
-      if (beforeWeekIndex === null) return null;
-      for (let w = beforeWeekIndex; w >= 1; w--) {
-        if (!state.weeks[w]) continue;
-        const days = state.weeks[w].days;
-        let hasLessons = false;
-        for (let d = 0; d < 5; d++) {
-          for (let p = 1; p <= state.maxPeriods; p++) {
-            const c = days[d]?.periods[p];
-            if (c && c.subjectId && c.unitId && c.step) {
-              hasLessons = true;
-              break;
+    function findLastLessonProgressBeforeWeek(weekIndex, subjectId, lessonType) {
+      for (let w = weekIndex - 1; w >= 1; w--) {
+        const wd = state.weeks[w];
+        if (!wd) continue;
+        if (lessonType === 'module') {
+          for (let d = 4; d >= 0; d--) {
+            const m = wd.modules && wd.modules[d];
+            if (m && m.subjectId === subjectId && m.unitId) {
+              return { unitId: m.unitId, step: m.step || 1 };
             }
           }
-          if (hasLessons) break;
+        } else {
+          for (let d = 4; d >= 0; d--) {
+            for (let p = state.maxPeriods; p >= 1; p--) {
+              const c = wd.cells && wd.cells[d] && wd.cells[d][p];
+              if (c && c.subjectId === subjectId && c.unitId) {
+                return { unitId: c.unitId, step: c.step || 1 };
+              }
+            }
+          }
         }
-        if (hasLessons) return w;
       }
       return null;
     }
 
-    function generateWeekFromTimetable(weekIndex, prevWeekIndex = null, forcedPattern = null) {
-      const pattern = forcedPattern || getDefaultPatternForWeek(weekIndex);
-      const tt = baseTimetables[pattern];
-      const monday = getWeekMonday(weekIndex);
-      const activeModDays = getActiveModuleDays();
+    function getNextLessonAssignment(progressMap, subjectId, lessonType) {
+      if (!subjectId || subjectId === 'gyoji' || subjectId === 'uchikiri') {
+        return { unitId: '', step: 1, content: '' };
+      }
+      const key = `${lessonType}_${subjectId}`;
+      const matchingUnits = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === lessonType);
+      if (matchingUnits.length === 0) {
+        return { unitId: '', step: 1, content: '' };
+      }
 
-      // 直近の授業があった週から進度を引き継ぐ（長期休暇を挟んでも単元進度を維持）
-      const validPrevIdx = findLastSchoolWeekIndex(prevWeekIndex);
-      const progressMap = {};
-      const moduleProgressMap = {};
-      if (validPrevIdx !== null && state.weeks[validPrevIdx]) {
-        const prevDays = state.weeks[validPrevIdx].days;
-        for (let d = 0; d < 5; d++) {
-          const m = prevDays[d]?.module;
-          if (m && m.subjectId && m.unitId && m.step) {
-            moduleProgressMap[m.subjectId] = { unitId: m.unitId, step: m.step };
-          }
-          for (let p = 1; p <= state.maxPeriods; p++) {
-            const c = prevDays[d]?.periods[p];
-            if (c && c.subjectId && c.unitId && c.step) {
-              progressMap[c.subjectId] = { unitId: c.unitId, step: c.step };
+      if (!progressMap[key]) {
+        const prev = findLastLessonProgressBeforeWeek(state.currentWeekIndex, subjectId, lessonType);
+        if (prev) {
+          const uIdx = matchingUnits.findIndex(u => u.id === prev.unitId);
+          if (uIdx !== -1) {
+            if (prev.step < matchingUnits[uIdx].lessons.length) {
+              progressMap[key] = { unitIdx: uIdx, step: prev.step + 1 };
+            } else if (uIdx + 1 < matchingUnits.length) {
+              progressMap[key] = { unitIdx: uIdx + 1, step: 1 };
+            } else {
+              progressMap[key] = { unitIdx: uIdx, step: prev.step };
             }
+          } else {
+            progressMap[key] = { unitIdx: 0, step: 1 };
           }
+        } else {
+          progressMap[key] = { unitIdx: 0, step: 1 };
         }
       }
 
-      const existingWeek = state.weeks[weekIndex];
-      const days = {};
+      const cur = progressMap[key];
+      const unit = matchingUnits[cur.unitIdx];
+      if (!unit) return { unitId: '', step: 1, content: '' };
+
+      const content = unit.lessons[cur.step - 1] || '';
+      const assigned = { unitId: unit.id, step: cur.step, content };
+
+      if (cur.step < unit.lessons.length) {
+        cur.step += 1;
+      } else if (cur.unitIdx + 1 < matchingUnits.length) {
+        cur.unitIdx += 1;
+        cur.step = 1;
+      }
+
+      return assigned;
+    }
+
+    function generateWeekFromTimetable(weekIndex, prevWeekIndex = null) {
+      const pattern = (state.weeks[weekIndex] && state.weeks[weekIndex].pattern) || getDefaultPatternForWeek(weekIndex);
+      const tt = baseTimetables[pattern] || baseTimetables.A;
+      const monday = getWeekMonday(weekIndex);
+      const activeModDays = getActiveModuleDays();
+
+      const progressMap = {};
+      if (prevWeekIndex && state.weeks[prevWeekIndex]) {
+        const prevWd = state.weeks[prevWeekIndex];
+        SUBJECTS.forEach(sub => {
+          ['regular', 'module'].forEach(lType => {
+            const matchingUnits = unitsData.filter(u => u.subjectId === sub.id && (u.type || 'regular') === lType);
+            if (matchingUnits.length === 0) return;
+            let lastUnitId = '';
+            let lastStep = 0;
+            if (lType === 'module') {
+              for (let d = 0; d < 5; d++) {
+                const m = prevWd.modules?.[d];
+                if (m && m.subjectId === sub.id && m.unitId) {
+                  lastUnitId = m.unitId;
+                  lastStep = m.step || 1;
+                }
+              }
+            } else {
+              for (let d = 0; d < 5; d++) {
+                for (let p = 1; p <= state.maxPeriods; p++) {
+                  const c = prevWd.cells?.[d]?.[p];
+                  if (c && c.subjectId === sub.id && c.unitId) {
+                    lastUnitId = c.unitId;
+                    lastStep = c.step || 1;
+                  }
+                }
+              }
+            }
+            if (lastUnitId) {
+              const uIdx = matchingUnits.findIndex(u => u.id === lastUnitId);
+              if (uIdx !== -1) {
+                if (lastStep < matchingUnits[uIdx].lessons.length) {
+                  progressMap[`${lType}_${sub.id}`] = { unitIdx: uIdx, step: lastStep + 1 };
+                } else if (uIdx + 1 < matchingUnits.length) {
+                  progressMap[`${lType}_${sub.id}`] = { unitIdx: uIdx + 1, step: 1 };
+                }
+              }
+            }
+          });
+        });
+      }
+
+      const existingWeek = state.weeks[weekIndex] || {};
+      const weekData = {
+        pattern,
+        focusText: existingWeek.focusText || '',
+        vacationNotes: existingWeek.vacationNotes || {},
+        events: existingWeek.events || {},
+        modules: {},
+        cells: {}
+      };
+
       for (let d = 0; d < 5; d++) {
         const dayDate = new Date(monday);
         dayDate.setDate(monday.getDate() + d);
         const ymd = formatDateYMD(dayDate);
-        const dTerm = getTermInfoForDate(ymd);
-        const prevVacationMemo = existingWeek?.days?.[d]?.vacationMemo || '';
+        const termInfo = getTermForDate(dayDate);
 
-        // 1・2・3学期以外は長期休暇のため授業・モジュールを入れない
-        if (dTerm.isVacation) {
-          const emptyPeriods = {};
-          for (let p = 1; p <= state.maxPeriods; p++) {
-            emptyPeriods[p] = { subjectId: '', unitId: '', step: 0, content: '' };
+        // 事前行事の自動適用
+        if (!weekData.events[d]) {
+          const preset = state.presetEvents.find(pe => pe.date === ymd);
+          if (preset) {
+            weekData.events[d] = {
+              type: preset.type,
+              name: preset.name,
+              startPeriod: preset.startPeriod || 1,
+              duration: preset.duration || 1
+            };
           }
-          days[d] = {
-            date: ymd,
-            event: null,
-            vacationMemo: prevVacationMemo,
-            module: { subjectId: '', unitId: '', step: 0, content: '' },
-            periods: emptyPeriods
-          };
-          continue;
         }
 
-        // モジュール設定（モジュール用単元から自動展開）
-        const modSub = activeModDays.includes(d) ? (tt.modules[d] || '') : '';
-        let moduleObj = { subjectId: '', unitId: '', step: 0, content: '' };
-        if (modSub) {
-          const assignedMod = getNextLessonForSubject(modSub, moduleProgressMap, 'module');
-          moduleObj = {
-            subjectId: modSub,
+        const ev = weekData.events[d];
+        const isHoliday = ev && ev.type === 'holiday';
+        const isVacation = termInfo.isVacation;
+
+        // 朝モジュール
+        const modSubId = (!isVacation && !isHoliday && activeModDays.includes(d)) ? (tt.modules?.[d] || '') : '';
+        if (modSubId) {
+          const assignedMod = getNextLessonAssignment(progressMap, modSubId, 'module');
+          weekData.modules[d] = {
+            subjectId: modSubId,
             unitId: assignedMod.unitId,
             step: assignedMod.step,
-            content: assignedMod.content || '15分モジュール学習'
+            content: assignedMod.content
           };
+        } else {
+          weekData.modules[d] = { subjectId: '', unitId: '', step: 1, content: '' };
         }
 
         // 1〜6校時
-        const periods = {};
+        weekData.cells[d] = {};
         for (let p = 1; p <= state.maxPeriods; p++) {
+          if (isVacation || isHoliday) {
+            weekData.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '' };
+            continue;
+          }
+          if (ev && ev.type === 'event' && p >= ev.startPeriod && p < ev.startPeriod + (ev.duration || 1)) {
+            weekData.cells[d][p] = { subjectId: 'gyoji', unitId: '', step: 1, content: ev.name };
+            continue;
+          }
           const subId = (tt[p] && tt[p][d]) ? tt[p][d] : '';
-          if (!subId) {
-            periods[p] = { subjectId: '', unitId: '', step: 0, content: '' };
-          } else if (subId === 'uchikiri' || subId === 'gyoji') {
-            periods[p] = { subjectId: subId, unitId: '', step: 0, content: '' };
-          } else {
-            const assigned = getNextLessonForSubject(subId, progressMap, 'regular');
-            periods[p] = {
+          if (subId) {
+            const assigned = getNextLessonAssignment(progressMap, subId, 'regular');
+            weekData.cells[d][p] = {
               subjectId: subId,
               unitId: assigned.unitId,
               step: assigned.step,
               content: assigned.content
             };
+          } else {
+            weekData.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '' };
           }
         }
-
-        days[d] = {
-          date: ymd,
-          event: null,
-          vacationMemo: prevVacationMemo,
-          module: moduleObj,
-          periods
-        };
       }
 
-      state.weeks[weekIndex] = {
-        pattern,
-        focusText: existingWeek?.focusText || '',
-        days
-      };
-
-      // 事前行事を自動適用
-      applyPresetEventsToWeekData(weekIndex, false);
+      state.weeks[weekIndex] = weekData;
+      return weekData;
     }
 
-    function getNextLessonForSubject(subjectId, progressMap, lessonType = 'regular') {
-      const subjectUnits = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === lessonType);
-      if (subjectUnits.length === 0) {
-        return { unitId: '', step: 0, content: '' };
+    // ==========================================
+    // 5. 週案ボード描画・週移動・長期休暇自由入力
+    // ==========================================
+    function jumpToTodayWeek() {
+      state.currentWeekIndex = getWeekIndexForDate(new Date());
+      if (!state.weeks[state.currentWeekIndex]) {
+        generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+        saveAppToStorage();
       }
-
-      const current = progressMap[subjectId];
-      if (!current) {
-        const firstUnit = subjectUnits[0];
-        progressMap[subjectId] = { unitId: firstUnit.id, step: 1 };
-        return { unitId: firstUnit.id, step: 1, content: firstUnit.lessons[0] || '' };
-      }
-
-      const uIdx = subjectUnits.findIndex(u => u.id === current.unitId);
-      if (uIdx === -1) {
-        const firstUnit = subjectUnits[0];
-        progressMap[subjectId] = { unitId: firstUnit.id, step: 1 };
-        return { unitId: firstUnit.id, step: 1, content: firstUnit.lessons[0] || '' };
-      }
-
-      const unit = subjectUnits[uIdx];
-      if (current.step < unit.lessons.length) {
-        const nextStep = current.step + 1;
-        progressMap[subjectId] = { unitId: unit.id, step: nextStep };
-        return { unitId: unit.id, step: nextStep, content: unit.lessons[nextStep - 1] || '' };
-      } else if (uIdx + 1 < subjectUnits.length) {
-        const nextUnit = subjectUnits[uIdx + 1];
-        progressMap[subjectId] = { unitId: nextUnit.id, step: 1 };
-        return { unitId: nextUnit.id, step: 1, content: nextUnit.lessons[0] || '' };
-      } else {
-        return { unitId: '', step: 0, content: '' };
-      }
-    }
-
-    function applyPresetEventsToWeekData(weekIndex, showNotify = true) {
-      const weekData = state.weeks[weekIndex];
-      if (!weekData) return;
-      let appliedCount = 0;
-
-      for (let d = 0; d < 5; d++) {
-        const ymd = weekData.days[d].date;
-        const matched = state.presetEvents.find(pe => pe.date === ymd);
-        if (matched) {
-          weekData.days[d].event = {
-            name: matched.name,
-            type: matched.type,
-            startPeriod: matched.startPeriod || 1,
-            duration: matched.duration || 1
-          };
-          appliedCount++;
-        }
-      }
-      if (showNotify) {
-        showToast(appliedCount > 0 ? `この週の事前行事（${appliedCount}件）を反映しました` : 'この週に登録された事前行事はありません');
-      }
-    }
-
-    function applyPresetEventsForCurrentWeek() {
-      applyPresetEventsToWeekData(state.currentWeekIndex, true);
       renderWeeklyBoard();
-    }
-
-    function applyTimetableToCurrentWeek() {
-      const idx = state.currentWeekIndex;
-      const currentPattern = state.weeks[idx]?.pattern || getDefaultPatternForWeek(idx);
-      generateWeekFromTimetable(idx, idx - 1, currentPattern);
-      renderWeeklyBoard();
-      showToast(`基本時間割（${currentPattern}週）を反映しました`);
-    }
-
-    function toggleCurrentWeekPattern() {
-      const idx = state.currentWeekIndex;
-      const weekData = state.weeks[idx];
-      if (!weekData) return;
-      const nextPattern = weekData.pattern === 'A' ? 'B' : 'A';
-      generateWeekFromTimetable(idx, idx - 1, nextPattern);
-      renderWeeklyBoard();
-      showToast(`第${idx}週を「${nextPattern}週」の時間割に切り替えました`);
+      showToast('今週の週案を表示しました');
     }
 
     function changeWeek(delta) {
       const prevIdx = state.currentWeekIndex;
-      const nextIdx = prevIdx + delta;
-      if (nextIdx < 1) return;
+      const nextIdx = Math.max(1, prevIdx + delta);
       state.currentWeekIndex = nextIdx;
       if (!state.weeks[nextIdx]) {
-        generateWeekFromTimetable(nextIdx, delta > 0 ? prevIdx : null);
+        generateWeekFromTimetable(nextIdx, delta > 0 ? prevIdx : nextIdx - 1);
+        saveAppToStorage();
       }
       renderWeeklyBoard();
+    }
+
+    function toggleCurrentWeekPattern() {
+      const wd = state.weeks[state.currentWeekIndex];
+      if (!wd) return;
+      wd.pattern = wd.pattern === 'A' ? 'B' : 'A';
+      generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+      saveAppToStorage();
+      renderWeeklyBoard();
+      showToast(`${state.weeks[state.currentWeekIndex].pattern}週の時間割に切り替えました`);
+    }
+
+    function applyTimetableToCurrentWeek() {
+      generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+      saveAppToStorage();
+      renderWeeklyBoard();
+      showToast('基本時間割を今週に反映しました');
+    }
+
+    function applyPresetEventsForCurrentWeek() {
+      const wd = state.weeks[state.currentWeekIndex];
+      if (!wd) return;
+      const monday = getWeekMonday(state.currentWeekIndex);
+      let appliedCount = 0;
+      for (let d = 0; d < 5; d++) {
+        const dayDate = new Date(monday);
+        dayDate.setDate(monday.getDate() + d);
+        const ymd = formatDateYMD(dayDate);
+        const preset = state.presetEvents.find(pe => pe.date === ymd);
+        if (preset) {
+          wd.events[d] = {
+            type: preset.type,
+            name: preset.name,
+            startPeriod: preset.startPeriod || 1,
+            duration: preset.duration || 1
+          };
+          if (preset.type === 'holiday') {
+            wd.modules[d] = { subjectId: '', unitId: '', step: 1, content: '' };
+            for (let p = 1; p <= state.maxPeriods; p++) {
+              wd.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '' };
+            }
+          } else {
+            for (let p = preset.startPeriod; p < preset.startPeriod + (preset.duration || 1); p++) {
+              if (p <= state.maxPeriods) {
+                wd.cells[d][p] = { subjectId: 'gyoji', unitId: '', step: 1, content: preset.name };
+              }
+            }
+          }
+          appliedCount++;
+        }
+      }
+      saveAppToStorage();
+      renderWeeklyBoard();
+      showToast(appliedCount > 0 ? `${appliedCount}件の事前行事を今週に反映しました` : '今週に該当する事前行事はありません');
     }
 
     function saveWeeklyFocus(val) {
-      if (state.weeks[state.currentWeekIndex]) {
-        state.weeks[state.currentWeekIndex].focusText = val;
+      const wd = state.weeks[state.currentWeekIndex];
+      if (wd) {
+        wd.focusText = val;
         saveAppToStorage();
       }
-    }
-
-    function saveVacationMemo(dayIdx, val) {
-      const weekData = state.weeks[state.currentWeekIndex];
-      if (weekData && weekData.days[dayIdx]) {
-        weekData.days[dayIdx].vacationMemo = val;
-        saveAppToStorage();
-      }
-    }
-
-    function insertVacationTemplate(dayIdx) {
-      const samples = [
-        '・教室の環境整備・掲示物の貼り替え\n・次学期の教材研究・単元計画づくり',
-        '・個人懇談（保護者面談）準備・資料整理\n・図書室・理科準備室の備品点検',
-        '・校内研修（ICT活用・授業づくり）\n・学期末所見・書類の整理',
-        '・年休取得（リフレッシュ）'
-      ];
-      const weekData = state.weeks[state.currentWeekIndex];
-      if (!weekData || !weekData.days[dayIdx]) return;
-      const current = weekData.days[dayIdx].vacationMemo || '';
-      const pick = samples[Math.floor(Math.random() * samples.length)];
-      const updated = current ? `${current}\n${pick}` : pick;
-      weekData.days[dayIdx].vacationMemo = updated;
-      saveAppToStorage();
-      renderWeeklyBoard();
-      showToast('長期休暇の予定テンプレートを挿入しました');
     }
 
     function insertFocusTemplate() {
       const templates = [
-        '・忘れ物ゼロ運動週間です。前日のうちに時間割をそろえて登校しましょう。\n・書写の時間は毛筆セット（墨汁・半紙・新聞紙）を忘れずに持参しましょう。',
-        '・朝モジュール（15分）では計算・漢字の定着練習に集中して取り組みます。\n・避難訓練があるため、ハンカチ・ちりがみを必ずポケットに入れておきます。',
-        '・単元のまとめテストを行います。ノートやプリントを見直して復習しましょう。'
+        '・チャイム着席と授業準備の徹底\n・ノートに自分の考えを分かりやすくまとめる\n・金曜日に道具箱と上靴の持ち帰り声かけ',
+        '・あいさつと返事をはっきりする\n・計算ドリル・漢字スキルの丸付け直しを習慣化する\n・体育の服装・赤白帽の忘れ物確認',
+        '・読書週間：朝読書に集中して取り組む\n・話し合い活動で友達の意見のよいところを見つける'
       ];
-      const ta = document.getElementById('weekly-focus-text');
-      const nextText = templates[Math.floor(Math.random() * templates.length)];
-      ta.value = nextText;
-      saveWeeklyFocus(nextText);
-      showToast('今週の重点の例文を挿入しました');
+      const textarea = document.getElementById('weekly-focus-text');
+      const next = templates[Math.floor(Math.random() * templates.length)];
+      textarea.value = next;
+      saveWeeklyFocus(next);
+      showToast('例文を挿入しました');
     }
 
-    // ==========================================
-    // 5. 週案ボード＆時数集計テーブル描画
-    // ==========================================
+    function saveVacationNote(dayIdx, val) {
+      const wd = state.weeks[state.currentWeekIndex];
+      if (!wd) return;
+      if (!wd.vacationNotes) wd.vacationNotes = {};
+      wd.vacationNotes[dayIdx] = val;
+      saveAppToStorage();
+    }
+
+    function insertVacationSample(dayIdx) {
+      const samples = [
+        '・教室の掲示物張り替え・環境整備\n・2学期の教材研究と単元計画作成',
+        '・校内研修（ICT活用・授業づくり）\n・学級通信の作成・印刷',
+        '・図書室・理科室の備品整理\n・個人面談資料のまとめ'
+      ];
+      const text = samples[dayIdx % samples.length];
+      saveVacationNote(dayIdx, text);
+      renderWeeklyBoard();
+      showToast('長期休暇の予定例を入れました');
+    }
+
     function renderWeeklyBoard() {
-      const idx = state.currentWeekIndex;
-      if (!state.weeks[idx]) {
-        generateWeekFromTimetable(idx);
+      let wd = state.weeks[state.currentWeekIndex];
+      if (!wd) {
+        wd = generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
       }
-      const weekData = state.weeks[idx];
-      const monday = getWeekMonday(idx);
+      const monday = getWeekMonday(state.currentWeekIndex);
       const friday = new Date(monday);
       friday.setDate(monday.getDate() + 4);
-
-      // 5日間の学期・長期休暇判定
-      const dayTerms = [];
-      for (let d = 0; d < 5; d++) {
-        const dt = new Date(monday);
-        dt.setDate(monday.getDate() + d);
-        dayTerms.push(getTermInfoForDate(formatDateYMD(dt)));
-      }
-      const isAllVacationWeek = dayTerms.every(t => t.isVacation);
-      const activeTermObj = dayTerms.find(t => !t.isVacation) || dayTerms[0];
-
-      const termBadge = document.getElementById('week-term-badge');
-      termBadge.textContent = activeTermObj.termName;
-      termBadge.className = activeTermObj.isVacation
-        ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300'
-        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-700';
-
-      document.getElementById('week-number-badge').textContent = `第${idx}週`;
-      document.getElementById('week-pattern-badge').textContent = `${weekData.pattern}週`;
-      const rangeStr = `${monday.getFullYear()}年 ${formatJapaneseDate(monday)} 〜 ${formatJapaneseDate(friday)}`;
-      document.getElementById('week-date-range').textContent = rangeStr;
-      document.getElementById('print-week-title').textContent = `第${idx}週（${activeTermObj.termName}） ${rangeStr}`;
-      document.getElementById('weekly-focus-text').value = weekData.focusText || '';
 
       const dayNames = ['月', '火', '水', '木', '金'];
       const activeModDays = getActiveModuleDays();
 
-      // 長期休暇のみの週は朝モジュール行を非表示
-      const modHeaderRow = document.getElementById('module-header-row');
-      if (modHeaderRow) {
-        if (isAllVacationWeek) modHeaderRow.classList.add('hidden');
-        else modHeaderRow.classList.remove('hidden');
-      }
+      // 学期バッジ判定（水曜日基準）
+      const wednesday = new Date(monday);
+      wednesday.setDate(monday.getDate() + 2);
+      const weekTerm = getTermForDate(wednesday);
 
-      // 曜日ヘッダー・行事セル・モジュールセル描画
+      const termBadge = document.getElementById('week-term-badge');
+      termBadge.textContent = weekTerm.label;
+      termBadge.className = weekTerm.isVacation
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-700';
+
+      document.getElementById('week-number-badge').textContent = `第${state.currentWeekIndex}週`;
+      const patternBadge = document.getElementById('week-pattern-badge');
+      patternBadge.textContent = `${wd.pattern}週`;
+      patternBadge.className = wd.pattern === 'A'
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-600 text-white hover:bg-purple-700 transition-colors';
+
+      const rangeText = `${monday.getFullYear()}年 ${monday.getMonth() + 1}月${monday.getDate()}日(月) 〜 ${friday.getMonth() + 1}月${friday.getDate()}日(金)`;
+      document.getElementById('week-date-range').textContent = rangeText;
+      const printTitle = document.getElementById('print-week-title');
+      if (printTitle) printTitle.textContent = `第${state.currentWeekIndex}週 ${rangeText}`;
+
+      document.getElementById('weekly-focus-text').value = wd.focusText || '';
+
+      const dayTermInfos = [];
       for (let d = 0; d < 5; d++) {
         const dt = new Date(monday);
         dt.setDate(monday.getDate() + d);
-        const dTerm = dayTerms[d];
-
-        let ceremonyBadge = '';
-        if (dTerm.isCeremonyStart) {
-          ceremonyBadge = `<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">始業式</span>`;
-        } else if (dTerm.isCeremonyEnd) {
-          ceremonyBadge = `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">終業式</span>`;
-        } else if (dTerm.isVacation) {
-          ceremonyBadge = `<span class="ml-1 px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-extrabold">長期休暇</span>`;
-        }
+        const tInfo = getTermForDate(dt);
+        dayTermInfos.push(tInfo);
 
         const headerEl = document.getElementById(`day-header-${d}`);
         headerEl.innerHTML = `
-          <div class="text-xs font-extrabold ${dTerm.isVacation ? 'text-orange-900' : 'text-slate-800'} flex items-center justify-center flex-wrap gap-0.5">
-            <span>${dt.getMonth() + 1}/${dt.getDate()}(${dayNames[d]})</span>
-            ${ceremonyBadge}
-          </div>
+          <div class="text-xs font-extrabold ${tInfo.isVacation ? 'text-amber-700' : 'text-slate-800'}">${dt.getMonth() + 1}/${dt.getDate()}(${dayNames[d]})</div>
+          <div class="text-[10px] font-bold ${tInfo.isVacation ? 'text-amber-600' : 'text-slate-400'}">${tInfo.label}</div>
         `;
 
         // 行事セル
-        const ev = weekData.days[d].event;
         const evCell = document.getElementById(`event-cell-${d}`);
-        if (ev) {
+        const ev = wd.events?.[d];
+        if (tInfo.isVacation) {
+          evCell.innerHTML = `<div class="text-center text-[10px] font-bold text-amber-700 bg-amber-100/70 rounded-lg py-1">長期休暇</div>`;
+        } else if (ev) {
           const isHol = ev.type === 'holiday';
           evCell.innerHTML = `
-            <button type="button" onclick="openEventModal(${d})" class="w-full text-left px-2 py-1 rounded-lg text-[11px] font-bold ${isHol ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-900 border border-amber-300'} hover:opacity-85 transition-opacity truncate">
-              ${isHol ? '【休み】' : ''}${ev.name}
+            <button type="button" onclick="openEventModal(${d})" class="w-full text-left px-2 py-1 rounded-lg text-[11px] font-bold ${isHol ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-900 border border-amber-200'} hover:opacity-85 transition-opacity truncate">
+              ${isHol ? '休：' : `${ev.startPeriod}限〜 `}${ev.name}
             </button>
           `;
         } else {
           evCell.innerHTML = `
-            <button type="button" onclick="openEventModal(${d})" class="no-print w-full py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-amber-700 hover:bg-amber-100/60 transition-colors">
+            <button type="button" onclick="openEventModal(${d})" class="no-print w-full text-center py-1 rounded-lg text-[10px] font-semibold text-slate-400 hover:bg-amber-100/60 hover:text-amber-800 transition-colors">
               + 行事・休み
             </button>
           `;
         }
 
-        // 15分モジュールセル（長期休暇の日は授業なし）
+        // 朝モジュールセル
         const modCell = document.getElementById(`module-cell-${d}`);
-        const isModActive = !dTerm.isVacation && activeModDays.includes(d);
-        if (!isModActive) {
-          modCell.className = 'p-1.5 border-r border-slate-200 align-top bg-slate-100/70 text-center';
-          modCell.innerHTML = `<span class="text-[10px] text-slate-400">—</span>`;
+        const isHoliday = ev && ev.type === 'holiday';
+        if (tInfo.isVacation || isHoliday || !activeModDays.includes(d)) {
+          modCell.innerHTML = `<div class="text-center text-[10px] text-slate-300 py-1">—</div>`;
         } else {
-          modCell.className = 'p-1.5 border-r border-slate-200 align-top bg-indigo-50/30';
-          const mod = weekData.days[d].module;
+          const mod = wd.modules?.[d];
           const modSub = mod && mod.subjectId ? getSubject(mod.subjectId) : null;
           if (modSub) {
             const modUnit = unitsData.find(u => u.id === mod.unitId);
-            const modStepBadge = (modUnit && mod.step) ? `${mod.step}/${modUnit.lessons.length}` : '15分';
+            const stepText = modUnit ? `${mod.step}/${modUnit.lessons.length}` : '';
             modCell.innerHTML = `
-              <button type="button" onclick="openCellModal(${d}, 'module')" class="w-full text-left px-2 py-1.5 rounded-lg border ${modSub.bg} ${modSub.border} ${modSub.text} hover:shadow-xs transition-all flex flex-col gap-0.5">
-                <div class="flex items-center justify-between w-full">
-                  <span class="text-[11px] font-extrabold">${modSub.name}</span>
-                  <span class="text-[9px] font-bold opacity-80">${modStepBadge}</span>
+              <button type="button" onclick="openCellModal(${d}, 'module')" class="w-full text-left p-1.5 rounded-xl border ${modSub.bg} ${modSub.border} hover:shadow-xs transition-all">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-extrabold ${modSub.text}">${modSub.name}</span>
+                  ${stepText ? `<span class="text-[9px] font-bold px-1 rounded bg-white/80 text-slate-600">${stepText}</span>` : ''}
                 </div>
-                <div class="text-[10px] font-medium text-slate-800 line-clamp-2 leading-tight">${mod.content || '15分モジュール学習'}</div>
+                <div class="text-[10px] text-slate-700 font-medium line-clamp-2 mt-0.5 leading-tight">
+                  ${mod.content || '<span class="text-slate-400">内容未設定</span>'}
+                </div>
               </button>
             `;
           } else {
             modCell.innerHTML = `
-              <button type="button" onclick="openCellModal(${d}, 'module')" class="w-full py-1.5 rounded-lg text-[11px] font-semibold text-indigo-400 hover:text-indigo-700 hover:bg-indigo-100/50 transition-colors">
+              <button type="button" onclick="openCellModal(${d}, 'module')" class="no-print w-full py-1.5 rounded-xl border border-dashed border-indigo-200 text-[10px] font-bold text-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 transition-colors">
                 + ﾓｼﾞｭｰﾙ
               </button>
             `;
@@ -1662,42 +1614,30 @@
         }
       }
 
-      // 1〜6校時のボディ描画（長期休暇の日は授業を入れず自由入力ボードを表示）
+      // 1〜6校時のボディ生成（長期休暇日は6校時を縦結合して自由メモボードに）
       const tbody = document.getElementById('weekly-grid-body');
       tbody.innerHTML = '';
 
       for (let p = 1; p <= state.maxPeriods; p++) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td class="py-2 px-1 text-center text-xs font-extrabold text-slate-600 bg-slate-50/60 border-r border-slate-200">${isAllVacationWeek ? '—' : p}</td>`;
+        tr.innerHTML = `<td class="py-2 px-1 text-center text-xs font-extrabold text-slate-500 bg-slate-50/70 border-r border-slate-200">${p}</td>`;
 
         for (let d = 0; d < 5; d++) {
-          const dTerm = dayTerms[d];
-
-          // 長期休暇の日は1〜6校時を結合して「長期休暇中にやりたいこと」自由入力ボードにする
-          if (dTerm.isVacation) {
+          const tInfo = dayTermInfos[d];
+          if (tInfo.isVacation) {
             if (p === 1) {
               const td = document.createElement('td');
               td.rowSpan = state.maxPeriods;
-              td.className = `p-2 align-top bg-gradient-to-b from-orange-50/60 to-amber-50/40 ${d < 4 ? 'border-r border-slate-200' : ''}`;
-              const memoVal = weekData.days[d].vacationMemo || '';
+              td.className = 'p-2 border-r border-slate-200 align-top bg-amber-50/30';
+              const noteVal = (wd.vacationNotes && wd.vacationNotes[d]) || '';
               td.innerHTML = `
-                <div class="h-full min-h-[500px] flex flex-col justify-between rounded-2xl border border-orange-200/90 bg-white/90 p-2.5 shadow-2xs">
-                  <div class="space-y-2 flex-1 flex flex-col">
-                    <div class="flex items-center justify-between gap-1 pb-1.5 border-b border-orange-100">
-                      <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-orange-800">
-                        <i data-lucide="sun" class="w-3.5 h-3.5 text-orange-500"></i>
-                        <span>${dTerm.termName}</span>
-                      </span>
-                      <button type="button" onclick="insertVacationTemplate(${d})" class="no-print text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-100 hover:bg-orange-200 text-orange-800 transition-colors">
-                        + 例文
-                      </button>
+                <div class="h-full flex flex-col justify-between gap-2 min-h-[340px]">
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">長期休暇の予定</span>
+                      <button type="button" onclick="insertVacationSample(${d})" class="no-print text-[10px] font-bold text-amber-700 hover:underline">+ 例文</button>
                     </div>
-                    <p class="text-[10px] font-semibold text-slate-500 leading-snug">授業なし期間（やりたいこと・研修・教室整理などを自由に入力）</p>
-                    <textarea
-                      oninput="saveVacationMemo(${d}, this.value)"
-                      placeholder="・教室の掲示物整理&#10;・次学期の教材研究&#10;・研修参加 / 年休 など&#10;自由に書き込めます"
-                      class="w-full flex-1 min-h-[380px] rounded-xl border border-orange-200/70 bg-orange-50/30 p-2.5 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-orange-400/30 focus:border-orange-400 resize-none"
-                    >${memoVal}</textarea>
+                    <textarea rows="12" onchange="saveVacationNote(${d}, this.value)" placeholder="研修・教室整備・教材研究などやりたいことを自由に入力..." class="w-full rounded-xl border border-amber-200/80 bg-white/90 p-2 text-xs text-slate-700 leading-relaxed focus:outline-none focus:border-amber-500">${noteVal}</textarea>
                   </div>
                 </div>
               `;
@@ -1707,175 +1647,149 @@
           }
 
           const td = document.createElement('td');
-          td.className = `p-1.5 align-top h-[88px] ${d < 4 ? 'border-r border-slate-200' : ''}`;
+          td.className = `p-1.5 ${d < 4 ? 'border-r border-slate-200' : ''} align-top h-[74px]`;
 
-          const ev = weekData.days[d].event;
-          const cell = weekData.days[d].periods[p];
+          const ev = wd.events?.[d];
+          if (ev && ev.type === 'holiday') {
+            td.innerHTML = `<div class="h-full flex items-center justify-center rounded-xl bg-rose-50/60 text-[11px] font-bold text-rose-400">休み</div>`;
+            tr.appendChild(td);
+            continue;
+          }
 
-          if (ev && (ev.type === 'holiday' || (p >= ev.startPeriod && p < ev.startPeriod + ev.duration))) {
-            const isHol = ev.type === 'holiday';
-            td.innerHTML = `
-              <div onclick="openEventModal(${d})" class="cursor-pointer h-full rounded-xl p-2 ${isHol ? 'bg-rose-50 border border-rose-200 text-rose-800' : 'bg-amber-50 border border-amber-200 text-amber-900'} flex flex-col justify-between">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">${isHol ? '終日休み' : '特別行事'}</span>
-                <div class="text-xs font-bold leading-snug">${ev.name}</div>
-              </div>
-            `;
-          } else if (cell && cell.subjectId === 'uchikiri') {
-            td.innerHTML = `
-              <div onclick="openCellModal(${d}, ${p})" class="cursor-pointer h-full rounded-xl p-2 bg-zinc-100 border border-zinc-300 text-zinc-700 flex flex-col justify-between hover:bg-zinc-200/70 transition-colors">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold">打ち切り</span>
-                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700">カット1h</span>
-                </div>
-                <div class="text-[11px] text-zinc-500">授業カット扱い</div>
-              </div>
-            `;
-          } else if (cell && cell.subjectId) {
-            const sub = getSubject(cell.subjectId);
+          const cell = wd.cells?.[d]?.[p];
+          const sub = cell && cell.subjectId ? getSubject(cell.subjectId) : null;
+
+          if (sub) {
             const unit = unitsData.find(u => u.id === cell.unitId);
-            const stepBadge = (unit && cell.step) ? `<span class="text-[10px] font-bold opacity-80">${cell.step}(全${unit.lessons.length})</span>` : '';
-
+            const stepBadge = unit ? `${cell.step}/${unit.lessons.length}` : '';
             td.innerHTML = `
-              <div onclick="openCellModal(${d}, ${p})" class="cursor-pointer h-full rounded-xl p-2 border ${sub.bg} ${sub.border} ${sub.text} hover:shadow-sm transition-all flex flex-col justify-between">
+              <button type="button" onclick="openCellModal(${d}, ${p})" class="w-full h-full text-left p-2 rounded-2xl border ${sub.bg} ${sub.border} hover:shadow-xs transition-all flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-extrabold truncate">${sub.name}</span>
-                  ${stepBadge}
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${sub.badge}">${sub.name}</span>
+                  ${stepBadge ? `<span class="text-[10px] font-extrabold text-slate-500">${stepBadge}</span>` : ''}
                 </div>
-                ${unit ? `<div class="text-[10px] font-bold opacity-85 truncate mt-0.5">${unit.title}</div>` : ''}
-                <div class="text-[11px] font-medium text-slate-800 line-clamp-2 leading-tight mt-0.5">${cell.content || ''}</div>
-              </div>
+                <div class="mt-1">
+                  ${unit ? `<div class="text-[10px] font-bold ${sub.text} truncate">${unit.title}</div>` : ''}
+                  <div class="text-[11px] font-medium text-slate-800 line-clamp-2 leading-snug">${cell.content || (sub.id === 'uchikiri' ? '授業打ち切り' : '')}</div>
+                </div>
+              </button>
             `;
           } else {
             td.innerHTML = `
-              <button type="button" onclick="openCellModal(${d}, ${p})" class="w-full h-full rounded-xl border border-dashed border-slate-200 hover:border-brand-300 hover:bg-brand-50/40 text-slate-300 hover:text-brand-500 text-xs font-bold transition-all flex items-center justify-center">
-                +
+              <button type="button" onclick="openCellModal(${d}, ${p})" class="no-print w-full h-full rounded-2xl border border-dashed border-slate-200 hover:border-brand-300 hover:bg-brand-50/30 flex items-center justify-center text-slate-300 hover:text-brand-500 transition-colors">
+                <span class="text-xs font-bold">+</span>
               </button>
             `;
           }
-
           tr.appendChild(td);
         }
         tbody.appendChild(tr);
       }
 
       renderHoursSummary();
-      saveAppToStorage();
-      lucide.createIcons();
     }
 
+    // ==========================================
+    // 6. 授業時数 自動集計テーブル
+    // ==========================================
     function renderHoursSummary() {
-      const idx = state.currentWeekIndex;
-      const weekData = state.weeks[idx];
       const tbody = document.getElementById('hours-summary-body');
+      if (!tbody) return;
       tbody.innerHTML = '';
 
-      // 今週の時数集計（1・2・3学期の授業日のみ集計し、長期休暇の日は0カウント）
+      const wd = state.weeks[state.currentWeekIndex];
+      const activeModDays = getActiveModuleDays();
+
+      // 今週の時数集計（45分=1h, 15分モジュール=1/3h）
       const weekCounts = {};
-      SUBJECTS.forEach(s => { weekCounts[s.id] = 0; });
+      SUBJECTS.forEach(s => weekCounts[s.id] = 0);
 
-      for (let d = 0; d < 5; d++) {
-        const dTerm = getTermInfoForDate(weekData.days[d].date);
-        if (dTerm.isVacation) continue;
-
-        const ev = weekData.days[d].event;
-        // モジュール（3回で1コマ = 1/3時間）
-        const mod = weekData.days[d].module;
-        if (mod && mod.subjectId && !(ev && ev.type === 'holiday')) {
-          weekCounts[mod.subjectId] = (weekCounts[mod.subjectId] || 0) + (1 / 3);
-        }
-
-        // 1〜6校時
-        for (let p = 1; p <= state.maxPeriods; p++) {
-          if (ev && (ev.type === 'holiday' || (p >= ev.startPeriod && p < ev.startPeriod + ev.duration))) {
-            if (ev.type === 'event') {
-              weekCounts['gyoji'] = (weekCounts['gyoji'] || 0) + 1;
-            }
-            continue;
+      if (wd) {
+        for (let d = 0; d < 5; d++) {
+          const ev = wd.events?.[d];
+          if (ev && ev.type === 'holiday') continue;
+          if (activeModDays.includes(d) && wd.modules?.[d]?.subjectId) {
+            const mSub = wd.modules[d].subjectId;
+            if (weekCounts[mSub] !== undefined) weekCounts[mSub] += (1 / 3);
           }
-          const cell = weekData.days[d].periods[p];
-          if (cell && cell.subjectId) {
-            weekCounts[cell.subjectId] = (weekCounts[cell.subjectId] || 0) + 1;
+          for (let p = 1; p <= state.maxPeriods; p++) {
+            const cSub = wd.cells?.[d]?.[p]?.subjectId;
+            if (cSub && weekCounts[cSub] !== undefined) {
+              weekCounts[cSub] += 1;
+            }
           }
         }
       }
 
-      let totalThisWeek = 0;
-      let totalCumulative = 0;
-      let totalTarget = 0;
+      // 累計（保存済みの全週の合計 + 基準時数補正）
+      const totalCounts = {};
+      SUBJECTS.forEach(s => totalCounts[s.id] = 0);
+      Object.values(state.weeks).forEach(wItem => {
+        for (let d = 0; d < 5; d++) {
+          const ev = wItem.events?.[d];
+          if (ev && ev.type === 'holiday') continue;
+          if (activeModDays.includes(d) && wItem.modules?.[d]?.subjectId) {
+            const mSub = wItem.modules[d].subjectId;
+            if (totalCounts[mSub] !== undefined) totalCounts[mSub] += (1 / 3);
+          }
+          for (let p = 1; p <= state.maxPeriods; p++) {
+            const cSub = wItem.cells?.[d]?.[p]?.subjectId;
+            if (cSub && totalCounts[cSub] !== undefined) {
+              totalCounts[cSub] += 1;
+            }
+          }
+        }
+      });
 
       SUBJECTS.forEach(sub => {
         const wVal = Math.round((weekCounts[sub.id] || 0) * 10) / 10;
-        const cumVal = Math.round((sub.baseHours + wVal) * 10) / 10;
-        const isCutRow = sub.id === 'uchikiri';
+        const tVal = Math.round(((sub.baseHours || 0) + (totalCounts[sub.id] || 0)) * 10) / 10;
+        const target = sub.targetHours || 0;
+        const diff = Math.round((tVal - target) * 10) / 10;
 
-        if (!isCutRow) {
-          totalThisWeek += wVal;
-          totalCumulative += cumVal;
-          totalTarget += sub.targetHours;
-        }
-
-        const diff = isCutRow ? 0 : Math.round((cumVal - sub.targetHours) * 10) / 10;
-        const diffHtml = isCutRow
-          ? `<span class="text-zinc-500 font-bold">カット</span>`
-          : sub.targetHours === 0
-            ? `<span class="text-slate-400">—</span>`
-            : diff < 0
-              ? `<span class="text-rose-600 font-extrabold">▲${Math.abs(diff)}</span>`
-              : `<span class="text-emerald-600 font-bold">+${diff}</span>`;
-
+        const isShort = target > 0 && diff < 0;
         const tr = document.createElement('tr');
-        tr.className = isCutRow ? 'bg-zinc-50/90 font-bold' : 'hover:bg-slate-50/70';
+        tr.className = 'hover:bg-slate-50/80';
         tr.innerHTML = `
           <td class="py-1.5 px-2 font-bold text-slate-800 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full ${sub.bg.replace('50', '500').replace('100', '500')}"></span>
+            <span class="inline-block w-2 h-2 rounded-full ${sub.badge.split(' ')[0]}"></span>
             <span>${sub.name}</span>
           </td>
-          <td class="py-1.5 px-1.5 text-right font-bold text-slate-700">${wVal}</td>
-          <td class="py-1.5 px-1.5 text-right font-extrabold text-slate-900">${cumVal}</td>
-          <td class="py-1.5 px-1.5 text-right text-slate-500">${isCutRow || sub.targetHours === 0 ? '—' : sub.targetHours}</td>
-          <td class="py-1.5 px-2 text-right">${diffHtml}</td>
+          <td class="py-1.5 px-1.5 text-right font-semibold text-slate-700">${wVal > 0 ? wVal : '-'}</td>
+          <td class="py-1.5 px-1.5 text-right font-extrabold text-slate-900">${tVal}</td>
+          <td class="py-1.5 px-1.5 text-right text-slate-400">${target > 0 ? target : '-'}</td>
+          <td class="py-1.5 px-2 text-right font-extrabold ${isShort ? 'text-rose-600' : 'text-emerald-600'}">
+            ${target > 0 ? (diff >= 0 ? `+${diff}` : `▲${Math.abs(diff)}`) : '-'}
+          </td>
         `;
         tbody.appendChild(tr);
       });
-
-      // 合計行
-      const totalDiff = Math.round((totalCumulative - totalTarget) * 10) / 10;
-      const sumTr = document.createElement('tr');
-      sumTr.className = 'bg-slate-100/90 font-extrabold border-t-2 border-slate-300 text-slate-900';
-      sumTr.innerHTML = `
-        <td class="py-2 px-2">授業時数 合計</td>
-        <td class="py-2 px-1.5 text-right">${Math.round(totalThisWeek * 10) / 10}</td>
-        <td class="py-2 px-1.5 text-right">${Math.round(totalCumulative * 10) / 10}</td>
-        <td class="py-2 px-1.5 text-right text-slate-600">${Math.round(totalTarget * 10) / 10}</td>
-        <td class="py-2 px-2 text-right ${totalDiff < 0 ? 'text-rose-600' : 'text-emerald-600'}">${totalDiff < 0 ? '▲' + Math.abs(totalDiff) : '+' + totalDiff}</td>
-      `;
-      tbody.appendChild(sumTr);
     }
 
     // ==========================================
-    // 6. コマ編集モーダル処理
+    // 7. コマ編集モーダル & 行事モーダル
     // ==========================================
-    function openCellModal(dayIdx, period) {
-      state.editingTarget = { dayIdx, period };
-      const weekData = state.weeks[state.currentWeekIndex];
+    function openCellModal(dayIdx, periodOrModule) {
+      const wd = state.weeks[state.currentWeekIndex];
+      if (!wd) return;
+      state.editingTarget = { dayIdx, periodOrModule };
+
+      const dayNames = ['月', '火', '水', '木', '金'];
       const monday = getWeekMonday(state.currentWeekIndex);
       const dt = new Date(monday);
       dt.setDate(monday.getDate() + dayIdx);
-      const dayNames = ['月', '火', '水', '木', '金'];
 
-      const periodLabel = period === 'module' ? '朝モジュール（15分）' : `${period}時間目`;
-      document.getElementById('modal-slot-label').textContent = `${dt.getMonth() + 1}月${dt.getDate()}日(${dayNames[dayIdx]}) ${periodLabel}`;
+      const isMod = periodOrModule === 'module';
+      document.getElementById('modal-slot-label').textContent =
+        `${dt.getMonth() + 1}月${dt.getDate()}日(${dayNames[dayIdx]}) ${isMod ? '朝モジュール（15分）' : `${periodOrModule}時間目`}`;
 
-      const currentCell = period === 'module'
-        ? weekData.days[dayIdx].module
-        : weekData.days[dayIdx].periods[period];
+      const currentObj = isMod ? wd.modules[dayIdx] : wd.cells[dayIdx][periodOrModule];
+      const currentSubId = currentObj?.subjectId || 'kokugo';
 
-      const selectedSubId = currentCell?.subjectId || 'kokugo';
-      renderModalSubjectGrid(selectedSubId);
-      populateModalUnits(selectedSubId, currentCell?.unitId || '', currentCell?.step || 1, currentCell?.content || '');
+      renderModalSubjectGrid(currentSubId);
+      populateModalUnits(currentSubId, isMod ? 'module' : 'regular', currentObj?.unitId || '', currentObj?.step || 1, currentObj?.content || '');
 
       document.getElementById('cell-modal').classList.remove('hidden');
-      lucide.createIcons();
     }
 
     function closeCellModal() {
@@ -1883,84 +1797,73 @@
       state.editingTarget = null;
     }
 
-    function renderModalSubjectGrid(selectedSubId) {
+    function renderModalSubjectGrid(selectedId) {
       const grid = document.getElementById('modal-subject-grid');
       grid.innerHTML = '';
-
       SUBJECTS.forEach(sub => {
-        if (state.editingTarget?.period === 'module' && (sub.id === 'gyoji' || sub.id === 'uchikiri')) return;
-        const isSelected = sub.id === selectedSubId;
+        const active = sub.id === selectedId;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `py-2 px-2 rounded-xl text-xs font-extrabold border transition-all ${
-          isSelected
-            ? `${sub.bg} ${sub.border} ${sub.text} ring-2 ring-brand-500`
-            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+          active ? 'ring-2 ring-brand-500 ' + sub.bg + ' ' + sub.border + ' ' + sub.text : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
         }`;
         btn.textContent = sub.name;
-        btn.dataset.subId = sub.id;
         btn.onclick = () => {
           renderModalSubjectGrid(sub.id);
-          populateModalUnits(sub.id, '', 1, '');
+          const isMod = state.editingTarget?.periodOrModule === 'module';
+          populateModalUnits(sub.id, isMod ? 'module' : 'regular', '', 1, '');
         };
         grid.appendChild(btn);
       });
+      grid.dataset.selectedSubject = selectedId;
     }
 
-    function populateModalUnits(subjectId, selectedUnitId = '', selectedStep = 1, customContent = '') {
+    function populateModalUnits(subjectId, lessonType, selectedUnitId, selectedStep, currentContent) {
       const unitSection = document.getElementById('modal-unit-section');
       const unitSelect = document.getElementById('modal-unit-select');
       const stepSelect = document.getElementById('modal-step-select');
       const contentInput = document.getElementById('modal-content-input');
 
-      unitSelect.dataset.subjectId = subjectId;
-      const targetType = state.editingTarget?.period === 'module' ? 'module' : 'regular';
-      unitSelect.dataset.lessonType = targetType;
-
       if (subjectId === 'uchikiri' || subjectId === 'gyoji') {
         unitSection.classList.add('hidden');
+        contentInput.value = currentContent || (subjectId === 'uchikiri' ? '授業打ち切り' : '');
         return;
       }
       unitSection.classList.remove('hidden');
 
-      const filteredUnits = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === targetType);
-      unitSelect.innerHTML = `<option value="">（${targetType === 'module' ? 'モジュール単元' : '単元'}を指定せず自由入力）</option>`;
-      filteredUnits.forEach(u => {
+      const matching = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === lessonType);
+      unitSelect.innerHTML = '<option value="">（単元なし・自由入力）</option>';
+      matching.forEach(u => {
         const opt = new Option(`${u.title}（全${u.lessons.length}回）`, u.id);
         unitSelect.add(opt);
       });
 
-      if (selectedUnitId && filteredUnits.some(u => u.id === selectedUnitId)) {
+      if (selectedUnitId && matching.some(u => u.id === selectedUnitId)) {
         unitSelect.value = selectedUnitId;
-      } else if (filteredUnits.length > 0 && !customContent) {
-        unitSelect.value = filteredUnits[0].id;
-      } else {
-        unitSelect.value = '';
+      } else if (matching.length > 0 && !currentContent) {
+        unitSelect.value = matching[0].id;
       }
 
-      onModalUnitChange(selectedStep, customContent);
+      onModalUnitChange(selectedStep, currentContent);
     }
 
-    function onModalUnitChange(forcedStep = null, forcedContent = null) {
+    function onModalUnitChange(forcedStep = 1, forcedContent = null) {
       const unitId = document.getElementById('modal-unit-select').value;
       const stepSelect = document.getElementById('modal-step-select');
       const contentInput = document.getElementById('modal-content-input');
-      stepSelect.innerHTML = '';
-
       const unit = unitsData.find(u => u.id === unitId);
-      if (!unit) {
-        stepSelect.add(new Option('—', '0'));
+
+      stepSelect.innerHTML = '';
+      if (unit) {
+        unit.lessons.forEach((_, idx) => {
+          stepSelect.add(new Option(`${idx + 1} / ${unit.lessons.length}`, idx + 1));
+        });
+        stepSelect.value = String(Math.min(forcedStep, unit.lessons.length));
+        contentInput.value = forcedContent !== null ? forcedContent : (unit.lessons[parseInt(stepSelect.value, 10) - 1] || '');
+      } else {
+        stepSelect.add(new Option('-', 1));
         if (forcedContent !== null) contentInput.value = forcedContent;
-        return;
       }
-
-      unit.lessons.forEach((_, i) => {
-        stepSelect.add(new Option(`${i + 1} / ${unit.lessons.length}`, String(i + 1)));
-      });
-
-      const step = forcedStep && forcedStep <= unit.lessons.length ? forcedStep : 1;
-      stepSelect.value = String(step);
-      contentInput.value = (forcedContent !== null && forcedContent !== '') ? forcedContent : (unit.lessons[step - 1] || '');
     }
 
     function onModalStepChange() {
@@ -1974,76 +1877,58 @@
 
     function saveCellModal() {
       if (!state.editingTarget) return;
-      const { dayIdx, period } = state.editingTarget;
-      const weekData = state.weeks[state.currentWeekIndex];
-      const subjectId = document.getElementById('modal-unit-select').dataset.subjectId;
+      const wd = state.weeks[state.currentWeekIndex];
+      const { dayIdx, periodOrModule } = state.editingTarget;
+      const subjectId = document.getElementById('modal-subject-grid').dataset.selectedSubject;
       const unitId = document.getElementById('modal-unit-select').value;
-      const step = parseInt(document.getElementById('modal-step-select').value, 10) || 0;
+      const step = parseInt(document.getElementById('modal-step-select').value, 10) || 1;
       const content = document.getElementById('modal-content-input').value.trim();
 
-      if (period === 'module') {
-        weekData.days[dayIdx].module = {
-          subjectId,
-          unitId,
-          step,
-          content: content || '15分モジュール学習'
-        };
+      const payload = { subjectId, unitId, step, content };
+      if (periodOrModule === 'module') {
+        wd.modules[dayIdx] = payload;
       } else {
-        weekData.days[dayIdx].periods[period] = {
-          subjectId,
-          unitId: (subjectId === 'uchikiri' || subjectId === 'gyoji') ? '' : unitId,
-          step: (subjectId === 'uchikiri' || subjectId === 'gyoji') ? 0 : step,
-          content
-        };
+        wd.cells[dayIdx][periodOrModule] = payload;
       }
-
+      saveAppToStorage();
       closeCellModal();
       renderWeeklyBoard();
-      showToast('コマの内容を更新しました');
+      showToast('コマを更新しました');
     }
 
     function clearCellData() {
       if (!state.editingTarget) return;
-      const { dayIdx, period } = state.editingTarget;
-      const weekData = state.weeks[state.currentWeekIndex];
-      if (period === 'module') {
-        weekData.days[dayIdx].module = { subjectId: '', unitId: '', step: 0, content: '' };
+      const wd = state.weeks[state.currentWeekIndex];
+      const { dayIdx, periodOrModule } = state.editingTarget;
+      const empty = { subjectId: '', unitId: '', step: 1, content: '' };
+      if (periodOrModule === 'module') {
+        wd.modules[dayIdx] = empty;
       } else {
-        weekData.days[dayIdx].periods[period] = { subjectId: '', unitId: '', step: 0, content: '' };
+        wd.cells[dayIdx][periodOrModule] = empty;
       }
+      saveAppToStorage();
       closeCellModal();
       renderWeeklyBoard();
       showToast('コマを空にしました');
     }
 
-    // ==========================================
-    // 7. 行事・休みモーダル処理
-    // ==========================================
+    // 行事モーダル
     function openEventModal(dayIdx) {
+      const wd = state.weeks[state.currentWeekIndex];
       state.editingEventDay = dayIdx;
-      const weekData = state.weeks[state.currentWeekIndex];
+      const dayNames = ['月', '火', '水', '木', '金'];
       const monday = getWeekMonday(state.currentWeekIndex);
       const dt = new Date(monday);
       dt.setDate(monday.getDate() + dayIdx);
-      const dayNames = ['月', '火', '水', '木', '金'];
-
       document.getElementById('event-modal-date').textContent = `${dt.getMonth() + 1}月${dt.getDate()}日(${dayNames[dayIdx]}) の行事・予定`;
-      const ev = weekData.days[dayIdx].event;
 
-      if (ev) {
-        setEventType(ev.type);
-        document.getElementById('event-name-input').value = ev.name;
-        document.getElementById('event-start-period').value = String(ev.startPeriod || 1);
-        document.getElementById('event-duration').value = String(ev.duration || 1);
-      } else {
-        setEventType('event');
-        document.getElementById('event-name-input').value = '';
-        document.getElementById('event-start-period').value = '5';
-        document.getElementById('event-duration').value = '1';
-      }
+      const existing = wd.events?.[dayIdx];
+      setEventType(existing ? existing.type : 'event');
+      document.getElementById('event-name-input').value = existing ? existing.name : '';
+      document.getElementById('event-start-period').value = existing ? String(existing.startPeriod || 5) : '5';
+      document.getElementById('event-duration').value = existing ? String(existing.duration || 1) : '1';
 
       document.getElementById('event-modal').classList.remove('hidden');
-      lucide.createIcons();
     }
 
     function closeEventModal() {
@@ -2056,7 +1941,6 @@
       const btnEv = document.getElementById('ev-type-event');
       const btnHol = document.getElementById('ev-type-holiday');
       const rangeRow = document.getElementById('event-time-range-row');
-
       if (type === 'event') {
         btnEv.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-brand-500 bg-brand-50 text-brand-700';
         btnHol.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
@@ -2070,162 +1954,126 @@
 
     function saveDayEvent() {
       if (state.editingEventDay === null) return;
+      const wd = state.weeks[state.currentWeekIndex];
       const d = state.editingEventDay;
-      const name = document.getElementById('event-name-input').value.trim();
-      if (!name) {
-        showToast('行事・予定名を入力してください', 'error');
-        return;
-      }
+      const name = document.getElementById('event-name-input').value.trim() || (state.currentEventType === 'holiday' ? '休業日' : '特別行事');
+      const startPeriod = parseInt(document.getElementById('event-start-period').value, 10) || 1;
+      const duration = parseInt(document.getElementById('event-duration').value, 10) || 1;
 
-      const type = state.currentEventType;
-      const startPeriod = type === 'holiday' ? 1 : parseInt(document.getElementById('event-start-period').value, 10);
-      const duration = type === 'holiday' ? state.maxPeriods : parseInt(document.getElementById('event-duration').value, 10);
-      const shouldShift = document.getElementById('event-shift-units').checked;
+      wd.events[d] = { type: state.currentEventType, name, startPeriod, duration };
 
-      const weekData = state.weeks[state.currentWeekIndex];
-      weekData.days[d].event = { name, type, startPeriod, duration };
-
-      if (shouldShift) {
-        shiftOverlappedLessonsForward(state.currentWeekIndex, d, startPeriod, duration);
-      }
-
-      closeEventModal();
-      renderWeeklyBoard();
-      showToast(`「${name}」を登録しました`);
-    }
-
-    function shiftOverlappedLessonsForward(weekIndex, dayIdx, startPeriod, duration) {
-      const weekData = state.weeks[weekIndex];
-      const impactedSubjects = new Set();
-
-      for (let p = startPeriod; p < Math.min(state.maxPeriods + 1, startPeriod + duration); p++) {
-        const c = weekData.days[dayIdx].periods[p];
-        if (c && c.subjectId && c.subjectId !== 'uchikiri' && c.subjectId !== 'gyoji') {
-          impactedSubjects.add(c.subjectId);
+      if (state.currentEventType === 'holiday') {
+        wd.modules[d] = { subjectId: '', unitId: '', step: 1, content: '' };
+        for (let p = 1; p <= state.maxPeriods; p++) {
+          wd.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '' };
         }
-      }
-
-      impactedSubjects.forEach(subId => {
-        const slots = [];
-        for (let d = 0; d < 5; d++) {
-          for (let p = 1; p <= state.maxPeriods; p++) {
-            const ev = weekData.days[d].event;
-            const isBlocked = ev && (ev.type === 'holiday' || (p >= ev.startPeriod && p < ev.startPeriod + ev.duration));
-            const cell = weekData.days[d].periods[p];
-            if (!isBlocked && cell && cell.subjectId === subId) {
-              slots.push(cell);
-            }
+      } else {
+        for (let p = startPeriod; p < startPeriod + duration; p++) {
+          if (p <= state.maxPeriods) {
+            wd.cells[d][p] = { subjectId: 'gyoji', unitId: '', step: 1, content: name };
           }
         }
-        const progress = {};
-        slots.forEach(slot => {
-          const next = getNextLessonForSubject(subId, progress);
-          slot.unitId = next.unitId;
-          slot.step = next.step;
-          slot.content = next.content;
-        });
-      });
+      }
+
+      saveAppToStorage();
+      closeEventModal();
+      renderWeeklyBoard();
+      showToast('行事・予定を登録しました');
     }
 
     function removeDayEvent() {
       if (state.editingEventDay === null) return;
-      state.weeks[state.currentWeekIndex].days[state.editingEventDay].event = null;
+      const wd = state.weeks[state.currentWeekIndex];
+      delete wd.events[state.editingEventDay];
+      generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+      saveAppToStorage();
       closeEventModal();
       renderWeeklyBoard();
       showToast('行事を削除しました');
     }
 
     // ==========================================
-    // 8. 基本時間割（A週・B週）エディタ描画
+    // 8. ① 基本時間割（A週・B週・モジュール）エディタ
     // ==========================================
-    function switchTimetablePattern(pat) {
-      state.editingPattern = pat;
+    function switchTimetablePattern(pattern) {
+      state.editingPattern = pattern;
+      document.getElementById('pattern-btn-A').className = pattern === 'A'
+        ? 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-xs transition-all'
+        : 'px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+      document.getElementById('pattern-btn-B').className = pattern === 'B'
+        ? 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-xs transition-all'
+        : 'px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+      document.getElementById('editing-pattern-badge').textContent = `${pattern}週`;
+      const copyBtn = document.getElementById('copy-a-to-b-btn');
+      if (pattern === 'B') copyBtn.classList.remove('hidden');
+      else copyBtn.classList.add('hidden');
       renderTimetableEditor();
     }
 
     function copyPatternAToB() {
       baseTimetables.B = JSON.parse(JSON.stringify(baseTimetables.A));
+      saveAppToStorage();
       renderTimetableEditor();
       showToast('A週の時間割をB週にコピーしました');
     }
 
     function renderTimetableEditor() {
-      const pat = state.editingPattern;
-      document.getElementById('editing-pattern-badge').textContent = `${pat}週`;
-      document.getElementById('pattern-btn-A').className = pat === 'A'
-        ? 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-xs transition-all'
-        : 'px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
-      document.getElementById('pattern-btn-B').className = pat === 'B'
-        ? 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-xs transition-all'
-        : 'px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
-
-      const copyBtn = document.getElementById('copy-a-to-b-btn');
-      if (pat === 'B') copyBtn.classList.remove('hidden');
-      else copyBtn.classList.add('hidden');
-
-      const brushSub = getSubject(state.selectedBrush);
-      document.getElementById('selected-brush-label').textContent = brushSub ? brushSub.name : '空きコマ';
-
-      // パレット描画
       const palette = document.getElementById('timetable-subject-palette');
+      if (!palette) return;
       palette.innerHTML = '';
-      SUBJECTS.filter(s => s.id !== 'gyoji').forEach(sub => {
+
+      const brushes = [...SUBJECTS.filter(s => s.id !== 'gyoji'), { id: '', name: '消去（空き）', bg: 'bg-white', border: 'border-slate-300', text: 'text-slate-600' }];
+      brushes.forEach(sub => {
         const isSel = state.selectedBrush === sub.id;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${sub.bg} ${sub.border} ${sub.text} ${isSel ? 'ring-2 ring-brand-500 scale-105' : 'opacity-85 hover:opacity-100'}`;
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${
+          isSel ? 'ring-2 ring-brand-500 scale-105 ' + sub.bg + ' ' + sub.border + ' ' + sub.text : sub.bg + ' ' + sub.border + ' ' + sub.text + ' opacity-85 hover:opacity-100'
+        }`;
         btn.textContent = sub.name;
         btn.onclick = () => {
           state.selectedBrush = sub.id;
+          document.getElementById('selected-brush-label').textContent = sub.name;
           renderTimetableEditor();
         };
         palette.appendChild(btn);
       });
 
-      const emptyBtn = document.createElement('button');
-      emptyBtn.type = 'button';
-      emptyBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-600 ${state.selectedBrush === '' ? 'ring-2 ring-brand-500' : ''}`;
-      emptyBtn.textContent = '空きコマにする';
-      emptyBtn.onclick = () => {
-        state.selectedBrush = '';
-        renderTimetableEditor();
-      };
-      palette.appendChild(emptyBtn);
-
-      // モジュール行
-      const tt = baseTimetables[pat];
+      const tt = baseTimetables[state.editingPattern];
       const activeModDays = getActiveModuleDays();
+
       for (let d = 0; d < 5; d++) {
-        const th = document.getElementById(`base-module-${d}`);
+        const modTh = document.getElementById(`base-module-${d}`);
         if (!activeModDays.includes(d)) {
-          th.innerHTML = `<span class="text-[11px] text-slate-400 font-normal">対象外</span>`;
-        } else {
-          const mSub = tt.modules[d] ? getSubject(tt.modules[d]) : null;
-          th.innerHTML = `
-            <button type="button" onclick="paintBaseModule(${d})" class="w-full py-1.5 px-2 rounded-lg text-xs font-extrabold border ${mSub ? `${mSub.bg} ${mSub.border} ${mSub.text}` : 'bg-white border-dashed border-indigo-200 text-indigo-400'}">
-              ${mSub ? mSub.name : '+ 設定'}
-            </button>
-          `;
+          modTh.innerHTML = `<span class="text-[10px] text-slate-300 font-normal">対象外</span>`;
+          continue;
         }
+        const mSubId = tt.modules?.[d] || '';
+        const mSub = mSubId ? getSubject(mSubId) : null;
+        modTh.innerHTML = `
+          <button type="button" onclick="paintBaseModule(${d})" class="w-full py-1.5 px-2 rounded-lg text-xs font-extrabold border ${
+            mSub ? `${mSub.bg} ${mSub.border} ${mSub.text}` : 'bg-white border-dashed border-indigo-200 text-indigo-400'
+          }">
+            ${mSub ? mSub.name : '+ ﾓｼﾞｭｰﾙ'}
+          </button>
+        `;
       }
 
-      // 1〜6校時
       const tbody = document.getElementById('base-timetable-body');
       tbody.innerHTML = '';
       for (let p = 1; p <= state.maxPeriods; p++) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td class="py-3 text-center text-sm font-extrabold text-slate-700 bg-slate-50 border-r border-slate-200">${p}時間目</td>`;
-
+        tr.innerHTML = `<td class="py-3 text-center text-xs font-extrabold text-slate-600 bg-slate-50 border-r border-slate-200">${p}時間目</td>`;
         for (let d = 0; d < 5; d++) {
-          const subId = tt[p][d];
+          const subId = tt[p]?.[d] || '';
           const sub = subId ? getSubject(subId) : null;
           const td = document.createElement('td');
-          td.className = `p-2 ${d < 4 ? 'border-r border-slate-200' : ''}`;
+          td.className = `p-1.5 ${d < 4 ? 'border-r border-slate-200' : ''}`;
           td.innerHTML = `
-            <button type="button" onclick="paintBaseCell(${p}, ${d})" class="w-full py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold border transition-all ${
-              sub ? `${sub.bg} ${sub.border} ${sub.text} shadow-2xs` : 'bg-slate-50/70 border-dashed border-slate-200 text-slate-400 hover:bg-slate-100'
+            <button type="button" onclick="paintBaseCell(${d}, ${p})" class="w-full py-2.5 px-2 rounded-xl text-xs font-extrabold border transition-all ${
+              sub ? `${sub.bg} ${sub.border} ${sub.text}` : 'bg-slate-50/60 border-dashed border-slate-200 text-slate-400 hover:bg-slate-100'
             }">
-              ${sub ? sub.name : '—'}
+              ${sub ? sub.name : '空き'}
             </button>
           `;
           tr.appendChild(td);
@@ -2234,232 +2082,27 @@
       }
     }
 
-    function paintBaseModule(dayIdx) {
-      if (state.selectedBrush === 'uchikiri') {
-        showToast('モジュール枠に「打ち切り」は設定できません', 'error');
-        return;
-      }
-      baseTimetables[state.editingPattern].modules[dayIdx] = state.selectedBrush;
+    function paintBaseModule(d) {
+      const tt = baseTimetables[state.editingPattern];
+      if (!tt.modules) tt.modules = {};
+      tt.modules[d] = state.selectedBrush === 'uchikiri' ? '' : state.selectedBrush;
       saveAppToStorage();
       renderTimetableEditor();
     }
 
-    function paintBaseCell(period, dayIdx) {
-      baseTimetables[state.editingPattern][period][dayIdx] = state.selectedBrush;
+    function paintBaseCell(d, p) {
+      const tt = baseTimetables[state.editingPattern];
+      if (!tt[p]) tt[p] = ['', '', '', '', ''];
+      tt[p][d] = state.selectedBrush;
       saveAppToStorage();
       renderTimetableEditor();
     }
 
     // ==========================================
-    // 8.5 ④ 年間計画ビュー（月ごと／年間一覧＆プルダウン教科変更）
-    // ==========================================
-    function ensureAnnualWeeksGenerated() {
-      const year = parseInt(document.getElementById('setting-year')?.value || '2026', 10);
-      const startDate = new Date(year, 3, 1); // 4月1日
-      const endDate = new Date(year + 1, 2, 31); // 翌3月31日
-
-      // 基準となる第23週の月曜（2026/10/19）から対象年度の週インデックス範囲を算出
-      const baseMonday = new Date(2026, 9, 19);
-      const minWeek = Math.floor((startDate - baseMonday) / (7 * 86400000)) + 23 - 1;
-      const maxWeek = Math.ceil((endDate - baseMonday) / (7 * 86400000)) + 23 + 1;
-
-      for (let w = minWeek; w <= maxWeek; w++) {
-        if (!state.weeks[w]) {
-          generateWeekFromTimetable(w, w - 1);
-        }
-      }
-      return { year, minWeek, maxWeek };
-    }
-
-    function renderAnnualPlanView() {
-      const tbody = document.getElementById('annual-plan-tbody');
-      if (!tbody) return;
-
-      const selectedMonth = document.getElementById('annual-month-filter')?.value || 'ALL';
-      const { year, minWeek, maxWeek } = ensureAnnualWeeksGenerated();
-      const dayNames = ['月', '火', '水', '木', '金'];
-      const activeModDays = getActiveModuleDays();
-
-      // プルダウン用オプションHTML生成（1文字略称でコンパクト表示）
-      const buildSelectOptions = (currentSubId, isModule = false) => {
-        let html = `<option value="">—</option>`;
-        SUBJECTS.forEach(sub => {
-          if (isModule && (sub.id === 'gyoji' || sub.id === 'uchikiri')) return;
-          if (!isModule && sub.id === 'gyoji') return;
-          const sel = sub.id === currentSubId ? 'selected' : '';
-          html += `<option value="${sub.id}" ${sel}>${sub.shortName || sub.name}</option>`;
-        });
-        return html;
-      };
-
-      const rowsHtml = [];
-
-      for (let w = minWeek; w <= maxWeek; w++) {
-        const weekData = state.weeks[w];
-        if (!weekData) continue;
-
-        for (let d = 0; d < 5; d++) {
-          const dayObj = weekData.days[d];
-          if (!dayObj || !dayObj.date) continue;
-
-          const [yStr, mStr, dStr] = dayObj.date.split('-');
-          const yNum = parseInt(yStr, 10);
-          const mNum = parseInt(mStr, 10);
-          const dNum = parseInt(dStr, 10);
-
-          // 年度範囲フィルタ（4月〜翌3月）
-          if (yNum === year && mNum < 4) continue;
-          if (yNum === year + 1 && mNum > 3) continue;
-          if (yNum < year || yNum > year + 1) continue;
-
-          // 月フィルタ
-          if (selectedMonth !== 'ALL' && String(mNum) !== selectedMonth) continue;
-
-          const dTerm = getTermInfoForDate(dayObj.date);
-          const ev = dayObj.event;
-
-          // 長期休暇の日は1行まとめてコンパクト表示
-          if (dTerm.isVacation) {
-            rowsHtml.push(`
-              <tr class="bg-orange-50/40 text-slate-500">
-                <td class="py-1 px-2 border-r border-slate-200 font-bold text-orange-900 whitespace-nowrap text-[11px]">
-                  ${mNum}/${dNum}(${dayNames[d]})
-                </td>
-                <td colspan="7" class="py-1 px-2 text-[11px] text-orange-800/80 font-medium truncate">
-                  <span class="px-1.5 py-0.2 rounded bg-orange-100 text-orange-800 font-bold mr-1">${dTerm.termName}</span>
-                  ${dayObj.vacationMemo ? dayObj.vacationMemo.replace(/\n/g, ' ') : '授業なし'}
-                </td>
-              </tr>
-            `);
-            continue;
-          }
-
-          // 終日休みの日
-          if (ev && ev.type === 'holiday') {
-            rowsHtml.push(`
-              <tr class="bg-rose-50/40">
-                <td class="py-1 px-2 border-r border-slate-200 font-bold text-rose-900 whitespace-nowrap text-[11px]">
-                  ${mNum}/${dNum}(${dayNames[d]})
-                  <span class="text-[10px] text-slate-400">W${w}</span>
-                </td>
-                <td colspan="7" class="py-1 px-2 text-[11px] font-extrabold text-rose-700">
-                  【休み】${ev.name}
-                </td>
-              </tr>
-            `);
-            continue;
-          }
-
-          // 通常授業日（モジュール＋1〜6校時の1文字略称プルダウン）
-          let cellsHtml = `
-            <td class="py-1 px-2 border-r border-slate-200 font-extrabold text-slate-800 whitespace-nowrap text-[11px]">
-              <div class="flex items-center justify-between gap-1">
-                <span>${mNum}/${dNum}(${dayNames[d]})</span>
-                <span class="text-[10px] font-bold px-1 rounded bg-slate-100 text-slate-500">W${w}${weekData.pattern}</span>
-              </div>
-              ${ev ? `<div class="text-[10px] font-bold text-amber-700 truncate max-w-[120px]">★${ev.name}</div>` : ''}
-            </td>
-          `;
-
-          // 朝モジュール列
-          if (activeModDays.includes(d)) {
-            const modSubId = dayObj.module?.subjectId || '';
-            const modSub = getSubject(modSubId);
-            const modColor = modSub ? `${modSub.bg} ${modSub.border} ${modSub.text}` : 'bg-slate-50 border-slate-200 text-slate-400';
-            cellsHtml += `
-              <td class="p-1 border-r border-slate-200 bg-indigo-50/20 text-center">
-                <select onchange="updateAnnualCellSubject(${w}, ${d}, 'module', this.value)" title="${modSub ? modSub.name : '空き'}" class="w-full rounded border px-1 py-0.5 text-xs font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-brand-500 ${modColor}">
-                  ${buildSelectOptions(modSubId, true)}
-                </select>
-              </td>
-            `;
-          } else {
-            cellsHtml += `<td class="p-1 border-r border-slate-200 text-center text-slate-300 bg-slate-50/50">—</td>`;
-          }
-
-          // 1〜6校時列
-          for (let p = 1; p <= state.maxPeriods; p++) {
-            const isEventSlot = ev && ev.type === 'event' && p >= ev.startPeriod && p < ev.startPeriod + ev.duration;
-            if (isEventSlot) {
-              cellsHtml += `
-                <td class="p-1 ${p < state.maxPeriods ? 'border-r border-slate-200' : ''} bg-amber-50/70">
-                  <div class="px-1 py-0.5 rounded border border-amber-200 bg-amber-100/80 text-amber-900 font-bold text-[10px] truncate text-center max-w-[68px]" title="${ev.name}">
-                    ${ev.name}
-                  </div>
-                </td>
-              `;
-            } else {
-              const pSubId = dayObj.periods[p]?.subjectId || '';
-              const pSub = getSubject(pSubId);
-              const pColor = pSub ? `${pSub.bg} ${pSub.border} ${pSub.text}` : 'bg-white border-slate-200 text-slate-400';
-              cellsHtml += `
-                <td class="p-1 ${p < state.maxPeriods ? 'border-r border-slate-200' : ''} text-center">
-                  <select onchange="updateAnnualCellSubject(${w}, ${d}, ${p}, this.value)" title="${pSub ? pSub.name : '空き'}" class="w-full rounded border px-1 py-0.5 text-xs font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-brand-500 ${pColor}">
-                    ${buildSelectOptions(pSubId, false)}
-                  </select>
-                </td>
-              `;
-            }
-          }
-
-          rowsHtml.push(`<tr class="hover:bg-slate-50/80 transition-colors">${cellsHtml}</tr>`);
-        }
-      }
-
-      tbody.innerHTML = rowsHtml.length > 0
-        ? rowsHtml.join('')
-        : `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-bold">該当する期間のデータがありません</td></tr>`;
-    }
-
-    function updateAnnualCellSubject(weekIdx, dayIdx, period, newSubId) {
-      const weekData = state.weeks[weekIdx];
-      if (!weekData || !weekData.days[dayIdx]) return;
-
-      if (period === 'module') {
-        if (!newSubId) {
-          weekData.days[dayIdx].module = { subjectId: '', unitId: '', step: 0, content: '' };
-        } else {
-          const modUnit = unitsData.find(u => u.subjectId === newSubId && (u.type || 'regular') === 'module');
-          weekData.days[dayIdx].module = {
-            subjectId: newSubId,
-            unitId: modUnit ? modUnit.id : '',
-            step: modUnit ? 1 : 0,
-            content: modUnit ? (modUnit.lessons[0] || '15分モジュール学習') : '15分モジュール学習'
-          };
-        }
-      } else {
-        if (!newSubId) {
-          weekData.days[dayIdx].periods[period] = { subjectId: '', unitId: '', step: 0, content: '' };
-        } else if (newSubId === 'uchikiri') {
-          weekData.days[dayIdx].periods[period] = { subjectId: 'uchikiri', unitId: '', step: 0, content: '' };
-        } else {
-          const regUnit = unitsData.find(u => u.subjectId === newSubId && (u.type || 'regular') === 'regular');
-          weekData.days[dayIdx].periods[period] = {
-            subjectId: newSubId,
-            unitId: regUnit ? regUnit.id : '',
-            step: regUnit ? 1 : 0,
-            content: regUnit ? (regUnit.lessons[0] || '') : ''
-          };
-        }
-      }
-
-      saveAppToStorage();
-      renderAnnualPlanView();
-      if (weekIdx === state.currentWeekIndex) {
-        renderWeeklyBoard();
-      }
-      const subObj = getSubject(newSubId);
-      showToast(`${subObj ? `「${subObj.name}」` : '空きコマ'}に変更しました`);
-    }
-
-    // ==========================================
-    // 9. 単元一覧・登録・編集・削除処理
+    // 9. ② 単元一覧・登録・編集・削除
     // ==========================================
     function updateImportLineCount() {
-      const lines = document.getElementById('import-lessons-text').value
-        .split('\n')
-        .map(l => l.trim())
-        .filter(Boolean);
+      const lines = document.getElementById('import-lessons-text').value.split('\n').map(l => l.trim()).filter(Boolean);
       document.getElementById('import-line-count').textContent = `全 ${lines.length} 回`;
     }
 
@@ -2467,70 +2110,41 @@
       const subjectId = document.getElementById('import-subject').value;
       const lessonType = document.getElementById('import-lesson-type').value;
       const title = document.getElementById('import-unit-name').value.trim();
-      const lessons = document.getElementById('import-lessons-text').value
-        .split('\n')
-        .map(l => l.trim())
-        .filter(Boolean);
+      const lessons = document.getElementById('import-lessons-text').value.split('\n').map(l => l.trim()).filter(Boolean);
 
       if (!title || lessons.length === 0) {
-        showToast('単元・ドリル名と1回ごとの学習内容を入力してください', 'error');
+        showToast('単元名と1回ごとの学習内容を入力してください');
         return;
       }
 
       if (state.editingUnitId) {
-        const target = unitsData.find(u => u.id === state.editingUnitId);
-        if (target) {
-          target.subjectId = subjectId;
-          target.type = lessonType;
-          target.title = title;
-          target.lessons = lessons;
-
-          // 週案上の該当単元コマ（通常授業・モジュール両方）も最新化
-          Object.values(state.weeks).forEach(w => {
-            for (let d = 0; d < 5; d++) {
-              const mod = w.days[d].module;
-              if (mod && mod.unitId === target.id && mod.step > 0 && lessons[mod.step - 1]) {
-                mod.content = lessons[mod.step - 1];
-              }
-              for (let p = 1; p <= state.maxPeriods; p++) {
-                const c = w.days[d].periods[p];
-                if (c && c.unitId === target.id && c.step > 0 && lessons[c.step - 1]) {
-                  c.content = lessons[c.step - 1];
-                }
-              }
-            }
-          });
-          renderWeeklyBoard();
-          showToast(`「${title}」の変更を保存しました`);
+        const idx = unitsData.findIndex(u => u.id === state.editingUnitId);
+        if (idx !== -1) {
+          unitsData[idx] = { ...unitsData[idx], subjectId, type: lessonType, title, lessons };
         }
+        showToast('単元内容を変更して保存しました');
       } else {
-        unitsData.unshift({
+        unitsData.push({
           id: 'u-' + Date.now(),
           subjectId,
           type: lessonType,
           title,
           lessons
         });
-        showToast(`「${title}（全${lessons.length}回）」を登録しました`);
+        showToast('新しい単元を登録しました');
       }
 
       resetUnitForm();
       saveAppToStorage();
       renderUnitList();
+      renderWeeklyBoard();
     }
 
-    function startEditUnit(unitId) {
+    function editUnit(unitId) {
       const unit = unitsData.find(u => u.id === unitId);
       if (!unit) return;
       state.editingUnitId = unitId;
-
-      const formCard = document.getElementById('unit-form-card');
-      if (formCard) {
-        formCard.classList.add('ring-2', 'ring-brand-500', 'bg-brand-50/20');
-        formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-
-      document.getElementById('unit-form-title').textContent = '単元・モジュール内容の編集';
+      document.getElementById('unit-form-title').textContent = '単元・学習内容の編集';
       document.getElementById('unit-submit-btn-text').textContent = '変更内容を保存する';
       document.getElementById('cancel-edit-unit-btn').classList.remove('hidden');
 
@@ -2540,27 +2154,24 @@
       document.getElementById('import-lessons-text').value = unit.lessons.join('\n');
       updateImportLineCount();
 
-      const nameInput = document.getElementById('import-unit-name');
-      if (nameInput) nameInput.focus();
-      showToast(`「${unit.title}」を上のフォームに読み込みました`);
+      const formCard = document.getElementById('unit-form-card');
+      formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      formCard.classList.add('ring-2', 'ring-brand-500');
+      setTimeout(() => formCard.classList.remove('ring-2', 'ring-brand-500'), 1400);
+      document.getElementById('import-unit-name').focus();
     }
 
     function resetUnitForm() {
       state.editingUnitId = null;
-      const formCard = document.getElementById('unit-form-card');
-      if (formCard) {
-        formCard.classList.remove('ring-2', 'ring-brand-500', 'bg-brand-50/20');
-      }
       document.getElementById('unit-form-title').textContent = '単元・学習内容の追加';
       document.getElementById('unit-submit-btn-text').textContent = 'この単元を登録する';
       document.getElementById('cancel-edit-unit-btn').classList.add('hidden');
-      document.getElementById('import-lesson-type').value = 'regular';
       document.getElementById('import-unit-name').value = '';
       document.getElementById('import-lessons-text').value = '';
       updateImportLineCount();
     }
 
-    function confirmDeleteUnit(unitId) {
+    function deleteUnit(unitId) {
       unitsData = unitsData.filter(u => u.id !== unitId);
       if (state.editingUnitId === unitId) resetUnitForm();
       saveAppToStorage();
@@ -2570,431 +2181,507 @@
 
     function renderUnitList() {
       const container = document.getElementById('registered-units-container');
+      if (!container) return;
       const filterSub = document.getElementById('filter-unit-subject').value;
       const filterType = document.getElementById('filter-unit-type').value;
-      container.innerHTML = '';
 
       const filtered = unitsData.filter(u => {
-        const matchSub = filterSub === 'ALL' || u.subjectId === filterSub;
-        const uType = u.type || 'regular';
-        const matchType = filterType === 'ALL' || uType === filterType;
-        return matchSub && matchType;
+        const subOk = filterSub === 'ALL' || u.subjectId === filterSub;
+        const typeOk = filterType === 'ALL' || (u.type || 'regular') === filterType;
+        return subOk && typeOk;
       });
 
+      container.innerHTML = '';
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-sm text-slate-400 py-8 text-center">該当する単元・モジュールが登録されていません。</div>`;
+        container.innerHTML = `<div class="text-center py-10 text-xs font-bold text-slate-400">該当する単元がありません</div>`;
         return;
       }
 
-      filtered.forEach(unit => {
-        const sub = getSubject(unit.subjectId) || SUBJECTS[0];
-        const isModule = (unit.type || 'regular') === 'module';
-        const typeBadge = isModule
-          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">15分ﾓｼﾞｭｰﾙ</span>`
-          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200/80 text-slate-700">45分授業</span>`;
-
+      filtered.forEach(u => {
+        const sub = getSubject(u.subjectId);
+        const isMod = (u.type || 'regular') === 'module';
         const card = document.createElement('div');
-        card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white transition-all space-y-2';
+        card.className = 'p-4 rounded-2xl border border-slate-200/90 bg-slate-50/40 hover:bg-white transition-all space-y-2';
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${sub.badge}">${sub.name}</span>
-              ${typeBadge}
-              <h4 class="text-sm font-extrabold text-slate-900">${unit.title}</h4>
-              <span class="text-xs font-bold text-slate-500">全${unit.lessons.length}回</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${sub ? sub.badge : 'bg-slate-200'}">${sub ? sub.name : ''}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isMod ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200/70 text-slate-700'}">
+                ${isMod ? '15分モジュール' : '45分授業'}
+              </span>
+              <h4 class="text-sm font-extrabold text-slate-900">${u.title}</h4>
+              <span class="text-xs font-bold text-brand-600">（全${u.lessons.length}回）</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0" id="unit-actions-${unit.id}">
-              <button type="button" onclick="startEditUnit('${unit.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition-colors">
-                編集
-              </button>
-              <button type="button" onclick="showDeleteConfirm('${unit.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors">
-                削除
-              </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="editUnit('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-50 hover:bg-brand-100 text-brand-700">編集</button>
+              <button type="button" onclick="deleteUnit('${u.id}')" class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50">削除</button>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1">
-            ${unit.lessons.map((lesson, idx) => `
-              <div class="text-xs text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-100 truncate">
-                <span class="font-bold text-brand-600 mr-1">${idx + 1}.</span>${lesson}
-              </div>
-            `).join('')}
+          <div class="flex flex-wrap gap-1">
+            ${u.lessons.map((l, idx) => `<span class="text-[11px] bg-white border border-slate-200/80 px-2 py-0.5 rounded-md text-slate-600">${idx + 1}. ${l}</span>`).join('')}
           </div>
         `;
         container.appendChild(card);
       });
     }
 
-    function showDeleteConfirm(unitId) {
-      const box = document.getElementById(`unit-actions-${unitId}`);
-      if (!box) return;
-      box.innerHTML = `
-        <button type="button" onclick="confirmDeleteUnit('${unitId}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">はい</button>
-        <button type="button" onclick="renderUnitList()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">やめる</button>
-      `;
+    // ==========================================
+    // 10. ③ 学期設定 & 年間行事一括抽出
+    // ==========================================
+    function updateMetaDisplay() {
+      const y = document.getElementById('setting-year')?.value || '2026';
+      const g = document.getElementById('setting-grade')?.value || '3';
+      const c = document.getElementById('setting-class')?.value || '1組';
+      const metaEl = document.getElementById('meta-badge-display');
+      if (metaEl) metaEl.querySelector('span').textContent = `${y}年度 ${g}年${c}`;
+      const hintEl = document.getElementById('target-grade-hint');
+      if (hintEl) hintEl.textContent = `${g}年`;
     }
 
-    // ==========================================
-    // 10. 学期・事前行事（年間計画一括抽出）・Excel出力＆書式アップロード
-    // ==========================================
-    function normalizeExtractedDate(rawStr, defaultYear) {
-      if (!rawStr) return null;
-      const str = String(rawStr).trim().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
-
-      // YYYY/MM/DD or YYYY-MM-DD or YYYY年MM月DD日
-      let m = str.match(/(20\d{2})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
-      if (m) {
-        return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
-      }
-
-      // MM/DD or MM月DD日（年度から年を自動補完：1〜3月は翌年）
-      m = str.match(/(\d{1,2})[\/月](\d{1,2})日?/);
-      if (m) {
-        const month = parseInt(m[1], 10);
-        const day = parseInt(m[2], 10);
-        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-          const year = month <= 3 ? Number(defaultYear) + 1 : Number(defaultYear);
-          return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        }
-      }
-      return null;
+    function saveSchoolSettings() {
+      state.startWeekPattern = document.getElementById('setting-start-pattern').value;
+      state.terms = {
+        term1: { start: document.getElementById('term1-start').value, end: document.getElementById('term1-end').value },
+        term2: { start: document.getElementById('term2-start').value, end: document.getElementById('term2-end').value },
+        term3: { start: document.getElementById('term3-start').value, end: document.getElementById('term3-end').value }
+      };
+      updateMetaDisplay();
+      saveAppToStorage();
+      renderTimetableEditor();
+      renderWeeklyBoard();
+      showToast('年度・学年・学期設定を保存しました');
     }
 
-    function extractAnnualPlanRows(rows) {
-      const defaultYear = document.getElementById('setting-year')?.value || '2026';
-      const targetGrade = document.getElementById('setting-grade')?.value || '3';
-      const zenkakuGrade = String.fromCharCode(targetGrade.charCodeAt(0) + 0xFEE0);
-      const circledMap = { '①': 1, '②': 2, '③': 3, '④': 4, '⑤': 5, '⑥': 6 };
-      let addedCount = 0;
+    function parseAnnualPlanLines(rawText) {
+      const schoolYear = parseInt(document.getElementById('setting-year')?.value, 10) || 2026;
+      const targetGrade = parseInt(document.getElementById('setting-grade')?.value, 10) || 3;
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const circleMap = { '①': 1, '②': 2, '③': 3, '④': 4, '⑤': 5, '⑥': 6 };
 
-      rows.forEach(cols => {
-        const lineText = cols.join(' ').trim();
-        if (!lineText) return;
+      const extracted = [];
+      lines.forEach(line => {
+        // 日付抽出: 2026/12/11, 12/11, 12月11日
+        const dateMatch = line.match(/(?:(\d{4})[\/\-年])?(\d{1,2})[\/\-月](\d{1,2})日?/);
+        if (!dateMatch) return;
 
-        // 日付を探す
-        let foundDate = null;
-        let dateColIdx = -1;
-        for (let i = 0; i < cols.length; i++) {
-          const d = normalizeExtractedDate(cols[i], defaultYear);
-          if (d) {
-            foundDate = d;
-            dateColIdx = i;
-            break;
-          }
+        const m = parseInt(dateMatch[2], 10);
+        const d = parseInt(dateMatch[3], 10);
+        const y = dateMatch[1] ? parseInt(dateMatch[1], 10) : (m <= 3 ? schoolYear + 1 : schoolYear);
+        const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+        // 学年フィルタ
+        const gradeMatches = [...line.matchAll(/([1-6１-６])年/g)].map(gm => {
+          const ch = gm[1];
+          return '１２３４５６'.includes(ch) ? '１２３４５６'.indexOf(ch) + 1 : parseInt(ch, 10);
+        });
+        const isAllGrades = /全学年|全校/.test(line) || gradeMatches.length === 0;
+        if (!isAllGrades && !gradeMatches.includes(targetGrade)) {
+          return; // 他学年のみの行事はスキップ
         }
-        if (!foundDate) return;
+        const gradeLabel = isAllGrades ? '全学年' : `${targetGrade}年`;
 
-        // 学年フィルタ判定（全学年・全校・記載なし、または該当学年を含む行のみ抽出）
-        const hasSpecificGrade = /[1-6１-６]年/.test(lineText);
-        const isAllGrades = /(全学年|全校|共通|祝日|振替|始業式|終業式|修了式)/.test(lineText);
-        const matchesMyGrade = new RegExp(`(${targetGrade}|${zenkakuGrade})年`).test(lineText);
-
-        if (hasSpecificGrade && !isAllGrades && !matchesMyGrade) {
-          return; // 他学年のみの行はスキップ
-        }
-
-        // 行事名の整形
-        let eventName = cols
-          .filter((_, idx) => idx !== dateColIdx)
-          .join(' ')
-          .replace(/(20\d{2}[\/\-\.年])?\d{1,2}[\/月]\d{1,2}日?(\([月火水木金土日]\))?/g, '')
-          .replace(/^[月火水木金土日]\s+/, '')
-          .trim();
-
-        if (!eventName) return;
-
-        // 終日休み判定（祝日・振休・休業日）
-        const isHoliday = /(祝日|振替休業|振休|開校記念日|県民の日|市民の日|休み|休業日)/.test(eventName);
-
-        // 校時・コマ数の自動判定（例：「②③④」「②〜④」「5時間目」「3・4校時」）
+        // 校時・コマ数判定（丸数字 ①〜⑥ or ◯時間目）
         let startPeriod = 1;
-        let duration = isHoliday ? state.maxPeriods : 1;
-
-        if (!isHoliday) {
-          // 1) 丸数字の連続または単体（例：②③④、②〜④、⑤）
-          const circledRangeMatch = eventName.match(/([①-⑥])[〜~\-－]([①-⑥])/);
-          const circledListMatch = eventName.match(/[①-⑥]+/g);
-
-          if (circledRangeMatch) {
-            const s = circledMap[circledRangeMatch[1]];
-            const e = circledMap[circledRangeMatch[2]];
-            startPeriod = Math.min(s, e);
-            duration = Math.max(1, Math.abs(e - s) + 1);
-          } else if (circledListMatch && circledListMatch.length > 0) {
-            const nums = circledListMatch.join('').split('').map(ch => circledMap[ch]).filter(Boolean);
-            if (nums.length > 0) {
-              const minP = Math.min(...nums);
-              const maxP = Math.max(...nums);
-              startPeriod = minP;
-              duration = Math.max(1, maxP - minP + 1);
-            }
-          } else {
-            // 2) 「5時間目」「3校時」表記
-            const periodMatch = eventName.match(/([1-6１-６])(時間目|校時)/);
-            if (periodMatch) {
-              const pNum = periodMatch[1].replace(/[１-６]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
-              startPeriod = parseInt(pNum, 10);
-            }
+        let duration = 1;
+        const circles = [...line.matchAll(/[①②③④⑤⑥]/g)].map(cm => circleMap[cm[0]]);
+        if (circles.length > 0) {
+          startPeriod = Math.min(...circles);
+          duration = Math.max(...circles) - startPeriod + 1;
+        } else {
+          const periodMatch = line.match(/([1-6１-６])(?:時間目|校時)/);
+          if (periodMatch) {
+            const pch = periodMatch[1];
+            startPeriod = '１２３４５６'.includes(pch) ? '１２３４５６'.indexOf(pch) + 1 : parseInt(pch, 10);
           }
         }
 
-        const targetGradeLabel = isAllGrades ? '全学年' : (matchesMyGrade ? `${targetGrade}年` : '全学年');
+        // 休日判定
+        const isHoliday = /祝日|振替休業|振休|国民の休日|開校記念日|天皇誕生日|春分の日|秋分の日|山の日|海の日|敬老の日|スポーツの日|文化の日|勤労感謝の日|昭和の日|憲法記念日|みどりの日|こどもの日|成人の日|建国記念の日/.test(line);
 
-        // 同じ日付・同じ行事名の重複を防止
-        const exists = state.presetEvents.some(pe => pe.date === foundDate && pe.name === eventName);
-        if (!exists) {
-          state.presetEvents.push({
-            id: 'pe-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            date: foundDate,
-            name: eventName,
-            gradeLabel: targetGradeLabel,
-            type: isHoliday ? 'holiday' : 'event',
-            startPeriod,
-            duration
-          });
-          addedCount++;
-        }
+        // 行事名整形
+        let cleanName = line
+          .replace(dateMatch[0], '')
+          .replace(/[①②③④⑤⑥〜～\-]/g, ' ')
+          .replace(/([1-6１-６])(?:時間目|校時)/g, '')
+          .replace(/全学年|全校|[1-6１-６]年/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!cleanName) cleanName = isHoliday ? '祝日・休業日' : '学校行事';
+
+        extracted.push({
+          id: 'pe-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          date: ymd,
+          name: cleanName,
+          gradeLabel,
+          type: isHoliday ? 'holiday' : 'event',
+          startPeriod,
+          duration
+        });
       });
 
+      return extracted;
+    }
+
+    function parseAndImportAnnualPlanText() {
+      const text = document.getElementById('annual-plan-paste-text').value;
+      const items = parseAnnualPlanLines(text);
+      if (items.length === 0) {
+        showToast('日付を含む行が見つかりませんでした');
+        return;
+      }
+      items.forEach(item => {
+        const idx = state.presetEvents.findIndex(pe => pe.date === item.date && pe.name === item.name);
+        if (idx >= 0) state.presetEvents[idx] = item;
+        else state.presetEvents.push(item);
+      });
+      state.presetEvents.sort((a, b) => a.date.localeCompare(b.date));
       saveAppToStorage();
-      return addedCount;
+      renderPresetEventsList();
+      showToast(`${items.length}件の行事・予定を一括登録しました`);
     }
 
     function handleAnnualPlanFileUpload(input) {
       const file = input.files && input.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          let totalAdded = 0;
-
-          workbook.SheetNames.forEach(sheetName => {
-            const sheet = workbook.Sheets[sheetName];
-            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
-            totalAdded += extractAnnualPlanRows(rows);
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          let combinedLines = [];
+          wb.SheetNames.forEach(sheetName => {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 });
+            rows.forEach(row => {
+              const joined = row.filter(cell => cell !== null && cell !== undefined && String(cell).trim() !== '').join(' ');
+              if (joined) combinedLines.push(joined);
+            });
           });
-
-          renderPresetEventsList();
-          showToast(`年間計画「${file.name}」から ${totalAdded}件 の行事・予定を一括抽出しました`);
+          document.getElementById('annual-plan-paste-text').value = combinedLines.join('\n');
+          parseAndImportAnnualPlanText();
         } catch (err) {
-          showToast('ファイルの読み込みに失敗しました。CSVまたはExcel形式をご確認ください', 'error');
+          showToast('Excel/CSVの解析に失敗しました');
         }
-        input.value = '';
       };
       reader.readAsArrayBuffer(file);
-    }
-
-    function parseAndImportAnnualPlanText() {
-      const rawText = document.getElementById('annual-plan-paste-text').value.trim();
-      if (!rawText) {
-        showToast('年間行事計画のテキストを貼り付けてください', 'error');
-        return;
-      }
-
-      const rows = rawText.split('\n').map(line => line.split(/\t|,|\s{2,}/));
-      const added = extractAnnualPlanRows(rows);
-
-      renderPresetEventsList();
-      if (added > 0) {
-        document.getElementById('annual-plan-paste-text').value = '';
-        showToast(`年間計画から ${added}件 の行事・予定を一括登録しました`);
-      } else {
-        showToast('抽出できる新しい日付・行事が見つかりませんでした', 'error');
-      }
+      input.value = '';
     }
 
     function insertSampleAnnualPlan() {
-      const year = document.getElementById('setting-year')?.value || '2026';
-      const grade = document.getElementById('setting-grade')?.value || '3';
+      const g = document.getElementById('setting-grade')?.value || '3';
       document.getElementById('annual-plan-paste-text').value = [
-        `12/11 お手伝い大作戦 ${grade}年②③④`,
-        `${year}/10/20\t全学年\t児童朝会 ①`,
-        `${year}/10/27\t全学年\t避難訓練 ⑤`,
-        `${year}/11/03\t全学年\t文化の日（祝日）`,
-        `${year}/11/06\t${grade}年\t校外学習（地域の施設見学）①②③④`,
-        `${year}/11/16\t全学年\t振替休業日`,
-        `${year}/11/23\t全学年\t勤労感謝の日（祝日）`
+        `11/3 文化の日（祝日）`,
+        `11/23 勤労感謝の日（祝日）`,
+        `12/11 お手伝い大作戦 ${g}年②③④`,
+        `1/11 成人の日（祝日）`,
+        `2/19 授業参観・懇談会 全学年⑤`
       ].join('\n');
-      showToast('年間計画のサンプルを入力しました。「テキストから一括抽出する」を押してください');
-    }
-
-    function clearAllPresetEvents() {
-      state.presetEvents = [];
-      saveAppToStorage();
-      renderPresetEventsList();
-      showToast('登録済みの事前予定をすべてクリアしました');
-    }
-
-    function renderPresetEventsList() {
-      const container = document.getElementById('preset-events-list');
-      if (!container) return;
-      container.innerHTML = '';
-
-      if (state.presetEvents.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 py-2">事前予定はまだ登録されていません。</div>`;
-        return;
-      }
-
-      const sorted = [...state.presetEvents].sort((a, b) => a.date.localeCompare(b.date));
-      sorted.forEach(pe => {
-        const dur = pe.duration || 1;
-        const typeLabel = pe.type === 'holiday'
-          ? '終日休み'
-          : dur > 1
-            ? `${pe.startPeriod}〜${pe.startPeriod + dur - 1}時間目（${dur}コマ）`
-            : `${pe.startPeriod}時間目`;
-        const gradeTag = pe.gradeLabel || '全学年';
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-amber-200/70 text-xs';
-        row.innerHTML = `
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">${pe.date}</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">${gradeTag}</span>
-            <span class="font-bold text-slate-800">${pe.name}</span>
-            <span class="text-[11px] font-semibold text-slate-500">(${typeLabel})</span>
-          </div>
-          <button type="button" onclick="deletePresetEvent('${pe.id}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold shrink-0">削除</button>
-        `;
-        container.appendChild(row);
-      });
+      showToast('サンプルを入力しました。「テキストから一括抽出する」を押してください');
     }
 
     function addPresetEvent() {
       const date = document.getElementById('preset-event-date').value;
       const name = document.getElementById('preset-event-name').value.trim();
       const type = document.getElementById('preset-event-type').value;
-      const startPeriod = parseInt(document.getElementById('preset-event-start').value, 10);
-
+      const startPeriod = parseInt(document.getElementById('preset-event-start').value, 10) || 1;
       if (!date || !name) {
-        showToast('日付と行事・予定名を入力してください', 'error');
+        showToast('日付と行事名を入力してください');
         return;
       }
-
       state.presetEvents.push({
         id: 'pe-' + Date.now(),
         date,
         name,
-        gradeLabel: '個別登録',
+        gradeLabel: '個別',
         type,
-        startPeriod: type === 'holiday' ? 1 : startPeriod,
-        duration: type === 'holiday' ? state.maxPeriods : 1
+        startPeriod,
+        duration: 1
       });
-
-      document.getElementById('preset-event-name').value = '';
+      state.presetEvents.sort((a, b) => a.date.localeCompare(b.date));
+      saveAppToStorage();
       renderPresetEventsList();
-      showToast(`事前予定「${name}（${date}）」を登録しました`);
+      document.getElementById('preset-event-name').value = '';
+      showToast('事前予定を追加しました');
     }
 
     function deletePresetEvent(id) {
       state.presetEvents = state.presetEvents.filter(pe => pe.id !== id);
+      saveAppToStorage();
       renderPresetEventsList();
-      showToast('事前予定を削除しました');
     }
 
-    function saveSchoolSettings() {
-      const year = document.getElementById('setting-year').value;
-      const grade = document.getElementById('setting-grade').value;
-      const cls = document.getElementById('setting-class').value;
-      state.startWeekPattern = document.getElementById('setting-start-pattern').value;
-
-      state.terms = {
-        term1: {
-          start: document.getElementById('term1-start').value,
-          end: document.getElementById('term1-end').value
-        },
-        term2: {
-          start: document.getElementById('term2-start').value,
-          end: document.getElementById('term2-end').value
-        },
-        term3: {
-          start: document.getElementById('term3-start').value,
-          end: document.getElementById('term3-end').value
-        }
-      };
-
-      document.querySelector('#meta-badge-display span').textContent = `${year}年度 ${grade}年${cls}`;
+    function clearAllPresetEvents() {
+      state.presetEvents = [];
       saveAppToStorage();
-      renderWeeklyBoard();
-      switchTab('weekly');
-      showToast(`年度・学期日程・${grade}年のモジュール設定を保存しました`);
+      renderPresetEventsList();
+      showToast('事前予定をすべてクリアしました');
+    }
+
+    function renderPresetEventsList() {
+      const container = document.getElementById('preset-events-list');
+      if (!container) return;
+      if (state.presetEvents.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">登録済みの事前予定はありません</div>`;
+        return;
+      }
+      container.innerHTML = state.presetEvents.map(pe => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold text-slate-800">${pe.date}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${pe.type === 'holiday' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">
+              ${pe.type === 'holiday' ? '終日休み' : `${pe.startPeriod}限〜(${pe.duration || 1}コマ)`}
+            </span>
+            <span class="font-bold text-slate-700">${pe.name}</span>
+          </div>
+          <button type="button" onclick="deletePresetEvent('${pe.id}')" class="text-rose-500 hover:text-rose-700 font-bold px-1.5">削除</button>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 11. ④ 年間計画ビュー（1文字略称＆プルダウン即時変更）
+    // ==========================================
+    function renderAnnualPlanView() {
+      const tbody = document.getElementById('annual-plan-tbody');
+      if (!tbody) return;
+      const monthFilter = document.getElementById('annual-month-filter').value;
+      const schoolYear = parseInt(document.getElementById('setting-year')?.value, 10) || 2026;
+      const dayNames = ['月', '火', '水', '木', '金'];
+      const activeModDays = getActiveModuleDays();
+
+      tbody.innerHTML = '';
+      // 年間52週分を走査
+      for (let w = 1; w <= 53; w++) {
+        const monday = getWeekMonday(w);
+        const wYear = monday.getFullYear();
+        if (wYear < schoolYear || (wYear === schoolYear + 1 && monday.getMonth() > 2)) continue;
+
+        let weekGenerated = false;
+        for (let d = 0; d < 5; d++) {
+          const dt = new Date(monday);
+          dt.setDate(monday.getDate() + d);
+          const m = dt.getMonth() + 1;
+          if (monthFilter !== 'ALL' && String(m) !== monthFilter) continue;
+
+          if (!state.weeks[w] && !weekGenerated) {
+            generateWeekFromTimetable(w, w - 1);
+            weekGenerated = true;
+          }
+          const wd = state.weeks[w];
+          const tInfo = getTermForDate(dt);
+          const ev = wd?.events?.[d];
+          const isHoliday = ev && ev.type === 'holiday';
+
+          const tr = document.createElement('tr');
+          tr.className = tInfo.isVacation ? 'bg-amber-50/40' : (isHoliday ? 'bg-rose-50/40' : 'hover:bg-slate-50');
+
+          const dateLabel = `${m}/${dt.getDate()}(${dayNames[d]})`;
+          const subTag = tInfo.isVacation ? '休暇' : (isHoliday ? '休' : `第${w}週`);
+
+          let rowHtml = `
+            <td class="py-1 px-2 border-r border-slate-200 whitespace-nowrap">
+              <span class="font-extrabold text-slate-800">${dateLabel}</span>
+              <span class="ml-1 text-[10px] font-bold ${tInfo.isVacation ? 'text-amber-700' : (isHoliday ? 'text-rose-600' : 'text-slate-400')}">${subTag}</span>
+            </td>
+          `;
+
+          if (tInfo.isVacation || isHoliday) {
+            rowHtml += `<td colspan="7" class="py-1 px-2 text-[11px] font-bold ${tInfo.isVacation ? 'text-amber-700' : 'text-rose-600'}">${tInfo.isVacation ? '長期休暇期間' : `休業日：${ev.name}`}</td>`;
+          } else {
+            // 朝モジュール列
+            if (activeModDays.includes(d)) {
+              const modSubId = wd?.modules?.[d]?.subjectId || '';
+              rowHtml += `<td class="py-0.5 px-1 border-r border-slate-200 text-center bg-indigo-50/20">${buildAnnualSelectHtml(w, d, 'module', modSubId)}</td>`;
+            } else {
+              rowHtml += `<td class="py-0.5 px-1 border-r border-slate-200 text-center text-slate-300">-</td>`;
+            }
+
+            // 1〜6校時列
+            for (let p = 1; p <= state.maxPeriods; p++) {
+              const cSubId = wd?.cells?.[d]?.[p]?.subjectId || '';
+              rowHtml += `<td class="py-0.5 px-1 ${p < state.maxPeriods ? 'border-r border-slate-200' : ''} text-center">${buildAnnualSelectHtml(w, d, p, cSubId)}</td>`;
+            }
+          }
+
+          tr.innerHTML = rowHtml;
+          tbody.appendChild(tr);
+        }
+      }
+    }
+
+    function buildAnnualSelectHtml(weekIdx, dayIdx, periodOrMod, currentSubId) {
+      const sub = currentSubId ? getSubject(currentSubId) : null;
+      const colorClass = sub ? `${sub.bg} ${sub.border} ${sub.text}` : 'bg-white border-slate-200 text-slate-400';
+      const titleText = sub ? sub.name : '空き';
+
+      const options = [`<option value="">-</option>`].concat(
+        SUBJECTS.map(s => `<option value="${s.id}" ${s.id === currentSubId ? 'selected' : ''}>${s.shortName}</option>`)
+      ).join('');
+
+      return `
+        <select title="${titleText}" onchange="onAnnualSubjectChange(${weekIdx}, ${dayIdx}, '${periodOrMod}', this.value)" class="w-12 py-0.5 px-0.5 rounded-md border text-center text-xs font-extrabold cursor-pointer focus:outline-none focus:ring-1 focus:ring-brand-500 ${colorClass}">
+          ${options}
+        </select>
+      `;
+    }
+
+    function onAnnualSubjectChange(weekIdx, dayIdx, periodOrMod, newSubId) {
+      if (!state.weeks[weekIdx]) {
+        generateWeekFromTimetable(weekIdx, weekIdx - 1);
+      }
+      const wd = state.weeks[weekIdx];
+      const isMod = periodOrMod === 'module';
+      const lType = isMod ? 'module' : 'regular';
+
+      let unitId = '';
+      let step = 1;
+      let content = '';
+      if (newSubId && newSubId !== 'gyoji' && newSubId !== 'uchikiri') {
+        const prev = findLastLessonProgressBeforeWeek(weekIdx, newSubId, lType);
+        const matching = unitsData.filter(u => u.subjectId === newSubId && (u.type || 'regular') === lType);
+        if (matching.length > 0) {
+          if (prev) {
+            const uIdx = matching.findIndex(u => u.id === prev.unitId);
+            if (uIdx !== -1 && prev.step < matching[uIdx].lessons.length) {
+              unitId = matching[uIdx].id;
+              step = prev.step + 1;
+              content = matching[uIdx].lessons[step - 1] || '';
+            } else if (uIdx !== -1 && uIdx + 1 < matching.length) {
+              unitId = matching[uIdx + 1].id;
+              step = 1;
+              content = matching[uIdx + 1].lessons[0] || '';
+            } else {
+              unitId = matching[0].id;
+              step = 1;
+              content = matching[0].lessons[0] || '';
+            }
+          } else {
+            unitId = matching[0].id;
+            step = 1;
+            content = matching[0].lessons[0] || '';
+          }
+        }
+      }
+
+      const payload = { subjectId: newSubId, unitId, step, content };
+      if (isMod) {
+        wd.modules[dayIdx] = payload;
+      } else {
+        wd.cells[dayIdx][parseInt(periodOrMod, 10)] = payload;
+      }
+
+      saveAppToStorage();
+      renderAnnualPlanView();
+      if (weekIdx === state.currentWeekIndex) {
+        renderWeeklyBoard();
+      }
+      const sub = newSubId ? getSubject(newSubId) : null;
+      showToast(sub ? `${sub.name}に変更しました` : '空きコマに変更しました');
+    }
+
+    // ==========================================
+    // 12. タブ切り替え & Excel出力
+    // ==========================================
+    function switchTab(tabName) {
+      const views = ['weekly', 'timetable', 'units', 'settings', 'annual'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`tab-btn-${v}`);
+        if (v === tabName) {
+          el.classList.remove('hidden');
+          btn.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-700 shadow-sm';
+        } else {
+          el.classList.add('hidden');
+          btn.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+
+      if (tabName === 'annual') {
+        renderAnnualPlanView();
+      } else if (tabName === 'weekly') {
+        renderWeeklyBoard();
+      }
     }
 
     function handleExcelTemplateUpload(input) {
-      if (input.files && input.files[0]) {
-        const fileName = input.files[0].name;
-        document.getElementById('uploaded-template-name').textContent = `読込済書式: ${fileName}`;
-        showToast(`学校のExcel書式「${fileName}」を取り込みました`);
-      }
+      const file = input.files && input.files[0];
+      if (!file) return;
+      document.getElementById('uploaded-template-name').textContent = file.name;
+      showToast(`書式「${file.name}」を取り込みました`);
     }
 
     function exportToExcel() {
-      const weekIdx = state.currentWeekIndex;
-      const weekData = state.weeks[weekIdx];
-      const monday = getWeekMonday(weekIdx);
+      const wd = state.weeks[state.currentWeekIndex];
+      if (!wd) return;
+      const monday = getWeekMonday(state.currentWeekIndex);
       const dayNames = ['月', '火', '水', '木', '金'];
 
-      let tableHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-        <head><meta charset="UTF-8"></head>
-        <body>
-        <table border="1" style="border-collapse:collapse; font-family:'Yu Gothic', sans-serif;">
-          <tr><th colspan="6" style="background:#eef2ff; font-size:14pt; padding:8px;">第${weekIdx}週（${weekData.pattern}週） 週指導計画（書写は国語に含む／モジュール3回=1h）</th></tr>
-          <tr style="background:#f1f5f9;">
-            <th>校時</th>
-            ${[0,1,2,3,4].map(d => {
-              const dt = new Date(monday);
-              dt.setDate(monday.getDate() + d);
-              return `<th>${dt.getMonth()+1}/${dt.getDate()}(${dayNames[d]})</th>`;
-            }).join('')}
-          </tr>
-          <tr>
-            <td align="center"><b>朝ﾓｼﾞｭｰﾙ</b></td>
-            ${[0,1,2,3,4].map(d => {
-              const m = weekData.days[d].module;
-              const s = m && m.subjectId ? getSubject(m.subjectId) : null;
-              return `<td>${s ? `<b>${s.name}(15分)</b><br>${m.content || ''}` : ''}</td>`;
-            }).join('')}
-          </tr>
-      `;
-
-      for (let p = 1; p <= state.maxPeriods; p++) {
-        tableHtml += `<tr><td align="center"><b>${p}</b></td>`;
-        for (let d = 0; d < 5; d++) {
-          const ev = weekData.days[d].event;
-          const cell = weekData.days[d].periods[p];
-          if (ev && (ev.type === 'holiday' || (p >= ev.startPeriod && p < ev.startPeriod + ev.duration))) {
-            tableHtml += `<td style="background:#fef3c7;"><b>[${ev.type === 'holiday' ? '休み' : '行事'}]</b> ${ev.name}</td>`;
-          } else if (cell && cell.subjectId === 'uchikiri') {
-            tableHtml += `<td style="background:#e4e4e7;"><b>[打ち切り]</b> カット1h</td>`;
-          } else if (cell && cell.subjectId) {
-            const sub = getSubject(cell.subjectId);
-            const unit = unitsData.find(u => u.id === cell.unitId);
-            const stepText = (unit && cell.step) ? ` ${cell.step}(全${unit.lessons.length})` : '';
-            tableHtml += `<td><b>${sub ? sub.name : ''}${stepText}</b><br>${unit ? unit.title + '<br>' : ''}${cell.content || ''}</td>`;
-          } else {
-            tableHtml += `<td></td>`;
-          }
-        }
-        tableHtml += `</tr>`;
+      const header = ['校時'];
+      for (let d = 0; d < 5; d++) {
+        const dt = new Date(monday);
+        dt.setDate(monday.getDate() + d);
+        header.push(`${dt.getMonth() + 1}/${dt.getDate()}(${dayNames[d]})`);
       }
 
-      tableHtml += `</table></body></html>`;
+      const rows = [header];
+      const modRow = ['朝ﾓｼﾞｭｰﾙ'];
+      for (let d = 0; d < 5; d++) {
+        const m = wd.modules?.[d];
+        const sub = m?.subjectId ? getSubject(m.subjectId) : null;
+        modRow.push(sub ? `${sub.name}: ${m.content || ''}` : '');
+      }
+      rows.push(modRow);
 
-      const blob = new Blob([tableHtml], { type: 'application/vnd.ms-excel' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `週指導計画_第${weekIdx}週_${weekData.pattern}週.xls`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('学校のExcel書式形式でファイルを出力しました');
+      for (let p = 1; p <= state.maxPeriods; p++) {
+        const row = [`${p}時間目`];
+        for (let d = 0; d < 5; d++) {
+          const c = wd.cells?.[d]?.[p];
+          const sub = c?.subjectId ? getSubject(c.subjectId) : null;
+          row.push(sub ? `【${sub.name}】${c.content || ''}` : '');
+        }
+        rows.push(row);
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, `第${state.currentWeekIndex}週`);
+      XLSX.writeFile(wb, `週案_第${state.currentWeekIndex}週.xlsx`);
+      showToast('Excelファイルを出力しました');
     }
 
-    // 起動
+    // ==========================================
+    // 13. アプリ起動初期化（今日の日付の週・月を自動表示）
+    // ==========================================
+    function initApp() {
+      const subjectSelect = document.getElementById('import-subject');
+      const filterSelect = document.getElementById('filter-unit-subject');
+      SUBJECTS.filter(s => s.id !== 'gyoji' && s.id !== 'uchikiri').forEach(sub => {
+        const label = sub.subNote ? `${sub.name}（${sub.subNote}）` : sub.name;
+        subjectSelect.add(new Option(label, sub.id));
+        filterSelect.add(new Option(label, sub.id));
+      });
+
+      // 保存済みデータを復元
+      loadAppFromStorage();
+
+      // 起動時は常に今日の日付（土日の場合は翌月曜）の週と、今日の月を表示
+      const today = new Date();
+      state.currentWeekIndex = getWeekIndexForDate(today);
+      const monthFilterEl = document.getElementById('annual-month-filter');
+      if (monthFilterEl) {
+        monthFilterEl.value = String(today.getMonth() + 1);
+      }
+
+      if (!state.weeks[state.currentWeekIndex]) {
+        generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+        saveAppToStorage();
+      }
+
+      renderTimetableEditor();
+      renderUnitList();
+      renderPresetEventsList();
+      renderWeeklyBoard();
+      lucide.createIcons();
+    }
+
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
