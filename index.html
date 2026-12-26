@@ -302,7 +302,7 @@
                 例文からえらぶ
               </button>
             </div>
-            <textarea id="weekly-focus-text" rows="3" onchange="saveWeeklyFocus(this.value)" placeholder="今週の生活目標や学習の重点、準備物などを入力..." class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 p-3 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"></textarea>
+            <textarea id="weekly-focus-text" rows="3" oninput="saveWeeklyFocus(this.value)" onchange="saveWeeklyFocus(this.value)" placeholder="今週の生活目標や学習の重点、準備物などを入力..." class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 p-3 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"></textarea>
           </div>
         </div>
 
@@ -1076,78 +1076,175 @@
 
     const STORAGE_KEY = 'smart_weekly_plan_v2';
     const LEGACY_KEYS = ['smart_weekly_plan_v1', 'smart_weekly_plan_data', 'weekly_plan_data', 'smartWeeklyPlan'];
+    const IDB_NAME = 'SmartWeeklyPlanDB';
+    const IDB_STORE = 'appStateStore';
 
-    function updateStorageStatusBadge() {
+    function openAppIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB not supported'));
+          return;
+        }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function (e) {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = function (e) {
+          resolve(e.target.result);
+        };
+        req.onerror = function (e) {
+          reject(e.target.error);
+        };
+      });
+    }
+
+    async function saveToIndexedDB(jsonStr) {
+      try {
+        const db = await openAppIndexedDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(jsonStr, STORAGE_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loadFromIndexedDB() {
+      try {
+        const db = await openAppIndexedDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateStorageStatusBadge(savedMode = '端末保存OK') {
       const weekCount = Object.keys(state.weeks || {}).length;
       const unitCount = (unitsData || []).length;
       const badge = document.getElementById('header-storage-status');
       if (badge) {
-        badge.textContent = `保存済: ${weekCount}週 / ${unitCount}単元`;
+        badge.textContent = `${savedMode}: ${weekCount}週 / ${unitCount}単元`;
       }
+    }
+
+    function buildStoragePayloadString() {
+      const payload = {
+        savedAt: Date.now(),
+        unitsData,
+        baseTimetables,
+        state: {
+          startWeekPattern: state.startWeekPattern,
+          terms: state.terms,
+          presetEvents: state.presetEvents,
+          weeks: state.weeks
+        },
+        settings: {
+          year: document.getElementById('setting-year')?.value || '2026',
+          grade: document.getElementById('setting-grade')?.value || '3',
+          className: document.getElementById('setting-class')?.value || '1組'
+        }
+      };
+      return JSON.stringify(payload);
     }
 
     function saveAppToStorage() {
+      const jsonStr = buildStoragePayloadString();
+      let savedViaLocal = false;
+
+      // 1. localStorage へ保存
       try {
-        const payload = {
-          unitsData,
-          baseTimetables,
-          state: {
-            startWeekPattern: state.startWeekPattern,
-            terms: state.terms,
-            presetEvents: state.presetEvents,
-            weeks: state.weeks
-          },
-          settings: {
-            year: document.getElementById('setting-year')?.value || '2026',
-            grade: document.getElementById('setting-grade')?.value || '3',
-            className: document.getElementById('setting-class')?.value || '1組'
-          }
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        updateStorageStatusBadge();
+        localStorage.setItem(STORAGE_KEY, jsonStr);
+        savedViaLocal = true;
+      } catch (e) {
+        console.warn('localStorage保存制限:', e);
+      }
+
+      // 2. window.name へバックアップ（同一タブ内リロード対策）
+      try {
+        window.name = 'SWP_BACKUP:' + jsonStr;
+      } catch (e) {}
+
+      // 3. IndexedDB へ永続保存（スマホ・WebView・iframe制限対策）
+      saveToIndexedDB(jsonStr).then((idbOk) => {
+        const modeLabel = (savedViaLocal || idbOk) ? '端末保存済' : '一時保存';
+        updateStorageStatusBadge(modeLabel);
         const indicator = document.getElementById('last-saved-indicator');
         if (indicator) {
           const now = new Date();
-          indicator.textContent = `自動保存済 (${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')})`;
+          indicator.textContent = `${modeLabel} (${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')})`;
         }
-      } catch (e) {
-        console.warn('localStorage保存エラー:', e);
-      }
+      });
     }
 
-    function findSavedPayloadFromAnyKey() {
-      // 1. 現行キーを確認
-      let raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try { return { parsed: JSON.parse(raw), migrated: false }; } catch (e) {}
-      }
-      // 2. 過去の候補キーや、localStorage内の全キーから週案データを検索して救出
-      const allKeys = [...LEGACY_KEYS];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && !allKeys.includes(k)) allKeys.push(k);
-      }
-      for (const k of allKeys) {
-        const item = localStorage.getItem(k);
-        if (!item) continue;
+    async function findSavedPayloadFromAnySource() {
+      const candidates = [];
+
+      // A. localStorage から検索
+      try {
+        const allKeys = [STORAGE_KEY, ...LEGACY_KEYS];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && !allKeys.includes(k)) allKeys.push(k);
+        }
+        for (const k of allKeys) {
+          const item = localStorage.getItem(k);
+          if (!item) continue;
+          try {
+            const obj = JSON.parse(item);
+            if (obj && (obj.baseTimetables || obj.unitsData || (obj.state && obj.state.weeks) || obj.weeks)) {
+              candidates.push({ parsed: obj, source: k === STORAGE_KEY ? 'localStorage' : 'legacy' });
+            }
+          } catch (e) {}
+        }
+      } catch (e) {}
+
+      // B. IndexedDB から検索
+      const idbRaw = await loadFromIndexedDB();
+      if (idbRaw) {
         try {
-          const obj = JSON.parse(item);
+          const obj = JSON.parse(idbRaw);
           if (obj && (obj.baseTimetables || obj.unitsData || (obj.state && obj.state.weeks) || obj.weeks)) {
-            return { parsed: obj, migrated: true };
+            candidates.push({ parsed: obj, source: 'indexedDB' });
           }
         } catch (e) {}
       }
-      return null;
+
+      // C. window.name から検索
+      try {
+        if (typeof window.name === 'string' && window.name.startsWith('SWP_BACKUP:')) {
+          const obj = JSON.parse(window.name.slice('SWP_BACKUP:'.length));
+          if (obj && (obj.baseTimetables || obj.unitsData || (obj.state && obj.state.weeks) || obj.weeks)) {
+            candidates.push({ parsed: obj, source: 'windowName' });
+          }
+        }
+      } catch (e) {}
+
+      if (candidates.length === 0) return null;
+
+      // 最も新しい保存日時（savedAt）またはデータ量が多いものを優先採用
+      candidates.sort((a, b) => (b.parsed.savedAt || 0) - (a.parsed.savedAt || 0));
+      return candidates[0];
     }
 
-    function loadAppFromStorage() {
+    async function loadAppFromStorage() {
       try {
-        const found = findSavedPayloadFromAnyKey();
+        const found = await findSavedPayloadFromAnySource();
         if (!found) {
-          updateStorageStatusBadge();
+          updateStorageStatusBadge('端末保存OK');
           return;
         }
-        const { parsed, migrated } = found;
+        const { parsed, source } = found;
 
         if (Array.isArray(parsed.unitsData) && parsed.unitsData.length > 0) {
           unitsData = parsed.unitsData;
@@ -1182,19 +1279,19 @@
           document.getElementById('term3-end').value = state.terms.term3.end;
         }
         updateMetaDisplay();
-        if (migrated) {
+        if (source === 'legacy') {
           saveAppToStorage();
           showToast('以前の保存データを自動復元しました');
         }
-        updateStorageStatusBadge();
+        updateStorageStatusBadge('端末保存済');
       } catch (e) {
-        console.warn('localStorage読込エラー:', e);
+        console.warn('データ読込エラー:', e);
       }
     }
 
     function exportBackupJson() {
       saveAppToStorage();
-      const raw = localStorage.getItem(STORAGE_KEY) || '{}';
+      const raw = buildStoragePayloadString();
       const blob = new Blob([raw], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1209,11 +1306,14 @@
       const file = input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = async function (e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-          loadAppFromStorage();
+          const jsonStr = JSON.stringify(parsed);
+          try { localStorage.setItem(STORAGE_KEY, jsonStr); } catch (err) {}
+          try { window.name = 'SWP_BACKUP:' + jsonStr; } catch (err) {}
+          await saveToIndexedDB(jsonStr);
+          await loadAppFromStorage();
           if (!state.weeks[state.currentWeekIndex]) {
             generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
           }
@@ -1230,8 +1330,14 @@
       input.value = '';
     }
 
-    function resetAllSavedData() {
-      localStorage.removeItem(STORAGE_KEY);
+    async function resetAllSavedData() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try { window.name = ''; } catch (e) {}
+      try {
+        const db = await openAppIndexedDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).clear();
+      } catch (e) {}
       location.reload();
     }
 
@@ -1672,7 +1778,7 @@
                       <span class="text-[10px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">長期休暇の予定</span>
                       <button type="button" onclick="insertVacationSample(${d})" class="no-print text-[10px] font-bold text-amber-700 hover:underline">+ 例文</button>
                     </div>
-                    <textarea rows="12" onchange="saveVacationNote(${d}, this.value)" placeholder="研修・教室整備・教材研究などやりたいことを自由に入力..." class="w-full rounded-xl border border-amber-200/80 bg-white/90 p-2 text-xs text-slate-700 leading-relaxed focus:outline-none focus:border-amber-500">${noteVal}</textarea>
+                    <textarea rows="12" oninput="saveVacationNote(${d}, this.value)" onchange="saveVacationNote(${d}, this.value)" placeholder="研修・教室整備・教材研究などやりたいことを自由に入力..." class="w-full rounded-xl border border-amber-200/80 bg-white/90 p-2 text-xs text-slate-700 leading-relaxed focus:outline-none focus:border-amber-500">${noteVal}</textarea>
                   </div>
                 </div>
               `;
@@ -2675,7 +2781,7 @@
     // ==========================================
     // 13. アプリ起動初期化（今日の日付の週・月を自動表示）
     // ==========================================
-    function initApp() {
+    async function initApp() {
       const subjectSelect = document.getElementById('import-subject');
       const filterSelect = document.getElementById('filter-unit-subject');
       SUBJECTS.filter(s => s.id !== 'gyoji' && s.id !== 'uchikiri').forEach(sub => {
@@ -2684,8 +2790,8 @@
         filterSelect.add(new Option(label, sub.id));
       });
 
-      // 保存済みデータを復元（過去キーからの自動救出も含む）
-      loadAppFromStorage();
+      // 保存済みデータを復元（localStorage / IndexedDB / window.name の3重バックアップから自動復元）
+      await loadAppFromStorage();
 
       // 起動時は常に今日の日付（土日の場合は翌月曜）の週と、今日の月を表示
       const today = new Date();
@@ -2706,6 +2812,10 @@
       renderWeeklyBoard();
       lucide.createIcons();
     }
+
+    window.addEventListener('beforeunload', () => {
+      saveAppToStorage();
+    });
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
