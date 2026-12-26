@@ -92,8 +92,8 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">スマート週案メーカー</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
-              書写は国語に含む
+            <span id="header-storage-status" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              自動保存OK
             </span>
           </div>
           <p class="text-[11px] text-slate-500 hidden md:block">選ぶだけで学習内容が自動展開・15分モジュール(3回=1コマ)・打ち切り時数管理</p>
@@ -488,7 +488,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">基準週（第23週）のA/Bパターン</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">基準週（第1週）のA/Bパターン</label>
               <select id="setting-start-pattern" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800">
                 <option value="A" selected>A週から開始</option>
                 <option value="B">B週から開始</option>
@@ -996,12 +996,11 @@
     };
 
     // ==========================================
-    // 3. 日付・年度週番号・学期判定・ストレージ永続化
+    // 3. 日付・年度週番号・学期判定・ストレージ永続化（過去キー自動救出対応）
     // ==========================================
     function getAcademicStartMonday(schoolYear) {
-      // 年度の4月1日を含む週の月曜日を第1週とする
       const apr1 = new Date(schoolYear, 3, 1);
-      const day = apr1.getDay(); // 0:日, 1:月, ..., 6:土
+      const day = apr1.getDay();
       const diff = day === 0 ? -6 : 1 - day;
       const mon = new Date(apr1);
       mon.setDate(apr1.getDate() + diff);
@@ -1011,7 +1010,6 @@
     function getWeekIndexForDate(dateObj = new Date()) {
       const target = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
       const day = target.getDay();
-      // 土曜・日曜の場合は次の月曜日の週を表示
       const diffToMonday = day === 0 ? 1 : (day === 6 ? 2 : 1 - day);
       const targetMonday = new Date(target);
       targetMonday.setDate(target.getDate() + diffToMonday);
@@ -1053,7 +1051,6 @@
     function getActiveModuleDays() {
       const gradeEl = document.getElementById('setting-grade');
       const grade = gradeEl ? parseInt(gradeEl.value, 10) : 3;
-      // 1・2年は火水(1,2)、3〜6年は火水木(1,2,3)
       return grade <= 2 ? [1, 2] : [1, 2, 3];
     }
 
@@ -1078,6 +1075,16 @@
     }
 
     const STORAGE_KEY = 'smart_weekly_plan_v2';
+    const LEGACY_KEYS = ['smart_weekly_plan_v1', 'smart_weekly_plan_data', 'weekly_plan_data', 'smartWeeklyPlan'];
+
+    function updateStorageStatusBadge() {
+      const weekCount = Object.keys(state.weeks || {}).length;
+      const unitCount = (unitsData || []).length;
+      const badge = document.getElementById('header-storage-status');
+      if (badge) {
+        badge.textContent = `保存済: ${weekCount}週 / ${unitCount}単元`;
+      }
+    }
 
     function saveAppToStorage() {
       try {
@@ -1097,6 +1104,7 @@
           }
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        updateStorageStatusBadge();
         const indicator = document.getElementById('last-saved-indicator');
         if (indicator) {
           const now = new Date();
@@ -1107,23 +1115,52 @@
       }
     }
 
+    function findSavedPayloadFromAnyKey() {
+      // 1. 現行キーを確認
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { return { parsed: JSON.parse(raw), migrated: false }; } catch (e) {}
+      }
+      // 2. 過去の候補キーや、localStorage内の全キーから週案データを検索して救出
+      const allKeys = [...LEGACY_KEYS];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && !allKeys.includes(k)) allKeys.push(k);
+      }
+      for (const k of allKeys) {
+        const item = localStorage.getItem(k);
+        if (!item) continue;
+        try {
+          const obj = JSON.parse(item);
+          if (obj && (obj.baseTimetables || obj.unitsData || (obj.state && obj.state.weeks) || obj.weeks)) {
+            return { parsed: obj, migrated: true };
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
     function loadAppFromStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
+        const found = findSavedPayloadFromAnyKey();
+        if (!found) {
+          updateStorageStatusBadge();
+          return;
+        }
+        const { parsed, migrated } = found;
+
         if (Array.isArray(parsed.unitsData) && parsed.unitsData.length > 0) {
           unitsData = parsed.unitsData;
         }
         if (parsed.baseTimetables && parsed.baseTimetables.A && parsed.baseTimetables.B) {
           baseTimetables = parsed.baseTimetables;
         }
-        if (parsed.state) {
-          if (parsed.state.startWeekPattern) state.startWeekPattern = parsed.state.startWeekPattern;
-          if (parsed.state.terms) state.terms = parsed.state.terms;
-          if (Array.isArray(parsed.state.presetEvents)) state.presetEvents = parsed.state.presetEvents;
-          if (parsed.state.weeks) state.weeks = parsed.state.weeks;
-        }
+        const st = parsed.state || parsed;
+        if (st.startWeekPattern) state.startWeekPattern = st.startWeekPattern;
+        if (st.terms) state.terms = st.terms;
+        if (Array.isArray(st.presetEvents)) state.presetEvents = st.presetEvents;
+        if (st.weeks && typeof st.weeks === 'object') state.weeks = st.weeks;
+
         if (parsed.settings) {
           if (document.getElementById('setting-year')) document.getElementById('setting-year').value = parsed.settings.year || '2026';
           if (document.getElementById('setting-grade')) document.getElementById('setting-grade').value = parsed.settings.grade || '3';
@@ -1145,6 +1182,11 @@
           document.getElementById('term3-end').value = state.terms.term3.end;
         }
         updateMetaDisplay();
+        if (migrated) {
+          saveAppToStorage();
+          showToast('以前の保存データを自動復元しました');
+        }
+        updateStorageStatusBadge();
       } catch (e) {
         console.warn('localStorage読込エラー:', e);
       }
@@ -1332,7 +1374,6 @@
         const ymd = formatDateYMD(dayDate);
         const termInfo = getTermForDate(dayDate);
 
-        // 事前行事の自動適用
         if (!weekData.events[d]) {
           const preset = state.presetEvents.find(pe => pe.date === ymd);
           if (preset) {
@@ -1349,7 +1390,6 @@
         const isHoliday = ev && ev.type === 'holiday';
         const isVacation = termInfo.isVacation;
 
-        // 朝モジュール
         const modSubId = (!isVacation && !isHoliday && activeModDays.includes(d)) ? (tt.modules?.[d] || '') : '';
         if (modSubId) {
           const assignedMod = getNextLessonAssignment(progressMap, modSubId, 'module');
@@ -1363,7 +1403,6 @@
           weekData.modules[d] = { subjectId: '', unitId: '', step: 1, content: '' };
         }
 
-        // 1〜6校時
         weekData.cells[d] = {};
         for (let p = 1; p <= state.maxPeriods; p++) {
           if (isVacation || isHoliday) {
@@ -1524,7 +1563,6 @@
       const dayNames = ['月', '火', '水', '木', '金'];
       const activeModDays = getActiveModuleDays();
 
-      // 学期バッジ判定（水曜日基準）
       const wednesday = new Date(monday);
       wednesday.setDate(monday.getDate() + 2);
       const weekTerm = getTermForDate(wednesday);
@@ -1562,7 +1600,6 @@
           <div class="text-[10px] font-bold ${tInfo.isVacation ? 'text-amber-600' : 'text-slate-400'}">${tInfo.label}</div>
         `;
 
-        // 行事セル
         const evCell = document.getElementById(`event-cell-${d}`);
         const ev = wd.events?.[d];
         if (tInfo.isVacation) {
@@ -1582,7 +1619,6 @@
           `;
         }
 
-        // 朝モジュールセル
         const modCell = document.getElementById(`module-cell-${d}`);
         const isHoliday = ev && ev.type === 'holiday';
         if (tInfo.isVacation || isHoliday || !activeModDays.includes(d)) {
@@ -1614,7 +1650,6 @@
         }
       }
 
-      // 1〜6校時のボディ生成（長期休暇日は6校時を縦結合して自由メモボードに）
       const tbody = document.getElementById('weekly-grid-body');
       tbody.innerHTML = '';
 
@@ -1700,7 +1735,6 @@
       const wd = state.weeks[state.currentWeekIndex];
       const activeModDays = getActiveModuleDays();
 
-      // 今週の時数集計（45分=1h, 15分モジュール=1/3h）
       const weekCounts = {};
       SUBJECTS.forEach(s => weekCounts[s.id] = 0);
 
@@ -1721,7 +1755,6 @@
         }
       }
 
-      // 累計（保存済みの全週の合計 + 基準時数補正）
       const totalCounts = {};
       SUBJECTS.forEach(s => totalCounts[s.id] = 0);
       Object.values(state.weeks).forEach(wItem => {
@@ -2260,7 +2293,6 @@
 
       const extracted = [];
       lines.forEach(line => {
-        // 日付抽出: 2026/12/11, 12/11, 12月11日
         const dateMatch = line.match(/(?:(\d{4})[\/\-年])?(\d{1,2})[\/\-月](\d{1,2})日?/);
         if (!dateMatch) return;
 
@@ -2269,18 +2301,16 @@
         const y = dateMatch[1] ? parseInt(dateMatch[1], 10) : (m <= 3 ? schoolYear + 1 : schoolYear);
         const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
-        // 学年フィルタ
         const gradeMatches = [...line.matchAll(/([1-6１-６])年/g)].map(gm => {
           const ch = gm[1];
           return '１２３４５６'.includes(ch) ? '１２３４５６'.indexOf(ch) + 1 : parseInt(ch, 10);
         });
         const isAllGrades = /全学年|全校/.test(line) || gradeMatches.length === 0;
         if (!isAllGrades && !gradeMatches.includes(targetGrade)) {
-          return; // 他学年のみの行事はスキップ
+          return;
         }
         const gradeLabel = isAllGrades ? '全学年' : `${targetGrade}年`;
 
-        // 校時・コマ数判定（丸数字 ①〜⑥ or ◯時間目）
         let startPeriod = 1;
         let duration = 1;
         const circles = [...line.matchAll(/[①②③④⑤⑥]/g)].map(cm => circleMap[cm[0]]);
@@ -2295,10 +2325,8 @@
           }
         }
 
-        // 休日判定
         const isHoliday = /祝日|振替休業|振休|国民の休日|開校記念日|天皇誕生日|春分の日|秋分の日|山の日|海の日|敬老の日|スポーツの日|文化の日|勤労感謝の日|昭和の日|憲法記念日|みどりの日|こどもの日|成人の日|建国記念の日/.test(line);
 
-        // 行事名整形
         let cleanName = line
           .replace(dateMatch[0], '')
           .replace(/[①②③④⑤⑥〜～\-]/g, ' ')
@@ -2448,7 +2476,6 @@
       const activeModDays = getActiveModuleDays();
 
       tbody.innerHTML = '';
-      // 年間52週分を走査
       for (let w = 1; w <= 53; w++) {
         const monday = getWeekMonday(w);
         const wYear = monday.getFullYear();
@@ -2486,7 +2513,6 @@
           if (tInfo.isVacation || isHoliday) {
             rowHtml += `<td colspan="7" class="py-1 px-2 text-[11px] font-bold ${tInfo.isVacation ? 'text-amber-700' : 'text-rose-600'}">${tInfo.isVacation ? '長期休暇期間' : `休業日：${ev.name}`}</td>`;
           } else {
-            // 朝モジュール列
             if (activeModDays.includes(d)) {
               const modSubId = wd?.modules?.[d]?.subjectId || '';
               rowHtml += `<td class="py-0.5 px-1 border-r border-slate-200 text-center bg-indigo-50/20">${buildAnnualSelectHtml(w, d, 'module', modSubId)}</td>`;
@@ -2494,7 +2520,6 @@
               rowHtml += `<td class="py-0.5 px-1 border-r border-slate-200 text-center text-slate-300">-</td>`;
             }
 
-            // 1〜6校時列
             for (let p = 1; p <= state.maxPeriods; p++) {
               const cSubId = wd?.cells?.[d]?.[p]?.subjectId || '';
               rowHtml += `<td class="py-0.5 px-1 ${p < state.maxPeriods ? 'border-r border-slate-200' : ''} text-center">${buildAnnualSelectHtml(w, d, p, cSubId)}</td>`;
@@ -2659,7 +2684,7 @@
         filterSelect.add(new Option(label, sub.id));
       });
 
-      // 保存済みデータを復元
+      // 保存済みデータを復元（過去キーからの自動救出も含む）
       loadAppFromStorage();
 
       // 起動時は常に今日の日付（土日の場合は翌月曜）の週と、今日の月を表示
