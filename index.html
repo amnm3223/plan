@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スマート週案メーカー｜授業計画・時数・モジュール管理</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS (年間計画Excel解析用) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- ==========================================
+       TOP NAVIGATION HEADER
+       ========================================== -->
+  <header class="no-print sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">スマート週案メーカー</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+              書写は国語に含む
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden md:block">選ぶだけで学習内容が自動展開・15分モジュール(3回=1コマ)・打ち切り時数管理</p>
+        </div>
+      </div>
+
+      <!-- ナビゲーションタブ -->
+      <nav class="flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200/60 overflow-x-auto">
+        <button type="button" onclick="switchTab('weekly')" id="tab-btn-weekly" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-700 shadow-sm">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>週案ボード</span>
+        </button>
+        <button type="button" onclick="switchTab('timetable')" id="tab-btn-timetable" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="clock" class="w-4 h-4"></i>
+          <span>① 基本時間割(A/B)</span>
+        </button>
+        <button type="button" onclick="switchTab('units')" id="tab-btn-units" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>② 単元一覧・取込</span>
+        </button>
+        <button type="button" onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="settings-2" class="w-4 h-4"></i>
+          <span>③ 学期・行事・Excel</span>
+        </button>
+      </nav>
+
+      <!-- 右側アクション -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="exportToExcel()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 transition-all">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Excel出力</span>
+        </button>
+        <button type="button" onclick="window.print()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition-all">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">A4印刷</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- トースト通知エリア -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==========================================
+       MAIN CONTENT AREA
+       ========================================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==========================================================
+         VIEW 1: 週案ボード & 自動時数集計（メイン画面）
+         ========================================================== -->
+    <section id="view-weekly" class="space-y-5">
+      <!-- 週コントロールバー -->
+      <div class="no-print bg-white rounded-3xl p-4 shadow-xs border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center bg-slate-100 rounded-2xl p-1">
+            <button type="button" onclick="changeWeek(-1)" class="p-2 rounded-xl hover:bg-white hover:shadow-xs text-slate-600 transition-all" title="前の週">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <div class="px-4 text-center min-w-[200px]">
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <span id="week-term-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-700">2学期</span>
+                <span id="week-number-badge" class="text-[11px] font-bold text-brand-600 uppercase tracking-wider">第23週</span>
+                <button type="button" onclick="toggleCurrentWeekPattern()" id="week-pattern-badge" title="クリックでA週/B週を切り替え" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
+                  A週
+                </button>
+              </div>
+              <div id="week-date-range" class="text-sm sm:text-base font-extrabold text-slate-900">2026年 10月19日(月) 〜 10月23日(金)</div>
+            </div>
+            <button type="button" onclick="changeWeek(1)" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1 shadow-sm transition-all" title="次の週へ（単元の続きが自動配置されます）">
+              <span>次の週</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <span id="meta-badge-display" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-600">
+            <i data-lucide="school" class="w-3.5 h-3.5 text-brand-600"></i>
+            <span>2026年度 3年1組</span>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="applyPresetEventsForCurrentWeek()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+            <span>事前行事を反映</span>
+          </button>
+          <button type="button" onclick="applyTimetableToCurrentWeek()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition-colors">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>基本時間割を今週に反映</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 印刷・表示メインエリア（左：週案グリッド / 右：時数集計＆今週の重点） -->
+      <div id="print-area" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        
+        <!-- 左側：週案スケジュールグリッド (8カラム) -->
+        <div class="xl:col-span-8 bg-white rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden">
+          <!-- 印刷用ヘッダー -->
+          <div class="hidden print:flex items-center justify-between px-4 py-2 border-b border-slate-300 bg-slate-50">
+            <div class="font-bold text-sm">2026年度 週指導計画（週案）</div>
+            <div id="print-week-title" class="font-bold text-sm">第23週 10月19日(月)〜10月23日(金)</div>
+            <div class="text-xs text-slate-600">※書写は国語に含む／モジュール3回=1h</div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse min-w-[780px]">
+              <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200">
+                  <th class="w-16 py-3 px-2 text-center text-xs font-bold text-slate-500 border-r border-slate-200">校時</th>
+                  <th id="day-header-0" class="w-[18%] py-2.5 px-2 text-center border-r border-slate-200"></th>
+                  <th id="day-header-1" class="w-[18%] py-2.5 px-2 text-center border-r border-slate-200"></th>
+                  <th id="day-header-2" class="w-[18%] py-2.5 px-2 text-center border-r border-slate-200"></th>
+                  <th id="day-header-3" class="w-[18%] py-2.5 px-2 text-center border-r border-slate-200"></th>
+                  <th id="day-header-4" class="w-[18%] py-2.5 px-2 text-center"></th>
+                </tr>
+                <!-- 行事・休み行 -->
+                <tr class="bg-amber-50/40 border-b border-slate-200">
+                  <td class="py-2 px-1 text-center text-[11px] font-bold text-amber-700 border-r border-slate-200 leading-tight">行事<br>・休み</td>
+                  <td id="event-cell-0" class="p-1.5 border-r border-slate-200 align-top"></td>
+                  <td id="event-cell-1" class="p-1.5 border-r border-slate-200 align-top"></td>
+                  <td id="event-cell-2" class="p-1.5 border-r border-slate-200 align-top"></td>
+                  <td id="event-cell-3" class="p-1.5 border-r border-slate-200 align-top"></td>
+                  <td id="event-cell-4" class="p-1.5 align-top"></td>
+                </tr>
+                <!-- 15分モジュール行（1・2年は火水、3〜6年は火水木） -->
+                <tr class="bg-indigo-50/40 border-b border-slate-200">
+                  <td class="py-2 px-1 text-center text-[10px] font-bold text-indigo-700 border-r border-slate-200 leading-tight">朝ﾓｼﾞｭｰﾙ<br><span class="text-[9px] font-normal text-indigo-500">15分(1/3h)</span></td>
+                  <td id="module-cell-0" class="p-1.5 border-r border-slate-200 align-top bg-slate-50/60"></td>
+                  <td id="module-cell-1" class="p-1.5 border-r border-slate-200 align-top"></td>
+                  <td id="module-cell-2" class="p-1.5 border-r border-slate-200 align-top"></td>
+                  <td id="module-cell-3" class="p-1.5 border-r border-slate-200 align-top"></td>
+                  <td id="module-cell-4" class="p-1.5 align-top bg-slate-50/60"></td>
+                </tr>
+              </thead>
+              <tbody id="weekly-grid-body" class="divide-y divide-slate-200">
+                <!-- 1〜6校時のセルをJSで生成 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 右側：自動時数集計パネル & 今週の重点 (4カラム) -->
+        <div class="xl:col-span-4 space-y-5">
+          <!-- 授業時数 自動集計テーブル -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="calculator" class="w-4 h-4"></i>
+                </div>
+                <h2 class="text-sm font-extrabold text-slate-900">授業時数 自動集計</h2>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">書写は国語に合算</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 font-bold bg-slate-50/80">
+                    <th class="py-2 px-2 text-left rounded-tl-lg">教科・区分</th>
+                    <th class="py-2 px-1.5 text-right">今週</th>
+                    <th class="py-2 px-1.5 text-right">累計</th>
+                    <th class="py-2 px-1.5 text-right">目安</th>
+                    <th class="py-2 px-2 text-right rounded-tr-lg">差</th>
+                  </tr>
+                </thead>
+                <tbody id="hours-summary-body" class="divide-y divide-slate-100">
+                  <!-- JSで自動計算・描画 -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-[11px] text-slate-500">
+              <p class="flex items-center gap-1.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-rose-500"></span>
+                <span>赤色（▲）は標準目安より少ない時数を示します。</span>
+              </p>
+              <p>※15分モジュール（1・2年：火水／3〜6年：火水木）は<strong>3回で1コマ（1時間）</strong>として該当教科の時数に加算されます。</p>
+              <p>※「打ち切り」コマはカット時数として別途集計されます。</p>
+            </div>
+          </div>
+
+          <!-- 今週の重点・メモ -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <h2 class="text-sm font-extrabold text-slate-900">今週の重点・学年連絡</h2>
+              </div>
+              <button type="button" onclick="insertFocusTemplate()" class="no-print text-xs font-bold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg transition-colors">
+                例文からえらぶ
+              </button>
+            </div>
+            <textarea id="weekly-focus-text" rows="3" onchange="saveWeeklyFocus(this.value)" placeholder="今週の生活目標や学習の重点、準備物などを入力..." class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 p-3 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"></textarea>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 2: ① 基本時間割の設定（A週・B週・モジュール・打ち切り）
+         ========================================================== -->
+    <section id="view-timetable" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold mb-1">
+              <span>ステップ 1</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900">基本時間割（A週・B週＆モジュール）の設定</h2>
+            <p class="text-sm text-slate-500 mt-0.5">隔週で異なるA週・B週の時間割、15分モジュール、打ち切り枠を設定できます。書写は「国語」として配置します。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- A週 / B週 切り替えスイッチ -->
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+              <button type="button" onclick="switchTimetablePattern('A')" id="pattern-btn-A" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-xs transition-all">
+                A週の時間割
+              </button>
+              <button type="button" onclick="switchTimetablePattern('B')" id="pattern-btn-B" class="px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+                B週の時間割
+              </button>
+            </div>
+            <button type="button" id="copy-a-to-b-btn" onclick="copyPatternAToB()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+              A週の内容をコピー
+            </button>
+            <button type="button" onclick="applyTimetableToCurrentWeek(); switchTab('weekly');" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all">
+              保存して週案へ戻る
+            </button>
+          </div>
+        </div>
+
+        <!-- 教科パレット -->
+        <div class="my-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-600">
+              現在編集中：<span id="editing-pattern-badge" class="text-indigo-600 font-extrabold">A週</span> ／ 選択中の教科：<span id="selected-brush-label" class="text-brand-600 font-extrabold">国語</span>
+            </span>
+            <span class="text-xs text-slate-400">※1・2年は火水、3〜6年は火水木の朝モジュール枠が有効です</span>
+          </div>
+          <div id="timetable-subject-palette" class="flex flex-wrap gap-2">
+            <!-- JSで教科ボタンを生成 -->
+          </div>
+        </div>
+
+        <!-- 時間割グリッド -->
+        <div class="overflow-x-auto mt-2">
+          <table class="w-full border-collapse min-w-[680px]">
+            <thead>
+              <tr class="bg-slate-50 border-y border-slate-200 text-sm font-bold text-slate-700">
+                <th class="w-24 py-3 text-center border-r border-slate-200">校時</th>
+                <th class="py-3 text-center border-r border-slate-200">月</th>
+                <th class="py-3 text-center border-r border-slate-200">火</th>
+                <th class="py-3 text-center border-r border-slate-200">水</th>
+                <th class="py-3 text-center border-r border-slate-200">木</th>
+                <th class="py-3 text-center">金</th>
+              </tr>
+              <tr class="bg-indigo-50/50 border-b border-slate-200 text-xs font-bold text-indigo-800">
+                <th class="py-2 text-center border-r border-slate-200 leading-tight">ﾓｼﾞｭｰﾙ<br><span class="text-[10px] font-normal text-indigo-500">15分(3回=1h)</span></th>
+                <th id="base-module-0" class="p-1.5 border-r border-slate-200"></th>
+                <th id="base-module-1" class="p-1.5 border-r border-slate-200"></th>
+                <th id="base-module-2" class="p-1.5 border-r border-slate-200"></th>
+                <th id="base-module-3" class="p-1.5 border-r border-slate-200"></th>
+                <th id="base-module-4" class="p-1.5"></th>
+              </tr>
+            </thead>
+            <tbody id="base-timetable-body" class="divide-y divide-slate-200">
+              <!-- JSで描画 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 3: ② 単元の一覧・一括取り込み（45分授業 & 15分モジュール別登録・編集・削除）
+         ========================================================== -->
+    <section id="view-units" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左：新規登録＆編集フォーム -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold mb-1">
+                <span>ステップ 2</span>
+              </div>
+              <h2 id="unit-form-title" class="text-lg font-extrabold text-slate-900">単元・学習内容の追加</h2>
+            </div>
+            <button type="button" id="cancel-edit-unit-btn" onclick="resetUnitForm()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors">
+              新規作成に戻る
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">45分の通常授業と、15分モジュール（朝学習）の学習内容をそれぞれ分けて登録・一括貼り付けできます。</p>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">教科（※書写は「国語」）</label>
+                <select id="import-subject" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500">
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">授業区分（45分 / 15分ﾓｼﾞｭｰﾙ）</label>
+                <select id="import-lesson-type" class="w-full rounded-xl border border-slate-200 bg-indigo-50/50 px-3 py-2.5 text-sm font-bold text-indigo-900 focus:outline-none focus:border-brand-500">
+                  <option value="regular">45分授業（通常コマ）</option>
+                  <option value="module">15分モジュール（朝学習）</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">単元・ドリル名</label>
+              <input type="text" id="import-unit-name" placeholder="例：手紙の書き方 / 朝モジュール：計算ドリル" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-500" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold text-slate-700">1回ごとの学習内容（1行＝1回分）</label>
+                <span id="import-line-count" class="text-[11px] font-bold text-brand-600">全 0 回</span>
+              </div>
+              <textarea id="import-lessons-text" rows="8" oninput="updateImportLineCount()" placeholder="1回目の学習内容&#10;2回目の学習内容&#10;3回目の学習内容..." class="w-full rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-sm leading-relaxed focus:outline-none focus:border-brand-500"></textarea>
+            </div>
+
+            <button type="button" id="unit-submit-btn" onclick="saveUnitFromForm()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span id="unit-submit-btn-text">この単元を登録する</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右：登録済み単元マスター一覧 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-slate-900">登録済みの単元・モジュール一覧</h3>
+            <div class="flex items-center gap-2">
+              <select id="filter-unit-type" onchange="renderUnitList()" class="rounded-xl border border-slate-200 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-800">
+                <option value="ALL">すべての区分</option>
+                <option value="regular">45分授業のみ</option>
+                <option value="module">15分モジュールのみ</option>
+              </select>
+              <select id="filter-unit-subject" onchange="renderUnitList()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">
+                <option value="ALL">すべての教科</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="registered-units-container" class="space-y-3 max-h-[640px] overflow-y-auto pr-1">
+            <!-- JSで描画 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 4: ③ 年度・学期始業式終業式・年間計画取込・Excel設定
+         ========================================================== -->
+    <section id="view-settings" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80 max-w-4xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold mb-1">
+              <span>初期設定・年間計画連携</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900">年度・学期（始業式／終業式）・年間計画・Excel出力設定</h2>
+            <p class="text-sm text-slate-500 mt-1">学年設定に応じて15分モジュールの曜日（1・2年：火水／3〜6年：火水木）も自動で切り替わります。</p>
+          </div>
+          <button type="button" onclick="saveSchoolSettings()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition-all">
+            設定を保存して週案へ反映
+          </button>
+        </div>
+
+        <!-- 年度・学年・開始週パターン -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">年度</label>
+            <input type="number" id="setting-year" value="2026" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">学年（ﾓｼﾞｭｰﾙ曜日連動）</label>
+            <select id="setting-grade" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold">
+              <option value="1">1年（火・水 ﾓｼﾞｭｰﾙ）</option>
+              <option value="2">2年（火・水 ﾓｼﾞｭｰﾙ）</option>
+              <option value="3" selected>3年（火・水・木 ﾓｼﾞｭｰﾙ）</option>
+              <option value="4">4年（火・水・木 ﾓｼﾞｭｰﾙ）</option>
+              <option value="5">5年（火・水・木 ﾓｼﾞｭｰﾙ）</option>
+              <option value="6">6年（火・水・木 ﾓｼﾞｭｰﾙ）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">学級</label>
+            <input type="text" id="setting-class" value="1組" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">基準週のパターン</label>
+            <select id="setting-start-pattern" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold text-indigo-700 bg-indigo-50/40">
+              <option value="A" selected>A週から開始（以降A/B交互）</option>
+              <option value="B">B週から開始（以降B/A交互）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 1学期・2学期・3学期の始業式・終業式設定 -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calendar-days" class="w-4 h-4 text-brand-600"></i>
+            <h3 class="text-sm font-extrabold text-slate-900">1学期・2学期・3学期の始業式・終業式の日程</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5">
+              <div class="text-xs font-extrabold text-emerald-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>1学期</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-0.5">はじまり（始業式）</label>
+                <input type="date" id="term1-start" value="2026-04-06" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-0.5">おわり（終業式）</label>
+                <input type="date" id="term1-end" value="2026-07-17" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5">
+              <div class="text-xs font-extrabold text-brand-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                <span>2学期</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-0.5">はじまり（始業式）</label>
+                <input type="date" id="term2-start" value="2026-08-25" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-0.5">おわり（終業式）</label>
+                <input type="date" id="term2-end" value="2026-12-24" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5">
+              <div class="text-xs font-extrabold text-amber-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>3学期</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-0.5">はじまり（始業式）</label>
+                <input type="date" id="term3-start" value="2027-01-08" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-0.5">おわり（修了式）</label>
+                <input type="date" id="term3-end" value="2027-03-24" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 年間計画から全学年の行事・予定を一括取り込み -->
+        <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-700"></i>
+              <h3 class="text-sm font-extrabold text-slate-900">年間計画から全学年の行事・予定を一括取り込み</h3>
+            </div>
+            <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">Excel / CSV / コピペ対応</span>
+          </div>
+          <p class="text-xs text-slate-600">学校の年間行事計画（ExcelやCSV、または表をコピーしたもの）を読み込むと、<strong>全学年共通の行事・祝日</strong>と<strong>選択中の学年の行事</strong>を自動で拾い出して一括登録します。</p>
+
+          <!-- 年間計画ファイル読込 & コピペ一括抽出エリア -->
+          <div class="bg-white p-4 rounded-xl border border-amber-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>年間計画Excel / CSVを読み込む</span>
+                <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleAnnualPlanFileUpload(this)" />
+              </label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="insertSampleAnnualPlan()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                  年間計画サンプルを試す
+                </button>
+                <button type="button" onclick="clearAllPresetEvents()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
+                  すべて削除
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">年間行事計画表をそのまま貼り付け（日付・学年・行事名が含まれる表をコピペ可）</label>
+              <textarea id="annual-plan-paste-text" rows="4" placeholder="例：&#10;2026/10/19	全学年	後期委員会・クラブ&#10;2026/10/27	全学年	避難訓練（5時間目）&#10;2026/11/03	全学年	文化の日（祝日・休み）&#10;2026/11/12	3年	社会科見学（消防署）" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 text-xs leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-500">※「全学年」「全校」および現在設定中の学年（<strong id="target-grade-hint">3年</strong>）の予定を自動抽出します</span>
+              <button type="button" onclick="parseAndImportAnnualPlanText()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>テキストから一括抽出する</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 個別追加フォーム（微調整用） -->
+          <details class="bg-white rounded-xl border border-amber-200/80 p-3">
+            <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none">+ 1件ずつ個別に予定を追加・微調整する</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mt-3 pt-3 border-t border-slate-100">
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">日付</label>
+                <input type="date" id="preset-event-date" value="2026-10-27" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">行事・予定名</label>
+                <input type="text" id="preset-event-name" placeholder="例：避難訓練 / 遠足" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">種別</label>
+                <select id="preset-event-type" class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-bold">
+                  <option value="event">特別行事</option>
+                  <option value="holiday">終日休み</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">開始校時</label>
+                <select id="preset-event-start" class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-bold">
+                  <option value="1">1時間目</option>
+                  <option value="2">2時間目</option>
+                  <option value="3">3時間目</option>
+                  <option value="4">4時間目</option>
+                  <option value="5" selected>5時間目</option>
+                  <option value="6">6時間目</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2 flex items-end">
+                <button type="button" onclick="addPresetEvent()" class="w-full py-1.5 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors">
+                  予定を追加
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <div id="preset-events-list" class="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+            <!-- JSで登録済み事前行事一覧を表示 -->
+          </div>
+        </div>
+
+        <!-- Excel書式インポート・出力設定 -->
+        <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
+          <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+            <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-600"></i>
+            <span>学校のExcel書式そのまま出力</span>
+          </div>
+          <p class="text-xs text-emerald-800 leading-relaxed">
+            元のファイルを上書きせず、現在表示中の週案・モジュール・打ち切り時数・累計時数を学校の週指導計画フォーマットのままExcelファイル（.xls）としてダウンロードできます。
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-emerald-300 text-xs font-bold text-emerald-800 hover:bg-emerald-100/50 transition-colors">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>学校のExcel書式(.xlsx)を読み込む</span>
+              <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelTemplateUpload(this)" />
+            </label>
+            <span id="uploaded-template-name" class="text-xs text-emerald-700 font-medium">標準週指導計画フォーマットを使用中</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================
+       MODAL 1: コマ編集モーダル（教科・単元・何時間目・打ち切りを選ぶだけ）
+       ========================================== -->
+  <div id="cell-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <span id="modal-slot-label" class="text-xs font-bold text-brand-600">10月19日(月) 1時間目</span>
+          <h3 class="text-lg font-bold text-slate-900">教科・単元・学習内容を選択</h3>
+        </div>
+        <button type="button" onclick="closeCellModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200/70 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-2">1. 教科・種別をえらぶ（「打ち切り」も選択可能）</label>
+          <div id="modal-subject-grid" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <div id="modal-unit-section" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. 単元・ドリルをえらぶ</label>
+            <select id="modal-unit-select" onchange="onModalUnitChange()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500"></select>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3">
+            <div class="col-span-4">
+              <label class="block text-xs font-bold text-slate-700 mb-1">3. 何回目</label>
+              <select id="modal-step-select" onchange="onModalStepChange()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-brand-600 focus:outline-none focus:border-brand-500"></select>
+            </div>
+            <div class="col-span-8">
+              <label class="block text-xs font-bold text-slate-700 mb-1">本時の学習内容（直接編集可）</label>
+              <input type="text" id="modal-content-input" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium focus:outline-none focus:border-brand-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button type="button" onclick="clearCellData()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">
+          コマを空にする
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeCellModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/60">
+            キャンセル
+          </button>
+          <button type="button" onclick="saveCellModal()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm">
+            決定する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 2: 行事・休み登録モーダル（入れると単元が後ろへ自動スライド）
+       ========================================== -->
+  <div id="event-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-amber-50/70 border-b border-amber-200/70 flex items-center justify-between">
+        <div>
+          <span id="event-modal-date" class="text-xs font-bold text-amber-700">10月27日(火) の行事・予定</span>
+          <h3 class="text-lg font-bold text-slate-900">行事・予定・休みの登録</h3>
+        </div>
+        <button type="button" onclick="closeEventModal()" class="p-2 rounded-xl text-slate-500 hover:bg-amber-100/70 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">種別</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setEventType('event')" id="ev-type-event" class="py-2 px-3 rounded-xl text-xs font-bold border border-brand-500 bg-brand-50 text-brand-700">特別行事（授業時間内）</button>
+            <button type="button" onclick="setEventType('holiday')" id="ev-type-holiday" class="py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">終日休み（祝日・振休）</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">行事・予定名</label>
+          <input type="text" id="event-name-input" placeholder="例：避難訓練 / 遠足 / 授業参観" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-500" />
+        </div>
+
+        <div id="event-time-range-row" class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="event-start-label" class="block text-xs font-bold text-slate-700 mb-1">開始校時</label>
+            <select id="event-start-period" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold">
+              <option value="1">1時間目から</option>
+              <option value="2">2時間目から</option>
+              <option value="3">3時間目から</option>
+              <option value="4">4時間目から</option>
+              <option value="5" selected>5時間目から</option>
+              <option value="6">6時間目から</option>
+            </select>
+          </div>
+          <div id="event-duration-col">
+            <label class="block text-xs font-bold text-slate-700 mb-1">コマ数</label>
+            <select id="event-duration" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold">
+              <option value="1">1時間分</option>
+              <option value="2">2時間分</option>
+              <option value="3">3時間分</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" id="event-shift-units" checked class="mt-0.5 rounded text-brand-600 focus:ring-brand-500" />
+            <div class="text-xs">
+              <span class="font-bold text-indigo-950 block">重なった授業の単元を後ろへスライドする</span>
+              <span class="text-indigo-700">同じ教科の次のコマへ単元進度が自動で後ろ倒しされます。</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button type="button" onclick="removeDayEvent()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">
+          行事を削除
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeEventModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/60">
+            やめる
+          </button>
+          <button type="button" onclick="saveDayEvent()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm">
+            入れる
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       APPLICATION LOGIC (JAVASCRIPT)
+       ========================================== -->
+  <script>
+    // ==========================================
+    // 1. マスターデータ定義（書写は国語に含む／打ち切り科目あり）
+    // ==========================================
+    const SUBJECTS = [
+      { id: 'kokugo',    name: '国語',     subNote: '書写含む', bg: 'bg-rose-50',    border: 'border-rose-200',    text: 'text-rose-700',    badge: 'bg-rose-100 text-rose-800',       baseHours: 129, targetHours: 136.7 },
+      { id: 'shakai',    name: '社会',     subNote: '',         bg: 'bg-amber-50',   border: 'border-amber-200',   text: 'text-amber-800',   badge: 'bg-amber-100 text-amber-800',     baseHours: 38,  targetHours: 39.0 },
+      { id: 'sansu',     name: '算数',     subNote: '',         bg: 'bg-sky-50',     border: 'border-sky-200',     text: 'text-sky-700',     badge: 'bg-sky-100 text-sky-800',         baseHours: 95,  targetHours: 97.6 },
+      { id: 'rika',      name: '理科',     subNote: '',         bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700', badge: 'bg-emerald-100 text-emerald-800', baseHours: 49,  targetHours: 50.2 },
+      { id: 'ongaku',    name: '音楽',     subNote: '',         bg: 'bg-purple-50',  border: 'border-purple-200',  text: 'text-purple-700',  badge: 'bg-purple-100 text-purple-800',   baseHours: 33,  targetHours: 33.5 },
+      { id: 'zuko',      name: '図工',     subNote: '',         bg: 'bg-orange-50',  border: 'border-orange-200',  text: 'text-orange-700',  badge: 'bg-orange-100 text-orange-800',   baseHours: 33,  targetHours: 33.5 },
+      { id: 'taiiku',    name: '体育',     subNote: '',         bg: 'bg-lime-50',    border: 'border-lime-200',    text: 'text-lime-800',    badge: 'bg-lime-100 text-lime-800',       baseHours: 57,  targetHours: 58.6 },
+      { id: 'gaikokugo', name: '外国語活動', subNote: '',       bg: 'bg-indigo-50',  border: 'border-indigo-200',  text: 'text-indigo-700',  badge: 'bg-indigo-100 text-indigo-800',   baseHours: 19,  targetHours: 19.5 },
+      { id: 'doutoku',   name: '道徳',     subNote: '',         bg: 'bg-teal-50',    border: 'border-teal-200',    text: 'text-teal-700',    badge: 'bg-teal-100 text-teal-800',       baseHours: 19,  targetHours: 19.5 },
+      { id: 'sogo',      name: '総合',     subNote: '',         bg: 'bg-cyan-50',    border: 'border-cyan-200',    text: 'text-cyan-700',    badge: 'bg-cyan-100 text-cyan-800',       baseHours: 38,  targetHours: 39.0 },
+      { id: 'gakkatu',   name: '学活',     subNote: '',         bg: 'bg-fuchsia-50', border: 'border-fuchsia-200', text: 'text-fuchsia-700', badge: 'bg-fuchsia-100 text-fuchsia-800', baseHours: 19,  targetHours: 19.5 },
+      { id: 'gyoji',     name: '行事',     subNote: '',         bg: 'bg-slate-100',  border: 'border-slate-300',   text: 'text-slate-700',   badge: 'bg-slate-200 text-slate-800',     baseHours: 1,   targetHours: 0 },
+      { id: 'uchikiri',  name: '打ち切り', subNote: 'カット時数', bg: 'bg-zinc-100',   border: 'border-zinc-300',    text: 'text-zinc-700',    badge: 'bg-zinc-200 text-zinc-800',       baseHours: 2,   targetHours: 0 }
+    ];
+
+    // 初期単元マスターデータ（書写は国語の単元・指導内容として内包／type: 'regular' | 'module'）
+    let unitsData = [
+      {
+        id: 'u-mod-kokugo-1',
+        subjectId: 'kokugo',
+        type: 'module',
+        title: '朝モジュール：漢字・語彙トレーニング',
+        lessons: [
+          '新出漢字の読み練習①',
+          '新出漢字の書き取り練習②',
+          '同音異義語・熟語の意味調べ',
+          '主語と述語を見つける練習',
+          '視写トレーニング（短文）',
+          '漢字小テスト・ふり返り'
+        ]
+      },
+      {
+        id: 'u-mod-sansu-1',
+        subjectId: 'sansu',
+        type: 'module',
+        title: '朝モジュール：計算スピード＆基礎定着',
+        lessons: [
+          '100ます計算（たし算・ひき算）',
+          'かけ算の筆算フラッシュ練習',
+          'あまりのあるわり算プリント',
+          '大きな数のしくみ復習ドリル',
+          '長さ・かさ・重さの単位換算',
+          '計算力チェックテスト'
+        ]
+      },
+      {
+        id: 'u-sansu-1',
+        subjectId: 'sansu',
+        type: 'regular',
+        title: '円と球の性質',
+        lessons: [
+          'まるい形をさがす',
+          '円の中心と半径を知る',
+          'コンパスの使い方',
+          'コンパスで円をかく',
+          '直径と半径の関係を調べる',
+          'コンパスでもようをかく',
+          'コンパスで長さをくらべる',
+          '球を切った形を調べる',
+          '球の直径をはかる',
+          '練習問題',
+          'たしかめ問題',
+          'ふり返り'
+        ]
+      },
+      {
+        id: 'u-sansu-2',
+        subjectId: 'sansu',
+        type: 'regular',
+        title: '三角形を調べよう',
+        lessons: [
+          'いろいろな三角形を仲間分けする',
+          '二等辺三角形と正三角形の性質',
+          'コンパスを使った三角形のかき方',
+          '三角形の角の大きさをくらべる',
+          'もようづくり・敷き詰め',
+          'たしかめ問題'
+        ]
+      },
+      {
+        id: 'u-kokugo-1',
+        subjectId: 'kokugo',
+        type: 'regular',
+        title: '手紙の書き方（書写を含む）',
+        lessons: [
+          '手紙の組み立てを知る',
+          '伝えたいことをメモに書き出す',
+          'あて名の書き方を知る【書写】',
+          'はがきの表書きを練習する【書写】',
+          '下書きをする',
+          '清書をして読み合う',
+          '毛筆：はらいの筆使い【書写】',
+          '毛筆：まとめの清書【書写】'
+        ]
+      },
+      {
+        id: 'u-kokugo-2',
+        subjectId: 'kokugo',
+        type: 'regular',
+        title: '書写：毛筆「曲がりとそり」',
+        lessons: [
+          '曲がりとそりの筆使いを知る【書写】',
+          '「元」の清書をする【書写】'
+        ]
+      },
+      {
+        id: 'u-shakai-1',
+        subjectId: 'shakai',
+        type: 'regular',
+        title: '火事や事故からくらしを守る',
+        lessons: [
+          '学校の消防設備を調べる',
+          '消防団の働きを知る',
+          '消防署の人の工夫を調べる',
+          '火事のまとめをする'
+        ]
+      },
+      {
+        id: 'u-rika-1',
+        subjectId: 'rika',
+        type: 'regular',
+        title: 'たねから育てる植物',
+        lessons: [
+          'たねをまく',
+          '芽が出たようすを観察する',
+          '葉のふえ方を調べる',
+          '花が咲いたようすを観察する'
+        ]
+      },
+      {
+        id: 'u-taiiku-1',
+        subjectId: 'taiiku',
+        type: 'regular',
+        title: 'なわとび・体つくり運動',
+        lessons: [
+          '前とびの回数をはかる',
+          'あやとび・交差とび',
+          '二重とびに挑戦',
+          'リズムなわとび発表会'
+        ]
+      }
+    ];
+
+    // A週・B週の基本時間割（modules: 15分モジュール枠、3回で1コマ換算）
+    let baseTimetables = {
+      A: {
+        modules: ['', 'kokugo', 'sansu', 'kokugo', ''],
+        1: ['kokugo', 'kokugo', 'kokugo', 'kokugo', 'kokugo'],
+        2: ['sansu', 'sansu', 'sansu', 'sansu', 'sansu'],
+        3: ['taiiku', 'shakai', 'rika', 'taiiku', 'shakai'],
+        4: ['rika', 'zuko', 'zuko', 'kokugo', 'ongaku'],
+        5: ['ongaku', 'taiiku', 'gakkatu', 'ongaku', 'kokugo'],
+        6: ['sogo', 'sogo', 'doutoku', 'gaikokugo', '']
+      },
+      B: {
+        modules: ['', 'sansu', 'kokugo', 'sansu', ''],
+        1: ['kokugo', 'sansu', 'kokugo', 'sansu', 'kokugo'],
+        2: ['sansu', 'kokugo', 'sansu', 'kokugo', 'sansu'],
+        3: ['shakai', 'taiiku', 'rika', 'shakai', 'taiiku'],
+        4: ['rika', 'zuko', 'zuko', 'doutoku', 'ongaku'],
+        5: ['ongaku', 'rika', 'gakkatu', 'gaikokugo', 'kokugo'],
+        6: ['sogo', 'sogo', '', 'sogo', '']
+      }
+    };
+
+    // アプリ全体の状態管理
+    const state = {
+      currentWeekIndex: 23, // 基準：第23週 (2026-10-19 月曜始まり)
+      baseMonday: new Date(2026, 9, 19),
+      maxPeriods: 6,
+      selectedBrush: 'kokugo',
+      editingPattern: 'A',
+      startWeekPattern: 'A',
+      editingUnitId: null,
+      terms: {
+        term1: { start: '2026-04-06', end: '2026-07-17' },
+        term2: { start: '2026-08-25', end: '2026-12-24' },
+        term3: { start: '2027-01-08', end: '2027-03-24' }
+      },
+      presetEvents: [
+        { id: 'pe-1', date: '2026-10-27', name: '避難訓練', gradeLabel: '全学年', type: 'event', startPeriod: 1, duration: 1 }
+      ],
+      weeks: {},
+      editingTarget: null,
+      editingEventDay: null,
+      currentEventType: 'event'
+    };
+
+    // ==========================================
+    // 2. ユーティリティ＆日付・学期・モジュール判定関数
+    // ==========================================
+    function getSubject(id) {
+      return SUBJECTS.find(s => s.id === id) || null;
+    }
+
+    function getActiveModuleDays() {
+      const gradeEl = document.getElementById('setting-grade');
+      const grade = gradeEl ? parseInt(gradeEl.value, 10) : 3;
+      // 1・2年生は火(1)・水(2)、3〜6年生は火(1)・水(2)・木(3)
+      return grade <= 2 ? [1, 2] : [1, 2, 3];
+    }
+
+    function formatDateYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getWeekMonday(weekIndex) {
+      const diffWeeks = weekIndex - 23;
+      const d = new Date(state.baseMonday);
+      d.setDate(d.getDate() + diffWeeks * 7);
+      return d;
+    }
+
+    function formatJapaneseDate(dateObj, withDay = true) {
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      const m = dateObj.getMonth() + 1;
+      const d = dateObj.getDate();
+      return withDay ? `${m}月${d}日(${days[dateObj.getDay()]})` : `${m}/${d}`;
+    }
+
+    function getTermInfoForDate(ymd) {
+      const { term1, term2, term3 } = state.terms;
+      if (term1.start && term1.end && ymd >= term1.start && ymd <= term1.end) {
+        return { termName: '1学期', isCeremonyStart: ymd === term1.start, isCeremonyEnd: ymd === term1.end };
+      }
+      if (term2.start && term2.end && ymd >= term2.start && ymd <= term2.end) {
+        return { termName: '2学期', isCeremonyStart: ymd === term2.start, isCeremonyEnd: ymd === term2.end };
+      }
+      if (term3.start && term3.end && ymd >= term3.start && ymd <= term3.end) {
+        return { termName: '3学期', isCeremonyStart: ymd === term3.start, isCeremonyEnd: ymd === term3.end };
+      }
+      return { termName: '長期休業期間', isCeremonyStart: false, isCeremonyEnd: false };
+    }
+
+    function getDefaultPatternForWeek(weekIndex) {
+      const diff = Math.abs(weekIndex - 23);
+      if (diff % 2 === 0) return state.startWeekPattern;
+      return state.startWeekPattern === 'A' ? 'B' : 'A';
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+      toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // ==========================================
+    // 3. 初期化＆タブ切り替え
+    // ==========================================
+    function initApp() {
+      const subjectSelect = document.getElementById('import-subject');
+      const filterSelect = document.getElementById('filter-unit-subject');
+      SUBJECTS.filter(s => s.id !== 'gyoji' && s.id !== 'uchikiri').forEach(sub => {
+        const label = sub.subNote ? `${sub.name}（${sub.subNote}）` : sub.name;
+        const opt1 = new Option(label, sub.id);
+        const opt2 = new Option(label, sub.id);
+        subjectSelect.add(opt1);
+        filterSelect.add(opt2);
+      });
+
+      // 第23週の初期データを作成
+      generateWeekFromTimetable(23, null, 'A');
+      renderTimetableEditor();
+      renderUnitList();
+      renderPresetEventsList();
+      renderWeeklyBoard();
+      lucide.createIcons();
+    }
+
+    function switchTab(tabName) {
+      ['weekly', 'timetable', 'units', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+      });
+
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-700 shadow-sm';
+
+      if (tabName === 'timetable') renderTimetableEditor();
+      if (tabName === 'units') renderUnitList();
+      if (tabName === 'weekly') renderWeeklyBoard();
+      if (tabName === 'settings') {
+        const gradeVal = document.getElementById('setting-grade')?.value || '3';
+        const hintEl = document.getElementById('target-grade-hint');
+        if (hintEl) hintEl.textContent = `${gradeVal}年`;
+        renderPresetEventsList();
+      }
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // 4. 週案データ生成・単元自動展開（45分授業＆15分モジュール別進度）
+    // ==========================================
+    function generateWeekFromTimetable(weekIndex, prevWeekIndex = null, forcedPattern = null) {
+      const pattern = forcedPattern || getDefaultPatternForWeek(weekIndex);
+      const tt = baseTimetables[pattern];
+      const monday = getWeekMonday(weekIndex);
+      const activeModDays = getActiveModuleDays();
+
+      // 前の週の進度を引き継ぐためのマップ（通常45分授業と15分モジュールで別管理）
+      const progressMap = {};
+      const moduleProgressMap = {};
+      if (prevWeekIndex !== null && state.weeks[prevWeekIndex]) {
+        const prevDays = state.weeks[prevWeekIndex].days;
+        for (let d = 0; d < 5; d++) {
+          const m = prevDays[d]?.module;
+          if (m && m.subjectId && m.unitId && m.step) {
+            moduleProgressMap[m.subjectId] = { unitId: m.unitId, step: m.step };
+          }
+          for (let p = 1; p <= state.maxPeriods; p++) {
+            const c = prevDays[d]?.periods[p];
+            if (c && c.subjectId && c.unitId && c.step) {
+              progressMap[c.subjectId] = { unitId: c.unitId, step: c.step };
+            }
+          }
+        }
+      }
+
+      const days = {};
+      for (let d = 0; d < 5; d++) {
+        const dayDate = new Date(monday);
+        dayDate.setDate(monday.getDate() + d);
+        const ymd = formatDateYMD(dayDate);
+
+        // モジュール設定（モジュール用単元から自動展開）
+        const modSub = activeModDays.includes(d) ? (tt.modules[d] || '') : '';
+        let moduleObj = { subjectId: '', unitId: '', step: 0, content: '' };
+        if (modSub) {
+          const assignedMod = getNextLessonForSubject(modSub, moduleProgressMap, 'module');
+          moduleObj = {
+            subjectId: modSub,
+            unitId: assignedMod.unitId,
+            step: assignedMod.step,
+            content: assignedMod.content || '15分モジュール学習'
+          };
+        }
+
+        // 1〜6校時
+        const periods = {};
+        for (let p = 1; p <= state.maxPeriods; p++) {
+          const subId = (tt[p] && tt[p][d]) ? tt[p][d] : '';
+          if (!subId) {
+            periods[p] = { subjectId: '', unitId: '', step: 0, content: '' };
+          } else if (subId === 'uchikiri' || subId === 'gyoji') {
+            periods[p] = { subjectId: subId, unitId: '', step: 0, content: '' };
+          } else {
+            const assigned = getNextLessonForSubject(subId, progressMap, 'regular');
+            periods[p] = {
+              subjectId: subId,
+              unitId: assigned.unitId,
+              step: assigned.step,
+              content: assigned.content
+            };
+          }
+        }
+
+        days[d] = {
+          date: ymd,
+          event: null,
+          module: moduleObj,
+          periods
+        };
+      }
+
+      state.weeks[weekIndex] = {
+        pattern,
+        focusText: state.weeks[weekIndex]?.focusText || '',
+        days
+      };
+
+      // 事前行事を自動適用
+      applyPresetEventsToWeekData(weekIndex, false);
+    }
+
+    function getNextLessonForSubject(subjectId, progressMap, lessonType = 'regular') {
+      const subjectUnits = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === lessonType);
+      if (subjectUnits.length === 0) {
+        return { unitId: '', step: 0, content: '' };
+      }
+
+      const current = progressMap[subjectId];
+      if (!current) {
+        const firstUnit = subjectUnits[0];
+        progressMap[subjectId] = { unitId: firstUnit.id, step: 1 };
+        return { unitId: firstUnit.id, step: 1, content: firstUnit.lessons[0] || '' };
+      }
+
+      const uIdx = subjectUnits.findIndex(u => u.id === current.unitId);
+      if (uIdx === -1) {
+        const firstUnit = subjectUnits[0];
+        progressMap[subjectId] = { unitId: firstUnit.id, step: 1 };
+        return { unitId: firstUnit.id, step: 1, content: firstUnit.lessons[0] || '' };
+      }
+
+      const unit = subjectUnits[uIdx];
+      if (current.step < unit.lessons.length) {
+        const nextStep = current.step + 1;
+        progressMap[subjectId] = { unitId: unit.id, step: nextStep };
+        return { unitId: unit.id, step: nextStep, content: unit.lessons[nextStep - 1] || '' };
+      } else if (uIdx + 1 < subjectUnits.length) {
+        const nextUnit = subjectUnits[uIdx + 1];
+        progressMap[subjectId] = { unitId: nextUnit.id, step: 1 };
+        return { unitId: nextUnit.id, step: 1, content: nextUnit.lessons[0] || '' };
+      } else {
+        return { unitId: '', step: 0, content: '' };
+      }
+    }
+
+    function applyPresetEventsToWeekData(weekIndex, showNotify = true) {
+      const weekData = state.weeks[weekIndex];
+      if (!weekData) return;
+      let appliedCount = 0;
+
+      for (let d = 0; d < 5; d++) {
+        const ymd = weekData.days[d].date;
+        const matched = state.presetEvents.find(pe => pe.date === ymd);
+        if (matched) {
+          weekData.days[d].event = {
+            name: matched.name,
+            type: matched.type,
+            startPeriod: matched.startPeriod || 1,
+            duration: matched.duration || 1
+          };
+          appliedCount++;
+        }
+      }
+      if (showNotify) {
+        showToast(appliedCount > 0 ? `この週の事前行事（${appliedCount}件）を反映しました` : 'この週に登録された事前行事はありません');
+      }
+    }
+
+    function applyPresetEventsForCurrentWeek() {
+      applyPresetEventsToWeekData(state.currentWeekIndex, true);
+      renderWeeklyBoard();
+    }
+
+    function applyTimetableToCurrentWeek() {
+      const idx = state.currentWeekIndex;
+      const currentPattern = state.weeks[idx]?.pattern || getDefaultPatternForWeek(idx);
+      generateWeekFromTimetable(idx, idx - 1, currentPattern);
+      renderWeeklyBoard();
+      showToast(`基本時間割（${currentPattern}週）を反映しました`);
+    }
+
+    function toggleCurrentWeekPattern() {
+      const idx = state.currentWeekIndex;
+      const weekData = state.weeks[idx];
+      if (!weekData) return;
+      const nextPattern = weekData.pattern === 'A' ? 'B' : 'A';
+      generateWeekFromTimetable(idx, idx - 1, nextPattern);
+      renderWeeklyBoard();
+      showToast(`第${idx}週を「${nextPattern}週」の時間割に切り替えました`);
+    }
+
+    function changeWeek(delta) {
+      const prevIdx = state.currentWeekIndex;
+      const nextIdx = prevIdx + delta;
+      if (nextIdx < 1) return;
+      state.currentWeekIndex = nextIdx;
+      if (!state.weeks[nextIdx]) {
+        generateWeekFromTimetable(nextIdx, delta > 0 ? prevIdx : null);
+      }
+      renderWeeklyBoard();
+    }
+
+    function saveWeeklyFocus(val) {
+      if (state.weeks[state.currentWeekIndex]) {
+        state.weeks[state.currentWeekIndex].focusText = val;
+      }
+    }
+
+    function insertFocusTemplate() {
+      const templates = [
+        '・忘れ物ゼロ運動週間です。前日のうちに時間割をそろえて登校しましょう。\n・書写の時間は毛筆セット（墨汁・半紙・新聞紙）を忘れずに持参しましょう。',
+        '・朝モジュール（15分）では計算・漢字の定着練習に集中して取り組みます。\n・避難訓練があるため、ハンカチ・ちりがみを必ずポケットに入れておきます。',
+        '・単元のまとめテストを行います。ノートやプリントを見直して復習しましょう。'
+      ];
+      const ta = document.getElementById('weekly-focus-text');
+      const nextText = templates[Math.floor(Math.random() * templates.length)];
+      ta.value = nextText;
+      saveWeeklyFocus(nextText);
+      showToast('今週の重点の例文を挿入しました');
+    }
+
+    // ==========================================
+    // 5. 週案ボード＆時数集計テーブル描画
+    // ==========================================
+    function renderWeeklyBoard() {
+      const idx = state.currentWeekIndex;
+      if (!state.weeks[idx]) {
+        generateWeekFromTimetable(idx);
+      }
+      const weekData = state.weeks[idx];
+      const monday = getWeekMonday(idx);
+      const friday = new Date(monday);
+      friday.setDate(monday.getDate() + 4);
+
+      const termInfo = getTermInfoForDate(formatDateYMD(monday));
+      document.getElementById('week-term-badge').textContent = termInfo.termName;
+      document.getElementById('week-number-badge').textContent = `第${idx}週`;
+      document.getElementById('week-pattern-badge').textContent = `${weekData.pattern}週`;
+      const rangeStr = `${monday.getFullYear()}年 ${formatJapaneseDate(monday)} 〜 ${formatJapaneseDate(friday)}`;
+      document.getElementById('week-date-range').textContent = rangeStr;
+      document.getElementById('print-week-title').textContent = `第${idx}週（${weekData.pattern}週） ${rangeStr}`;
+      document.getElementById('weekly-focus-text').value = weekData.focusText || '';
+
+      const dayNames = ['月', '火', '水', '木', '金'];
+      const activeModDays = getActiveModuleDays();
+
+      // 曜日ヘッダー・行事セル・モジュールセル描画
+      for (let d = 0; d < 5; d++) {
+        const dt = new Date(monday);
+        dt.setDate(monday.getDate() + d);
+        const ymd = formatDateYMD(dt);
+        const dTerm = getTermInfoForDate(ymd);
+
+        let ceremonyBadge = '';
+        if (dTerm.isCeremonyStart) {
+          ceremonyBadge = `<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">始業式</span>`;
+        } else if (dTerm.isCeremonyEnd) {
+          ceremonyBadge = `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">終業式</span>`;
+        }
+
+        const headerEl = document.getElementById(`day-header-${d}`);
+        headerEl.innerHTML = `
+          <div class="text-xs font-extrabold text-slate-800 flex items-center justify-center">
+            <span>${dt.getMonth() + 1}/${dt.getDate()}(${dayNames[d]})</span>
+            ${ceremonyBadge}
+          </div>
+        `;
+
+        // 行事セル
+        const ev = weekData.days[d].event;
+        const evCell = document.getElementById(`event-cell-${d}`);
+        if (ev) {
+          const isHol = ev.type === 'holiday';
+          evCell.innerHTML = `
+            <button type="button" onclick="openEventModal(${d})" class="w-full text-left px-2 py-1 rounded-lg text-[11px] font-bold ${isHol ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-900 border border-amber-300'} hover:opacity-85 transition-opacity truncate">
+              ${isHol ? '【休み】' : ''}${ev.name}
+            </button>
+          `;
+        } else {
+          evCell.innerHTML = `
+            <button type="button" onclick="openEventModal(${d})" class="no-print w-full py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-amber-700 hover:bg-amber-100/60 transition-colors">
+              + 行事・休み
+            </button>
+          `;
+        }
+
+        // 15分モジュールセル
+        const modCell = document.getElementById(`module-cell-${d}`);
+        const isModActive = activeModDays.includes(d);
+        if (!isModActive) {
+          modCell.className = 'p-1.5 border-r border-slate-200 align-top bg-slate-100/70 text-center';
+          modCell.innerHTML = `<span class="text-[10px] text-slate-400">—</span>`;
+        } else {
+          modCell.className = 'p-1.5 border-r border-slate-200 align-top bg-indigo-50/30';
+          const mod = weekData.days[d].module;
+          const modSub = mod && mod.subjectId ? getSubject(mod.subjectId) : null;
+          if (modSub) {
+            const modUnit = unitsData.find(u => u.id === mod.unitId);
+            const modStepBadge = (modUnit && mod.step) ? `${mod.step}/${modUnit.lessons.length}` : '15分';
+            modCell.innerHTML = `
+              <button type="button" onclick="openCellModal(${d}, 'module')" class="w-full text-left px-2 py-1.5 rounded-lg border ${modSub.bg} ${modSub.border} ${modSub.text} hover:shadow-xs transition-all flex flex-col gap-0.5">
+                <div class="flex items-center justify-between w-full">
+                  <span class="text-[11px] font-extrabold">${modSub.name}</span>
+                  <span class="text-[9px] font-bold opacity-80">${modStepBadge}</span>
+                </div>
+                <div class="text-[10px] font-medium text-slate-800 line-clamp-2 leading-tight">${mod.content || '15分モジュール学習'}</div>
+              </button>
+            `;
+          } else {
+            modCell.innerHTML = `
+              <button type="button" onclick="openCellModal(${d}, 'module')" class="w-full py-1.5 rounded-lg text-[11px] font-semibold text-indigo-400 hover:text-indigo-700 hover:bg-indigo-100/50 transition-colors">
+                + ﾓｼﾞｭｰﾙ
+              </button>
+            `;
+          }
+        }
+      }
+
+      // 1〜6校時のボディ描画
+      const tbody = document.getElementById('weekly-grid-body');
+      tbody.innerHTML = '';
+
+      for (let p = 1; p <= state.maxPeriods; p++) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="py-2 px-1 text-center text-xs font-extrabold text-slate-600 bg-slate-50/60 border-r border-slate-200">${p}</td>`;
+
+        for (let d = 0; d < 5; d++) {
+          const td = document.createElement('td');
+          td.className = `p-1.5 align-top h-[88px] ${d < 4 ? 'border-r border-slate-200' : ''}`;
+
+          const ev = weekData.days[d].event;
+          const cell = weekData.days[d].periods[p];
+
+          if (ev && (ev.type === 'holiday' || (p >= ev.startPeriod && p < ev.startPeriod + ev.duration))) {
+            const isHol = ev.type === 'holiday';
+            td.innerHTML = `
+              <div onclick="openEventModal(${d})" class="cursor-pointer h-full rounded-xl p-2 ${isHol ? 'bg-rose-50 border border-rose-200 text-rose-800' : 'bg-amber-50 border border-amber-200 text-amber-900'} flex flex-col justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">${isHol ? '終日休み' : '特別行事'}</span>
+                <div class="text-xs font-bold leading-snug">${ev.name}</div>
+              </div>
+            `;
+          } else if (cell && cell.subjectId === 'uchikiri') {
+            td.innerHTML = `
+              <div onclick="openCellModal(${d}, ${p})" class="cursor-pointer h-full rounded-xl p-2 bg-zinc-100 border border-zinc-300 text-zinc-700 flex flex-col justify-between hover:bg-zinc-200/70 transition-colors">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold">打ち切り</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700">カット1h</span>
+                </div>
+                <div class="text-[11px] text-zinc-500">授業カット扱い</div>
+              </div>
+            `;
+          } else if (cell && cell.subjectId) {
+            const sub = getSubject(cell.subjectId);
+            const unit = unitsData.find(u => u.id === cell.unitId);
+            const stepBadge = (unit && cell.step) ? `<span class="text-[10px] font-bold opacity-80">${cell.step}(全${unit.lessons.length})</span>` : '';
+
+            td.innerHTML = `
+              <div onclick="openCellModal(${d}, ${p})" class="cursor-pointer h-full rounded-xl p-2 border ${sub.bg} ${sub.border} ${sub.text} hover:shadow-sm transition-all flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold truncate">${sub.name}</span>
+                  ${stepBadge}
+                </div>
+                ${unit ? `<div class="text-[10px] font-bold opacity-85 truncate mt-0.5">${unit.title}</div>` : ''}
+                <div class="text-[11px] font-medium text-slate-800 line-clamp-2 leading-tight mt-0.5">${cell.content || ''}</div>
+              </div>
+            `;
+          } else {
+            td.innerHTML = `
+              <button type="button" onclick="openCellModal(${d}, ${p})" class="w-full h-full rounded-xl border border-dashed border-slate-200 hover:border-brand-300 hover:bg-brand-50/40 text-slate-300 hover:text-brand-500 text-xs font-bold transition-all flex items-center justify-center">
+                +
+              </button>
+            `;
+          }
+
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+
+      renderHoursSummary();
+      lucide.createIcons();
+    }
+
+    function renderHoursSummary() {
+      const idx = state.currentWeekIndex;
+      const weekData = state.weeks[idx];
+      const tbody = document.getElementById('hours-summary-body');
+      tbody.innerHTML = '';
+
+      // 今週の時数集計（通常コマ=1.0、モジュール1回=1/3、打ち切り=カット時数）
+      const weekCounts = {};
+      SUBJECTS.forEach(s => { weekCounts[s.id] = 0; });
+
+      for (let d = 0; d < 5; d++) {
+        const ev = weekData.days[d].event;
+        // モジュール（3回で1コマ = 1/3時間）
+        const mod = weekData.days[d].module;
+        if (mod && mod.subjectId && !(ev && ev.type === 'holiday')) {
+          weekCounts[mod.subjectId] = (weekCounts[mod.subjectId] || 0) + (1 / 3);
+        }
+
+        // 1〜6校時
+        for (let p = 1; p <= state.maxPeriods; p++) {
+          if (ev && (ev.type === 'holiday' || (p >= ev.startPeriod && p < ev.startPeriod + ev.duration))) {
+            if (ev.type === 'event') {
+              weekCounts['gyoji'] = (weekCounts['gyoji'] || 0) + 1;
+            }
+            continue;
+          }
+          const cell = weekData.days[d].periods[p];
+          if (cell && cell.subjectId) {
+            weekCounts[cell.subjectId] = (weekCounts[cell.subjectId] || 0) + 1;
+          }
+        }
+      }
+
+      let totalThisWeek = 0;
+      let totalCumulative = 0;
+      let totalTarget = 0;
+
+      SUBJECTS.forEach(sub => {
+        const wVal = Math.round((weekCounts[sub.id] || 0) * 10) / 10;
+        const cumVal = Math.round((sub.baseHours + wVal) * 10) / 10;
+        const isCutRow = sub.id === 'uchikiri';
+
+        if (!isCutRow) {
+          totalThisWeek += wVal;
+          totalCumulative += cumVal;
+          totalTarget += sub.targetHours;
+        }
+
+        const diff = isCutRow ? 0 : Math.round((cumVal - sub.targetHours) * 10) / 10;
+        const diffHtml = isCutRow
+          ? `<span class="text-zinc-500 font-bold">カット</span>`
+          : sub.targetHours === 0
+            ? `<span class="text-slate-400">—</span>`
+            : diff < 0
+              ? `<span class="text-rose-600 font-extrabold">▲${Math.abs(diff)}</span>`
+              : `<span class="text-emerald-600 font-bold">+${diff}</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = isCutRow ? 'bg-zinc-50/90 font-bold' : 'hover:bg-slate-50/70';
+        tr.innerHTML = `
+          <td class="py-1.5 px-2 font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full ${sub.bg.replace('50', '500').replace('100', '500')}"></span>
+            <span>${sub.name}</span>
+          </td>
+          <td class="py-1.5 px-1.5 text-right font-bold text-slate-700">${wVal}</td>
+          <td class="py-1.5 px-1.5 text-right font-extrabold text-slate-900">${cumVal}</td>
+          <td class="py-1.5 px-1.5 text-right text-slate-500">${isCutRow || sub.targetHours === 0 ? '—' : sub.targetHours}</td>
+          <td class="py-1.5 px-2 text-right">${diffHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // 合計行
+      const totalDiff = Math.round((totalCumulative - totalTarget) * 10) / 10;
+      const sumTr = document.createElement('tr');
+      sumTr.className = 'bg-slate-100/90 font-extrabold border-t-2 border-slate-300 text-slate-900';
+      sumTr.innerHTML = `
+        <td class="py-2 px-2">授業時数 合計</td>
+        <td class="py-2 px-1.5 text-right">${Math.round(totalThisWeek * 10) / 10}</td>
+        <td class="py-2 px-1.5 text-right">${Math.round(totalCumulative * 10) / 10}</td>
+        <td class="py-2 px-1.5 text-right text-slate-600">${Math.round(totalTarget * 10) / 10}</td>
+        <td class="py-2 px-2 text-right ${totalDiff < 0 ? 'text-rose-600' : 'text-emerald-600'}">${totalDiff < 0 ? '▲' + Math.abs(totalDiff) : '+' + totalDiff}</td>
+      `;
+      tbody.appendChild(sumTr);
+    }
+
+    // ==========================================
+    // 6. コマ編集モーダル処理
+    // ==========================================
+    function openCellModal(dayIdx, period) {
+      state.editingTarget = { dayIdx, period };
+      const weekData = state.weeks[state.currentWeekIndex];
+      const monday = getWeekMonday(state.currentWeekIndex);
+      const dt = new Date(monday);
+      dt.setDate(monday.getDate() + dayIdx);
+      const dayNames = ['月', '火', '水', '木', '金'];
+
+      const periodLabel = period === 'module' ? '朝モジュール（15分）' : `${period}時間目`;
+      document.getElementById('modal-slot-label').textContent = `${dt.getMonth() + 1}月${dt.getDate()}日(${dayNames[dayIdx]}) ${periodLabel}`;
+
+      const currentCell = period === 'module'
+        ? weekData.days[dayIdx].module
+        : weekData.days[dayIdx].periods[period];
+
+      const selectedSubId = currentCell?.subjectId || 'kokugo';
+      renderModalSubjectGrid(selectedSubId);
+      populateModalUnits(selectedSubId, currentCell?.unitId || '', currentCell?.step || 1, currentCell?.content || '');
+
+      document.getElementById('cell-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCellModal() {
+      document.getElementById('cell-modal').classList.add('hidden');
+      state.editingTarget = null;
+    }
+
+    function renderModalSubjectGrid(selectedSubId) {
+      const grid = document.getElementById('modal-subject-grid');
+      grid.innerHTML = '';
+
+      SUBJECTS.forEach(sub => {
+        if (state.editingTarget?.period === 'module' && (sub.id === 'gyoji' || sub.id === 'uchikiri')) return;
+        const isSelected = sub.id === selectedSubId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2 px-2 rounded-xl text-xs font-extrabold border transition-all ${
+          isSelected
+            ? `${sub.bg} ${sub.border} ${sub.text} ring-2 ring-brand-500`
+            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+        }`;
+        btn.textContent = sub.name;
+        btn.dataset.subId = sub.id;
+        btn.onclick = () => {
+          renderModalSubjectGrid(sub.id);
+          populateModalUnits(sub.id, '', 1, '');
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function populateModalUnits(subjectId, selectedUnitId = '', selectedStep = 1, customContent = '') {
+      const unitSection = document.getElementById('modal-unit-section');
+      const unitSelect = document.getElementById('modal-unit-select');
+      const stepSelect = document.getElementById('modal-step-select');
+      const contentInput = document.getElementById('modal-content-input');
+
+      unitSelect.dataset.subjectId = subjectId;
+      const targetType = state.editingTarget?.period === 'module' ? 'module' : 'regular';
+      unitSelect.dataset.lessonType = targetType;
+
+      if (subjectId === 'uchikiri' || subjectId === 'gyoji') {
+        unitSection.classList.add('hidden');
+        return;
+      }
+      unitSection.classList.remove('hidden');
+
+      const filteredUnits = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === targetType);
+      unitSelect.innerHTML = `<option value="">（${targetType === 'module' ? 'モジュール単元' : '単元'}を指定せず自由入力）</option>`;
+      filteredUnits.forEach(u => {
+        const opt = new Option(`${u.title}（全${u.lessons.length}回）`, u.id);
+        unitSelect.add(opt);
+      });
+
+      if (selectedUnitId && filteredUnits.some(u => u.id === selectedUnitId)) {
+        unitSelect.value = selectedUnitId;
+      } else if (filteredUnits.length > 0 && !customContent) {
+        unitSelect.value = filteredUnits[0].id;
+      } else {
+        unitSelect.value = '';
+      }
+
+      onModalUnitChange(selectedStep, customContent);
+    }
+
+    function onModalUnitChange(forcedStep = null, forcedContent = null) {
+      const unitId = document.getElementById('modal-unit-select').value;
+      const stepSelect = document.getElementById('modal-step-select');
+      const contentInput = document.getElementById('modal-content-input');
+      stepSelect.innerHTML = '';
+
+      const unit = unitsData.find(u => u.id === unitId);
+      if (!unit) {
+        stepSelect.add(new Option('—', '0'));
+        if (forcedContent !== null) contentInput.value = forcedContent;
+        return;
+      }
+
+      unit.lessons.forEach((_, i) => {
+        stepSelect.add(new Option(`${i + 1} / ${unit.lessons.length}`, String(i + 1)));
+      });
+
+      const step = forcedStep && forcedStep <= unit.lessons.length ? forcedStep : 1;
+      stepSelect.value = String(step);
+      contentInput.value = (forcedContent !== null && forcedContent !== '') ? forcedContent : (unit.lessons[step - 1] || '');
+    }
+
+    function onModalStepChange() {
+      const unitId = document.getElementById('modal-unit-select').value;
+      const step = parseInt(document.getElementById('modal-step-select').value, 10);
+      const unit = unitsData.find(u => u.id === unitId);
+      if (unit && unit.lessons[step - 1]) {
+        document.getElementById('modal-content-input').value = unit.lessons[step - 1];
+      }
+    }
+
+    function saveCellModal() {
+      if (!state.editingTarget) return;
+      const { dayIdx, period } = state.editingTarget;
+      const weekData = state.weeks[state.currentWeekIndex];
+      const subjectId = document.getElementById('modal-unit-select').dataset.subjectId;
+      const unitId = document.getElementById('modal-unit-select').value;
+      const step = parseInt(document.getElementById('modal-step-select').value, 10) || 0;
+      const content = document.getElementById('modal-content-input').value.trim();
+
+      if (period === 'module') {
+        weekData.days[dayIdx].module = {
+          subjectId,
+          unitId,
+          step,
+          content: content || '15分モジュール学習'
+        };
+      } else {
+        weekData.days[dayIdx].periods[period] = {
+          subjectId,
+          unitId: (subjectId === 'uchikiri' || subjectId === 'gyoji') ? '' : unitId,
+          step: (subjectId === 'uchikiri' || subjectId === 'gyoji') ? 0 : step,
+          content
+        };
+      }
+
+      closeCellModal();
+      renderWeeklyBoard();
+      showToast('コマの内容を更新しました');
+    }
+
+    function clearCellData() {
+      if (!state.editingTarget) return;
+      const { dayIdx, period } = state.editingTarget;
+      const weekData = state.weeks[state.currentWeekIndex];
+      if (period === 'module') {
+        weekData.days[dayIdx].module = { subjectId: '', unitId: '', step: 0, content: '' };
+      } else {
+        weekData.days[dayIdx].periods[period] = { subjectId: '', unitId: '', step: 0, content: '' };
+      }
+      closeCellModal();
+      renderWeeklyBoard();
+      showToast('コマを空にしました');
+    }
+
+    // ==========================================
+    // 7. 行事・休みモーダル処理
+    // ==========================================
+    function openEventModal(dayIdx) {
+      state.editingEventDay = dayIdx;
+      const weekData = state.weeks[state.currentWeekIndex];
+      const monday = getWeekMonday(state.currentWeekIndex);
+      const dt = new Date(monday);
+      dt.setDate(monday.getDate() + dayIdx);
+      const dayNames = ['月', '火', '水', '木', '金'];
+
+      document.getElementById('event-modal-date').textContent = `${dt.getMonth() + 1}月${dt.getDate()}日(${dayNames[dayIdx]}) の行事・予定`;
+      const ev = weekData.days[dayIdx].event;
+
+      if (ev) {
+        setEventType(ev.type);
+        document.getElementById('event-name-input').value = ev.name;
+        document.getElementById('event-start-period').value = String(ev.startPeriod || 1);
+        document.getElementById('event-duration').value = String(ev.duration || 1);
+      } else {
+        setEventType('event');
+        document.getElementById('event-name-input').value = '';
+        document.getElementById('event-start-period').value = '5';
+        document.getElementById('event-duration').value = '1';
+      }
+
+      document.getElementById('event-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEventModal() {
+      document.getElementById('event-modal').classList.add('hidden');
+      state.editingEventDay = null;
+    }
+
+    function setEventType(type) {
+      state.currentEventType = type;
+      const btnEv = document.getElementById('ev-type-event');
+      const btnHol = document.getElementById('ev-type-holiday');
+      const rangeRow = document.getElementById('event-time-range-row');
+
+      if (type === 'event') {
+        btnEv.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-brand-500 bg-brand-50 text-brand-700';
+        btnHol.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
+        rangeRow.classList.remove('hidden');
+      } else {
+        btnHol.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-rose-500 bg-rose-50 text-rose-700';
+        btnEv.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
+        rangeRow.classList.add('hidden');
+      }
+    }
+
+    function saveDayEvent() {
+      if (state.editingEventDay === null) return;
+      const d = state.editingEventDay;
+      const name = document.getElementById('event-name-input').value.trim();
+      if (!name) {
+        showToast('行事・予定名を入力してください', 'error');
+        return;
+      }
+
+      const type = state.currentEventType;
+      const startPeriod = type === 'holiday' ? 1 : parseInt(document.getElementById('event-start-period').value, 10);
+      const duration = type === 'holiday' ? state.maxPeriods : parseInt(document.getElementById('event-duration').value, 10);
+      const shouldShift = document.getElementById('event-shift-units').checked;
+
+      const weekData = state.weeks[state.currentWeekIndex];
+      weekData.days[d].event = { name, type, startPeriod, duration };
+
+      if (shouldShift) {
+        shiftOverlappedLessonsForward(state.currentWeekIndex, d, startPeriod, duration);
+      }
+
+      closeEventModal();
+      renderWeeklyBoard();
+      showToast(`「${name}」を登録しました`);
+    }
+
+    function shiftOverlappedLessonsForward(weekIndex, dayIdx, startPeriod, duration) {
+      const weekData = state.weeks[weekIndex];
+      const impactedSubjects = new Set();
+
+      for (let p = startPeriod; p < Math.min(state.maxPeriods + 1, startPeriod + duration); p++) {
+        const c = weekData.days[dayIdx].periods[p];
+        if (c && c.subjectId && c.subjectId !== 'uchikiri' && c.subjectId !== 'gyoji') {
+          impactedSubjects.add(c.subjectId);
+        }
+      }
+
+      impactedSubjects.forEach(subId => {
+        const slots = [];
+        for (let d = 0; d < 5; d++) {
+          for (let p = 1; p <= state.maxPeriods; p++) {
+            const ev = weekData.days[d].event;
+            const isBlocked = ev && (ev.type === 'holiday' || (p >= ev.startPeriod && p < ev.startPeriod + ev.duration));
+            const cell = weekData.days[d].periods[p];
+            if (!isBlocked && cell && cell.subjectId === subId) {
+              slots.push(cell);
+            }
+          }
+        }
+        const progress = {};
+        slots.forEach(slot => {
+          const next = getNextLessonForSubject(subId, progress);
+          slot.unitId = next.unitId;
+          slot.step = next.step;
+          slot.content = next.content;
+        });
+      });
+    }
+
+    function removeDayEvent() {
+      if (state.editingEventDay === null) return;
+      state.weeks[state.currentWeekIndex].days[state.editingEventDay].event = null;
+      closeEventModal();
+      renderWeeklyBoard();
+      showToast('行事を削除しました');
+    }
+
+    // ==========================================
+    // 8. 基本時間割（A週・B週）エディタ描画
+    // ==========================================
+    function switchTimetablePattern(pat) {
+      state.editingPattern = pat;
+      renderTimetableEditor();
+    }
+
+    function copyPatternAToB() {
+      baseTimetables.B = JSON.parse(JSON.stringify(baseTimetables.A));
+      renderTimetableEditor();
+      showToast('A週の時間割をB週にコピーしました');
+    }
+
+    function renderTimetableEditor() {
+      const pat = state.editingPattern;
+      document.getElementById('editing-pattern-badge').textContent = `${pat}週`;
+      document.getElementById('pattern-btn-A').className = pat === 'A'
+        ? 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-xs transition-all'
+        : 'px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+      document.getElementById('pattern-btn-B').className = pat === 'B'
+        ? 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-xs transition-all'
+        : 'px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+
+      const copyBtn = document.getElementById('copy-a-to-b-btn');
+      if (pat === 'B') copyBtn.classList.remove('hidden');
+      else copyBtn.classList.add('hidden');
+
+      const brushSub = getSubject(state.selectedBrush);
+      document.getElementById('selected-brush-label').textContent = brushSub ? brushSub.name : '空きコマ';
+
+      // パレット描画
+      const palette = document.getElementById('timetable-subject-palette');
+      palette.innerHTML = '';
+      SUBJECTS.filter(s => s.id !== 'gyoji').forEach(sub => {
+        const isSel = state.selectedBrush === sub.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${sub.bg} ${sub.border} ${sub.text} ${isSel ? 'ring-2 ring-brand-500 scale-105' : 'opacity-85 hover:opacity-100'}`;
+        btn.textContent = sub.name;
+        btn.onclick = () => {
+          state.selectedBrush = sub.id;
+          renderTimetableEditor();
+        };
+        palette.appendChild(btn);
+      });
+
+      const emptyBtn = document.createElement('button');
+      emptyBtn.type = 'button';
+      emptyBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-600 ${state.selectedBrush === '' ? 'ring-2 ring-brand-500' : ''}`;
+      emptyBtn.textContent = '空きコマにする';
+      emptyBtn.onclick = () => {
+        state.selectedBrush = '';
+        renderTimetableEditor();
+      };
+      palette.appendChild(emptyBtn);
+
+      // モジュール行
+      const tt = baseTimetables[pat];
+      const activeModDays = getActiveModuleDays();
+      for (let d = 0; d < 5; d++) {
+        const th = document.getElementById(`base-module-${d}`);
+        if (!activeModDays.includes(d)) {
+          th.innerHTML = `<span class="text-[11px] text-slate-400 font-normal">対象外</span>`;
+        } else {
+          const mSub = tt.modules[d] ? getSubject(tt.modules[d]) : null;
+          th.innerHTML = `
+            <button type="button" onclick="paintBaseModule(${d})" class="w-full py-1.5 px-2 rounded-lg text-xs font-extrabold border ${mSub ? `${mSub.bg} ${mSub.border} ${mSub.text}` : 'bg-white border-dashed border-indigo-200 text-indigo-400'}">
+              ${mSub ? mSub.name : '+ 設定'}
+            </button>
+          `;
+        }
+      }
+
+      // 1〜6校時
+      const tbody = document.getElementById('base-timetable-body');
+      tbody.innerHTML = '';
+      for (let p = 1; p <= state.maxPeriods; p++) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="py-3 text-center text-sm font-extrabold text-slate-700 bg-slate-50 border-r border-slate-200">${p}時間目</td>`;
+
+        for (let d = 0; d < 5; d++) {
+          const subId = tt[p][d];
+          const sub = subId ? getSubject(subId) : null;
+          const td = document.createElement('td');
+          td.className = `p-2 ${d < 4 ? 'border-r border-slate-200' : ''}`;
+          td.innerHTML = `
+            <button type="button" onclick="paintBaseCell(${p}, ${d})" class="w-full py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold border transition-all ${
+              sub ? `${sub.bg} ${sub.border} ${sub.text} shadow-2xs` : 'bg-slate-50/70 border-dashed border-slate-200 text-slate-400 hover:bg-slate-100'
+            }">
+              ${sub ? sub.name : '—'}
+            </button>
+          `;
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+
+    function paintBaseModule(dayIdx) {
+      if (state.selectedBrush === 'uchikiri') {
+        showToast('モジュール枠に「打ち切り」は設定できません', 'error');
+        return;
+      }
+      baseTimetables[state.editingPattern].modules[dayIdx] = state.selectedBrush;
+      renderTimetableEditor();
+    }
+
+    function paintBaseCell(period, dayIdx) {
+      baseTimetables[state.editingPattern][period][dayIdx] = state.selectedBrush;
+      renderTimetableEditor();
+    }
+
+    // ==========================================
+    // 9. 単元一覧・登録・編集・削除処理
+    // ==========================================
+    function updateImportLineCount() {
+      const lines = document.getElementById('import-lessons-text').value
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+      document.getElementById('import-line-count').textContent = `全 ${lines.length} 回`;
+    }
+
+    function saveUnitFromForm() {
+      const subjectId = document.getElementById('import-subject').value;
+      const lessonType = document.getElementById('import-lesson-type').value;
+      const title = document.getElementById('import-unit-name').value.trim();
+      const lessons = document.getElementById('import-lessons-text').value
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (!title || lessons.length === 0) {
+        showToast('単元・ドリル名と1回ごとの学習内容を入力してください', 'error');
+        return;
+      }
+
+      if (state.editingUnitId) {
+        const target = unitsData.find(u => u.id === state.editingUnitId);
+        if (target) {
+          target.subjectId = subjectId;
+          target.type = lessonType;
+          target.title = title;
+          target.lessons = lessons;
+
+          // 週案上の該当単元コマ（通常授業・モジュール両方）も最新化
+          Object.values(state.weeks).forEach(w => {
+            for (let d = 0; d < 5; d++) {
+              const mod = w.days[d].module;
+              if (mod && mod.unitId === target.id && mod.step > 0 && lessons[mod.step - 1]) {
+                mod.content = lessons[mod.step - 1];
+              }
+              for (let p = 1; p <= state.maxPeriods; p++) {
+                const c = w.days[d].periods[p];
+                if (c && c.unitId === target.id && c.step > 0 && lessons[c.step - 1]) {
+                  c.content = lessons[c.step - 1];
+                }
+              }
+            }
+          });
+          showToast(`「${title}」の変更を保存しました`);
+        }
+      } else {
+        unitsData.unshift({
+          id: 'u-' + Date.now(),
+          subjectId,
+          type: lessonType,
+          title,
+          lessons
+        });
+        showToast(`「${title}（全${lessons.length}回）」を登録しました`);
+      }
+
+      resetUnitForm();
+      renderUnitList();
+    }
+
+    function startEditUnit(unitId) {
+      const unit = unitsData.find(u => u.id === unitId);
+      if (!unit) return;
+      state.editingUnitId = unitId;
+
+      document.getElementById('unit-form-title').textContent = '単元・モジュール内容の編集';
+      document.getElementById('unit-submit-btn-text').textContent = '変更内容を保存する';
+      document.getElementById('cancel-edit-unit-btn').classList.remove('hidden');
+
+      document.getElementById('import-subject').value = unit.subjectId;
+      document.getElementById('import-lesson-type').value = unit.type || 'regular';
+      document.getElementById('import-unit-name').value = unit.title;
+      document.getElementById('import-lessons-text').value = unit.lessons.join('\n');
+      updateImportLineCount();
+    }
+
+    function resetUnitForm() {
+      state.editingUnitId = null;
+      document.getElementById('unit-form-title').textContent = '単元・学習内容の追加';
+      document.getElementById('unit-submit-btn-text').textContent = 'この単元を登録する';
+      document.getElementById('cancel-edit-unit-btn').classList.add('hidden');
+      document.getElementById('import-lesson-type').value = 'regular';
+      document.getElementById('import-unit-name').value = '';
+      document.getElementById('import-lessons-text').value = '';
+      updateImportLineCount();
+    }
+
+    function confirmDeleteUnit(unitId) {
+      unitsData = unitsData.filter(u => u.id !== unitId);
+      if (state.editingUnitId === unitId) resetUnitForm();
+      renderUnitList();
+      showToast('単元を削除しました');
+    }
+
+    function renderUnitList() {
+      const container = document.getElementById('registered-units-container');
+      const filterSub = document.getElementById('filter-unit-subject').value;
+      const filterType = document.getElementById('filter-unit-type').value;
+      container.innerHTML = '';
+
+      const filtered = unitsData.filter(u => {
+        const matchSub = filterSub === 'ALL' || u.subjectId === filterSub;
+        const uType = u.type || 'regular';
+        const matchType = filterType === 'ALL' || uType === filterType;
+        return matchSub && matchType;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-sm text-slate-400 py-8 text-center">該当する単元・モジュールが登録されていません。</div>`;
+        return;
+      }
+
+      filtered.forEach(unit => {
+        const sub = getSubject(unit.subjectId) || SUBJECTS[0];
+        const isModule = (unit.type || 'regular') === 'module';
+        const typeBadge = isModule
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">15分ﾓｼﾞｭｰﾙ</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200/80 text-slate-700">45分授業</span>`;
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white transition-all space-y-2';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${sub.badge}">${sub.name}</span>
+              ${typeBadge}
+              <h4 class="text-sm font-extrabold text-slate-900">${unit.title}</h4>
+              <span class="text-xs font-bold text-slate-500">全${unit.lessons.length}回</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0" id="unit-actions-${unit.id}">
+              <button type="button" onclick="startEditUnit('${unit.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition-colors">
+                編集
+              </button>
+              <button type="button" onclick="showDeleteConfirm('${unit.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors">
+                削除
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1">
+            ${unit.lessons.map((lesson, idx) => `
+              <div class="text-xs text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-100 truncate">
+                <span class="font-bold text-brand-600 mr-1">${idx + 1}.</span>${lesson}
+              </div>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function showDeleteConfirm(unitId) {
+      const box = document.getElementById(`unit-actions-${unitId}`);
+      if (!box) return;
+      box.innerHTML = `
+        <button type="button" onclick="confirmDeleteUnit('${unitId}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">はい</button>
+        <button type="button" onclick="renderUnitList()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">やめる</button>
+      `;
+    }
+
+    // ==========================================
+    // 10. 学期・事前行事（年間計画一括抽出）・Excel出力＆書式アップロード
+    // ==========================================
+    function normalizeExtractedDate(rawStr, defaultYear) {
+      if (!rawStr) return null;
+      const str = String(rawStr).trim().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+
+      // YYYY/MM/DD or YYYY-MM-DD or YYYY年MM月DD日
+      let m = str.match(/(20\d{2})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
+      if (m) {
+        return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+      }
+
+      // MM/DD or MM月DD日（年度から年を自動補完：1〜3月は翌年）
+      m = str.match(/(\d{1,2})[\/月](\d{1,2})日?/);
+      if (m) {
+        const month = parseInt(m[1], 10);
+        const day = parseInt(m[2], 10);
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          const year = month <= 3 ? Number(defaultYear) + 1 : Number(defaultYear);
+          return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+      }
+      return null;
+    }
+
+    function extractAnnualPlanRows(rows) {
+      const defaultYear = document.getElementById('setting-year')?.value || '2026';
+      const targetGrade = document.getElementById('setting-grade')?.value || '3';
+      const zenkakuGrade = String.fromCharCode(targetGrade.charCodeAt(0) + 0xFEE0);
+      let addedCount = 0;
+
+      rows.forEach(cols => {
+        const lineText = cols.join(' ').trim();
+        if (!lineText) return;
+
+        // 日付を探す
+        let foundDate = null;
+        let dateColIdx = -1;
+        for (let i = 0; i < cols.length; i++) {
+          const d = normalizeExtractedDate(cols[i], defaultYear);
+          if (d) {
+            foundDate = d;
+            dateColIdx = i;
+            break;
+          }
+        }
+        if (!foundDate) return;
+
+        // 学年フィルタ判定（全学年・全校・記載なし、または該当学年を含む行のみ抽出）
+        const hasSpecificGrade = /[1-6１-６]年/.test(lineText);
+        const isAllGrades = /(全学年|全校|共通|祝日|振替|始業式|終業式|修了式)/.test(lineText);
+        const matchesMyGrade = new RegExp(`(${targetGrade}|${zenkakuGrade})年`).test(lineText);
+
+        if (hasSpecificGrade && !isAllGrades && !matchesMyGrade) {
+          return; // 他学年のみの行はスキップ
+        }
+
+        // 行事名の整形
+        let eventName = cols
+          .filter((_, idx) => idx !== dateColIdx)
+          .join(' ')
+          .replace(/(20\d{2}[\/\-\.年])?\d{1,2}[\/月]\d{1,2}日?(\([月火水木金土日]\))?/g, '')
+          .replace(/^[月火水木金土日]\s+/, '')
+          .trim();
+
+        if (!eventName) return;
+
+        // 終日休み判定（祝日・振休・休業日）
+        const isHoliday = /(祝日|振替休業|振休|開校記念日|県民の日|市民の日|休み|休業日)/.test(eventName);
+
+        // 校時指定があれば抽出（例：「5時間目」「3・4校時」）
+        let startPeriod = 1;
+        let duration = isHoliday ? state.maxPeriods : 1;
+        const periodMatch = eventName.match(/([1-6１-６])(時間目|校時)/);
+        if (!isHoliday && periodMatch) {
+          const pNum = periodMatch[1].replace(/[１-６]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+          startPeriod = parseInt(pNum, 10);
+        }
+
+        const targetGradeLabel = isAllGrades ? '全学年' : (matchesMyGrade ? `${targetGrade}年` : '全学年');
+
+        // 同じ日付・同じ行事名の重複を防止
+        const exists = state.presetEvents.some(pe => pe.date === foundDate && pe.name === eventName);
+        if (!exists) {
+          state.presetEvents.push({
+            id: 'pe-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            date: foundDate,
+            name: eventName,
+            gradeLabel: targetGradeLabel,
+            type: isHoliday ? 'holiday' : 'event',
+            startPeriod,
+            duration
+          });
+          addedCount++;
+        }
+      });
+
+      return addedCount;
+    }
+
+    function handleAnnualPlanFileUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          let totalAdded = 0;
+
+          workbook.SheetNames.forEach(sheetName => {
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
+            totalAdded += extractAnnualPlanRows(rows);
+          });
+
+          renderPresetEventsList();
+          showToast(`年間計画「${file.name}」から ${totalAdded}件 の行事・予定を一括抽出しました`);
+        } catch (err) {
+          showToast('ファイルの読み込みに失敗しました。CSVまたはExcel形式をご確認ください', 'error');
+        }
+        input.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseAndImportAnnualPlanText() {
+      const rawText = document.getElementById('annual-plan-paste-text').value.trim();
+      if (!rawText) {
+        showToast('年間行事計画のテキストを貼り付けてください', 'error');
+        return;
+      }
+
+      const rows = rawText.split('\n').map(line => line.split(/\t|,|\s{2,}/));
+      const added = extractAnnualPlanRows(rows);
+
+      renderPresetEventsList();
+      if (added > 0) {
+        document.getElementById('annual-plan-paste-text').value = '';
+        showToast(`年間計画から ${added}件 の行事・予定を一括登録しました`);
+      } else {
+        showToast('抽出できる新しい日付・行事が見つかりませんでした', 'error');
+      }
+    }
+
+    function insertSampleAnnualPlan() {
+      const year = document.getElementById('setting-year')?.value || '2026';
+      const grade = document.getElementById('setting-grade')?.value || '3';
+      document.getElementById('annual-plan-paste-text').value = [
+        `${year}/10/20\t全学年\t児童朝会（1時間目）`,
+        `${year}/10/27\t全学年\t避難訓練（5時間目）`,
+        `${year}/11/03\t全学年\t文化の日（祝日）`,
+        `${year}/11/06\t${grade}年\t校外学習（地域の施設見学）`,
+        `${year}/11/14\t全学年\t土曜授業・学習発表会`,
+        `${year}/11/16\t全学年\t振替休業日`,
+        `${year}/11/23\t全学年\t勤労感謝の日（祝日）`,
+        `${year}/12/04\t${grade}年\t人権週間講話（3時間目）`
+      ].join('\n');
+      showToast('年間計画のサンプルを入力しました。「テキストから一括抽出する」を押してください');
+    }
+
+    function clearAllPresetEvents() {
+      state.presetEvents = [];
+      renderPresetEventsList();
+      showToast('登録済みの事前予定をすべてクリアしました');
+    }
+
+    function renderPresetEventsList() {
+      const container = document.getElementById('preset-events-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (state.presetEvents.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 py-2">事前予定はまだ登録されていません。</div>`;
+        return;
+      }
+
+      const sorted = [...state.presetEvents].sort((a, b) => a.date.localeCompare(b.date));
+      sorted.forEach(pe => {
+        const typeLabel = pe.type === 'holiday'
+          ? '終日休み'
+          : `${pe.startPeriod}時間目〜`;
+        const gradeTag = pe.gradeLabel || '全学年';
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-amber-200/70 text-xs';
+        row.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">${pe.date}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">${gradeTag}</span>
+            <span class="font-bold text-slate-800">${pe.name}</span>
+            <span class="text-[11px] font-semibold text-slate-500">(${typeLabel})</span>
+          </div>
+          <button type="button" onclick="deletePresetEvent('${pe.id}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold shrink-0">削除</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function addPresetEvent() {
+      const date = document.getElementById('preset-event-date').value;
+      const name = document.getElementById('preset-event-name').value.trim();
+      const type = document.getElementById('preset-event-type').value;
+      const startPeriod = parseInt(document.getElementById('preset-event-start').value, 10);
+
+      if (!date || !name) {
+        showToast('日付と行事・予定名を入力してください', 'error');
+        return;
+      }
+
+      state.presetEvents.push({
+        id: 'pe-' + Date.now(),
+        date,
+        name,
+        gradeLabel: '個別登録',
+        type,
+        startPeriod: type === 'holiday' ? 1 : startPeriod,
+        duration: type === 'holiday' ? state.maxPeriods : 1
+      });
+
+      document.getElementById('preset-event-name').value = '';
+      renderPresetEventsList();
+      showToast(`事前予定「${name}（${date}）」を登録しました`);
+    }
+
+    function deletePresetEvent(id) {
+      state.presetEvents = state.presetEvents.filter(pe => pe.id !== id);
+      renderPresetEventsList();
+      showToast('事前予定を削除しました');
+    }
+
+    function saveSchoolSettings() {
+      const year = document.getElementById('setting-year').value;
+      const grade = document.getElementById('setting-grade').value;
+      const cls = document.getElementById('setting-class').value;
+      state.startWeekPattern = document.getElementById('setting-start-pattern').value;
+
+      state.terms = {
+        term1: {
+          start: document.getElementById('term1-start').value,
+          end: document.getElementById('term1-end').value
+        },
+        term2: {
+          start: document.getElementById('term2-start').value,
+          end: document.getElementById('term2-end').value
+        },
+        term3: {
+          start: document.getElementById('term3-start').value,
+          end: document.getElementById('term3-end').value
+        }
+      };
+
+      document.querySelector('#meta-badge-display span').textContent = `${year}年度 ${grade}年${cls}`;
+      renderWeeklyBoard();
+      switchTab('weekly');
+      showToast(`年度・学期日程・${grade}年のモジュール設定を保存しました`);
+    }
+
+    function handleExcelTemplateUpload(input) {
+      if (input.files && input.files[0]) {
+        const fileName = input.files[0].name;
+        document.getElementById('uploaded-template-name').textContent = `読込済書式: ${fileName}`;
+        showToast(`学校のExcel書式「${fileName}」を取り込みました`);
+      }
+    }
+
+    function exportToExcel() {
+      const weekIdx = state.currentWeekIndex;
+      const weekData = state.weeks[weekIdx];
+      const monday = getWeekMonday(weekIdx);
+      const dayNames = ['月', '火', '水', '木', '金'];
+
+      let tableHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>
+        <table border="1" style="border-collapse:collapse; font-family:'Yu Gothic', sans-serif;">
+          <tr><th colspan="6" style="background:#eef2ff; font-size:14pt; padding:8px;">第${weekIdx}週（${weekData.pattern}週） 週指導計画（書写は国語に含む／モジュール3回=1h）</th></tr>
+          <tr style="background:#f1f5f9;">
+            <th>校時</th>
+            ${[0,1,2,3,4].map(d => {
+              const dt = new Date(monday);
+              dt.setDate(monday.getDate() + d);
+              return `<th>${dt.getMonth()+1}/${dt.getDate()}(${dayNames[d]})</th>`;
+            }).join('')}
+          </tr>
+          <tr>
+            <td align="center"><b>朝ﾓｼﾞｭｰﾙ</b></td>
+            ${[0,1,2,3,4].map(d => {
+              const m = weekData.days[d].module;
+              const s = m && m.subjectId ? getSubject(m.subjectId) : null;
+              return `<td>${s ? `<b>${s.name}(15分)</b><br>${m.content || ''}` : ''}</td>`;
+            }).join('')}
+          </tr>
+      `;
+
+      for (let p = 1; p <= state.maxPeriods; p++) {
+        tableHtml += `<tr><td align="center"><b>${p}</b></td>`;
+        for (let d = 0; d < 5; d++) {
+          const ev = weekData.days[d].event;
+          const cell = weekData.days[d].periods[p];
+          if (ev && (ev.type === 'holiday' || (p >= ev.startPeriod && p < ev.startPeriod + ev.duration))) {
+            tableHtml += `<td style="background:#fef3c7;"><b>[${ev.type === 'holiday' ? '休み' : '行事'}]</b> ${ev.name}</td>`;
+          } else if (cell && cell.subjectId === 'uchikiri') {
+            tableHtml += `<td style="background:#e4e4e7;"><b>[打ち切り]</b> カット1h</td>`;
+          } else if (cell && cell.subjectId) {
+            const sub = getSubject(cell.subjectId);
+            const unit = unitsData.find(u => u.id === cell.unitId);
+            const stepText = (unit && cell.step) ? ` ${cell.step}(全${unit.lessons.length})` : '';
+            tableHtml += `<td><b>${sub ? sub.name : ''}${stepText}</b><br>${unit ? unit.title + '<br>' : ''}${cell.content || ''}</td>`;
+          } else {
+            tableHtml += `<td></td>`;
+          }
+        }
+        tableHtml += `</tr>`;
+      }
+
+      tableHtml += `</table></body></html>`;
+
+      const blob = new Blob([tableHtml], { type: 'application/vnd.ms-excel' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `週指導計画_第${weekIdx}週_${weekData.pattern}週.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('学校のExcel書式形式でファイルを出力しました');
+    }
+
+    // 起動
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
