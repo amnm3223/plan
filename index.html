@@ -149,7 +149,7 @@
         </div>
       </div>
 
-      <!-- ナビゲーションタブ（スマホでも文字が縦割れしないよう whitespace-nowrap 指定） -->
+      <!-- ナビゲーションタブ -->
       <nav class="flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200/60 overflow-x-auto max-w-full">
         <button type="button" onclick="switchTab('weekly')" id="tab-btn-weekly" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-700 shadow-sm">
           <i data-lucide="layout-grid" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
@@ -173,7 +173,7 @@
         </button>
       </nav>
 
-      <!-- 右側アクション（iOS Safari対応の即時window.print呼び出し） -->
+      <!-- 右側アクション -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" onclick="exportBackupJson()" title="全データ保存" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all">
           <i data-lucide="download" class="w-4 h-4"></i>
@@ -283,7 +283,7 @@
                   <td id="event-cell-3" class="p-1.5 border-r border-slate-200 align-top"></td>
                   <td id="event-cell-4" class="p-1.5 align-top"></td>
                 </tr>
-                <!-- 15分モジュール行（1・2年は火水、3〜6年は火水木） -->
+                <!-- 15分モジュール行 -->
                 <tr id="module-header-row" class="bg-indigo-50/40 border-b border-slate-200">
                   <td class="py-2 px-1 text-center text-[10px] font-bold text-indigo-700 border-r border-slate-200 leading-tight">朝ﾓｼﾞｭｰﾙ<br><span class="text-[9px] font-normal text-indigo-500">15分(1/3h)</span></td>
                   <td id="module-cell-0" class="p-1.5 border-r border-slate-200 align-top bg-slate-50/60"></td>
@@ -293,16 +293,13 @@
                   <td id="module-cell-4" class="p-1.5 align-top bg-slate-50/60"></td>
                 </tr>
               </thead>
-              <tbody id="weekly-grid-body" class="divide-y divide-slate-200">
-                <!-- 1〜6校時のセルをJSで生成 -->
-              </tbody>
+              <tbody id="weekly-grid-body" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
         </div>
 
         <!-- 右側：自動時数集計パネル & 今週の重点 (4カラム) -->
         <div id="print-summary-col" class="xl:col-span-4 space-y-5">
-          <!-- 授業時数 自動集計テーブル（年間累計・1学期・2学期・3学期切り替え） -->
           <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
             <div class="flex items-center justify-between gap-2 mb-2.5">
               <div class="flex items-center gap-2">
@@ -314,7 +311,6 @@
               <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">書写→国語に合算</span>
             </div>
 
-            <!-- 集計対象期間タブ（年間 / 1学期 / 2学期 / 3学期） -->
             <div class="no-print grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl mb-3">
               <button type="button" onclick="setHoursScope('ALL')" id="hours-scope-ALL" class="py-1.5 rounded-lg text-[11px] font-extrabold bg-white text-indigo-700 shadow-2xs transition-all">年間累計</button>
               <button type="button" onclick="setHoursScope('term1')" id="hours-scope-term1" class="py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all">1学期</button>
@@ -322,7 +318,6 @@
               <button type="button" onclick="setHoursScope('term3')" id="hours-scope-term3" class="py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all">3学期</button>
             </div>
 
-            <!-- 学期別サマリーバー -->
             <div id="term-hours-summary-cards" class="grid grid-cols-3 gap-1.5 mb-3 text-center">
               <div class="p-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
                 <div class="text-[10px] font-bold text-slate-500">1学期合計</div>
@@ -349,9 +344,7 @@
                     <th class="py-2 px-2 text-right rounded-tr-lg">差</th>
                   </tr>
                 </thead>
-                <tbody id="hours-summary-body" class="divide-y divide-slate-100">
-                  <!-- JSで自動計算・描画 -->
-                </tbody>
+                <tbody id="hours-summary-body" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
 
@@ -365,7 +358,6 @@
             </div>
           </div>
 
-          <!-- 今週の重点・メモ -->
           <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
             <div class="flex items-center justify-between mb-2.5">
               <div class="flex items-center gap-2">
@@ -386,7 +378,7 @@
     </section>
 
     <!-- ==========================================================
-         VIEW 2: ① 基本時間割の設定（A週・B週・モジュール・打ち切り）
+         VIEW 2: ① 基本時間割の設定
          ========================================================== -->
     <section id="view-timetable" class="hidden space-y-5">
       <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80">
@@ -453,7 +445,7 @@
     </section>
 
     <!-- ==========================================================
-         VIEW 3: ② 単元の一覧・一括取り込み（単元順番の自由並び替え対応）
+         VIEW 3: ② 単元の一覧・一括取り込み
          ========================================================== -->
     <section id="view-units" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -541,7 +533,7 @@
                 <span>ステップ 3</span>
               </div>
               <h2 class="text-lg font-extrabold text-slate-900">年度・学年・学期日程の設定</h2>
-              <p class="text-xs text-slate-500 mt-0.5">ここで設定した1〜3学期の期間をもとに、週案ボード右側の「学期別授業時数」が自動計算されます。</p>
+              <p class="text-xs text-slate-500 mt-0.5">ここで設定した1〜3学期の期間をもとに、授業配置と学期別授業時数が自動計算されます。</p>
             </div>
 
             <div class="grid grid-cols-3 gap-2.5">
@@ -588,7 +580,7 @@
               </div>
               <div class="grid grid-cols-2 gap-2 items-center bg-slate-50 p-2.5 rounded-xl">
                 <span class="text-xs font-bold text-slate-700 col-span-2">3学期（始業式 〜 修了式）</span>
-                <input type="date" id="term3-start" value="2027-01-08" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold" />
+                <input type="date" id="term3-start" value="2027-01-07" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold" />
                 <input type="date" id="term3-end" value="2027-03-24" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold" />
               </div>
             </div>
@@ -637,7 +629,7 @@
             <div>
               <h2 class="text-lg font-extrabold text-slate-900">年間行事計画の自動抽出・事前予定登録</h2>
               <p class="text-xs text-slate-500 mt-0.5">
-                登録した予定は週案ボード上部の<strong>「行事・休み」欄に表示</strong>されます（授業コマへの割り当ては週案ボード上で自由に設定できます／設定学年：<span id="target-grade-hint" class="font-bold text-brand-600">3年</span>）。
+                登録した予定は週案ボード上部の<strong>「行事・休み」欄に表示</strong>されます（設定学年：<span id="target-grade-hint" class="font-bold text-brand-600">3年</span>）。
               </p>
             </div>
             <button type="button" onclick="insertSampleAnnualPlan()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">
@@ -655,9 +647,9 @@
               </label>
             </div>
             <p class="text-[11px] text-slate-500">
-              対応例：<code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">12/11 お手伝い大作戦 3年②③④</code>（週案ボードの「行事・休み」欄に表示されます）
+              対応例：<code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">12/11 お手伝い大作戦 3年②③④</code>
             </p>
-            <textarea id="annual-plan-paste-text" rows="4" placeholder="年間行事予定表のテキストをここに貼り付け（例：12/11 お手伝い大作戦 3年②③④）..." class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs leading-relaxed focus:outline-none focus:border-brand-500"></textarea>
+            <textarea id="annual-plan-paste-text" rows="4" placeholder="年間行事予定表のテキストをここに貼り付け..." class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs leading-relaxed focus:outline-none focus:border-brand-500"></textarea>
             <button type="button" onclick="parseAndImportAnnualPlanText()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-all">
               テキストから一括抽出して行事欄へ反映する
             </button>
@@ -730,7 +722,6 @@
           </div>
         </div>
 
-        <!-- 年間・月間 教科マトリクス表 -->
         <div class="overflow-x-auto max-h-[76vh] border border-slate-200 rounded-2xl">
           <table class="w-full border-collapse min-w-[600px] text-xs">
             <thead class="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 text-slate-700 font-extrabold">
@@ -809,7 +800,7 @@
   </div>
 
   <!-- ==========================================
-       MODAL 2: 行事・休み登録モーダル（上の行事欄のみ表示）
+       MODAL 2: 行事・休み登録モーダル
        ========================================== -->
   <div id="event-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -862,9 +853,6 @@
        APPLICATION LOGIC (JAVASCRIPT)
        ========================================== -->
   <script>
-    // ==========================================
-    // 1. 教科マスター（「書写」を独立教科として追加し、時数集計では国語へ合算）
-    // ==========================================
     const SUBJECTS = [
       { id: 'kokugo', name: '国語', shortName: '国', subNote: '書写合算', bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-800', badge: 'bg-rose-100 text-rose-800', baseHours: 0, targetHours: 235 },
       { id: 'shosha', name: '書写', shortName: '書', subNote: '国語時数に合算', bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-800', badge: 'bg-red-100 text-red-800', baseHours: 0, targetHours: 0 },
@@ -913,9 +901,6 @@
       return Math.round(annualTarget * ratio * 10) / 10;
     }
 
-    // ==========================================
-    // 2. 初期サンプルデータ（単元マスター・A/B基本時間割・アプリ状態）
-    // ==========================================
     let unitsData = [
       {
         id: 'u-kokugo-1',
@@ -1084,7 +1069,7 @@
       terms: {
         term1: { start: '2026-04-06', end: '2026-07-17' },
         term2: { start: '2026-08-25', end: '2026-12-24' },
-        term3: { start: '2027-01-08', end: '2027-03-24' }
+        term3: { start: '2027-01-07', end: '2027-03-24' }
       },
       presetEvents: [
         { id: 'pe-init-1', date: '2026-10-27', name: '避難訓練', gradeLabel: '全学年', type: 'event' }
@@ -1092,9 +1077,6 @@
       weeks: {}
     };
 
-    // ==========================================
-    // 3. 日付・年度週番号・学期判定・ストレージ永続化
-    // ==========================================
     function getAcademicStartMonday(schoolYear) {
       const apr1 = new Date(schoolYear, 3, 1);
       const day = apr1.getDay();
@@ -1171,14 +1153,10 @@
       }, 2600);
     }
 
-    // ==========================================
-    // iPhone / Safari 対応の同期即時プリント呼び出し
-    // ==========================================
     function triggerNativePrint() {
       if (state.activeTab !== 'weekly') {
         switchTab('weekly', false);
       }
-      // ユーザー操作の同期イベント内で直接 window.print() を呼ぶことで iOS Safari のブロックを回避
       window.print();
     }
 
@@ -1204,12 +1182,8 @@
             db.createObjectStore(IDB_STORE);
           }
         };
-        req.onsuccess = function (e) {
-          resolve(e.target.result);
-        };
-        req.onerror = function (e) {
-          reject(e.target.error);
-        };
+        req.onsuccess = function (e) { resolve(e.target.result); };
+        req.onerror = function (e) { reject(e.target.error); };
       });
     }
 
@@ -1303,17 +1277,10 @@
       try {
         localStorage.setItem(STORAGE_KEY, jsonStr);
         savedViaLocal = true;
-      } catch (e) {
-        console.warn('localStorage保存制限:', e);
-      }
-
-      try {
-        sessionStorage.setItem(STORAGE_KEY, jsonStr);
       } catch (e) {}
 
-      try {
-        window.name = 'SWP_BACKUP:' + jsonStr;
-      } catch (e) {}
+      try { sessionStorage.setItem(STORAGE_KEY, jsonStr); } catch (e) {}
+      try { window.name = 'SWP_BACKUP:' + jsonStr; } catch (e) {}
 
       Promise.all([
         saveToIndexedDB(jsonStr),
@@ -1391,7 +1358,6 @@
       } catch (e) {}
 
       if (candidates.length === 0) return null;
-
       candidates.sort((a, b) => (b.parsed.savedAt || 0) - (a.parsed.savedAt || 0));
       return candidates[0];
     }
@@ -1453,7 +1419,6 @@
         updateStorageStatusBadge('端末保存済');
         return true;
       } catch (e) {
-        console.warn('データ読込エラー:', e);
         return false;
       }
     }
@@ -1517,7 +1482,7 @@
     }
 
     // ==========================================
-    // 4. 全週初期化・事前行事の反映・単元連続自動配置エンジン
+    // 4. 全週初期化・単元連続自動配置エンジン（空ロック解除＆未設定時の自動補完対応）
     // ==========================================
     function applySinglePresetEventToWeek(wd, d, preset) {
       wd.events[d] = {
@@ -1646,7 +1611,6 @@
       }
     }
 
-    // 「打ち切り」「行事」や教科不一致の古い unitId を確実にクリーンアップするヘルパー
     function sanitizeSlotUnitBinding(slot, lessonType) {
       if (!slot) return;
       if (!slot.subjectId || slot.subjectId === 'uchikiri' || slot.subjectId === 'gyoji') {
@@ -1658,6 +1622,10 @@
           slot.content = '授業打ち切り';
         }
         return;
+      }
+      // 空文字で手動上書きロックがかかっている古いデータを自動解除
+      if (slot.manualOverride && (!slot.content || slot.content.trim() === '')) {
+        slot.manualOverride = false;
       }
       if (slot.unitId) {
         const unit = unitsData.find(u => u.id === slot.unitId);
@@ -1715,7 +1683,7 @@
             const unit = matchingUnits[anchorUnitIdx];
             const safeStep = Math.max(1, Math.min(slot.step || 1, unit.lessons.length));
             slot.step = safeStep;
-            if (!slot.manualOverride) {
+            if (!slot.manualOverride || !slot.content) {
               slot.content = unit.lessons[safeStep - 1] || '';
             }
             cur.unitIdx = anchorUnitIdx;
@@ -1725,16 +1693,15 @@
           }
         }
 
-        if (slot.manualOverride) {
+        if (slot.manualOverride && slot.content) {
           return;
         }
 
+        // 登録済みの全単元の時間数を使い切った場合は、余ったコマが空白に見えないよう未配置表示にする
         if (cur.unitIdx >= matchingUnits.length) {
-          if (slot.unitId) {
-            slot.unitId = '';
-            slot.step = 1;
-            slot.content = '';
-          }
+          slot.unitId = '';
+          slot.step = 1;
+          slot.content = '';
           return;
         }
 
@@ -1750,6 +1717,8 @@
         const wd = state.weeks[w];
         if (!wd) continue;
         const monday = getWeekMonday(w);
+        const pattern = wd.pattern || getDefaultPatternForWeek(w);
+        const tt = baseTimetables[pattern] || baseTimetables.A;
 
         for (let d = 0; d < 5; d++) {
           const dayDate = new Date(monday);
@@ -1760,6 +1729,25 @@
 
           if (termInfo.isVacation || isHoliday) {
             continue;
+          }
+
+          // 学期期間内なのに中身が完全空欄のまま初期化されていた日があれば基本時間割を自動補完
+          let allCellsEmpty = true;
+          for (let p = 1; p <= state.maxPeriods; p++) {
+            if (wd.cells?.[d]?.[p]?.subjectId) {
+              allCellsEmpty = false;
+              break;
+            }
+          }
+          if (allCellsEmpty) {
+            if (activeModDays.includes(d) && wd.modules?.[d]) {
+              wd.modules[d].subjectId = tt.modules?.[d] || '';
+            }
+            for (let p = 1; p <= state.maxPeriods; p++) {
+              if (wd.cells?.[d]?.[p]) {
+                wd.cells[d][p].subjectId = (tt[p] && tt[p][d]) ? tt[p][d] : '';
+              }
+            }
           }
 
           if (activeModDays.includes(d) && wd.modules && wd.modules[d]) {
@@ -2015,7 +2003,7 @@
                   ${stepText ? `<span class="text-[9px] font-bold px-1 rounded bg-white/80 ${isModChanged ? 'text-red-600' : 'text-slate-600'}">${stepText}</span>` : ''}
                 </div>
                 <div class="text-[10px] ${bodyTextClass} line-clamp-2 mt-0.5 leading-tight">
-                  ${mod.content || '<span class="text-slate-400">内容未設定</span>'}
+                  ${mod.content || '<span class="text-slate-400">単元未割当</span>'}
                 </div>
               </button>
             `;
@@ -2120,9 +2108,6 @@
       renderHoursSummary();
     }
 
-    // ==========================================
-    // 6. 授業時数 自動集計テーブル（年間累計＆1・2・3学期別計算、書写→国語合算）
-    // ==========================================
     function setHoursScope(scope) {
       state.hoursScope = scope;
       saveAppToStorage();
@@ -2288,9 +2273,6 @@
       tbody.innerHTML = rowsHtml.join('');
     }
 
-    // ==========================================
-    // 7. コマ編集モーダル & 行事モーダル
-    // ==========================================
     function openCellModal(dayIdx, periodOrModule) {
       const wd = state.weeks[state.currentWeekIndex];
       if (!wd) return;
@@ -2349,7 +2331,6 @@
       const stepSelect = document.getElementById('modal-step-select');
       const contentInput = document.getElementById('modal-content-input');
 
-      // 「打ち切り」「行事」を選んだときは単元選択欄をリセットして空にする（以前の教科の単元が残らないようにする）
       if (subjectId === 'uchikiri' || subjectId === 'gyoji') {
         unitSection.classList.add('hidden');
         unitSelect.innerHTML = '<option value="">（単元なし）</option>';
@@ -2418,7 +2399,6 @@
       const subjectId = document.getElementById('modal-subject-grid').dataset.selectedSubject;
       const isSpecialSlot = subjectId === 'uchikiri' || subjectId === 'gyoji';
 
-      // 「打ち切り」「行事」の場合は必ず unitId と unitAnchor を空にして保存する
       const unitId = isSpecialSlot ? '' : document.getElementById('modal-unit-select').value;
       const step = isSpecialSlot ? 1 : (parseInt(document.getElementById('modal-step-select').value, 10) || 1);
       const content = document.getElementById('modal-content-input').value.trim();
@@ -2468,7 +2448,6 @@
       showToast('コマを空にし、単元の順番を自動調整しました');
     }
 
-    // 行事モーダル
     function openEventModal(dayIdx) {
       const wd = state.weeks[state.currentWeekIndex];
       state.editingEventDay = dayIdx;
@@ -2546,9 +2525,6 @@
       showToast('行事を削除しました');
     }
 
-    // ==========================================
-    // 8. ① 基本時間割（A週・B週・モジュール）エディタ
-    // ==========================================
     function switchTimetablePattern(pattern) {
       state.editingPattern = pattern;
       document.getElementById('pattern-btn-A').className = pattern === 'A'
@@ -2652,9 +2628,6 @@
       renderTimetableEditor();
     }
 
-    // ==========================================
-    // 9. ② 単元一覧・登録・編集・順番並び替え・削除
-    // ==========================================
     function updateImportLineCount() {
       const lines = document.getElementById('import-lessons-text').value.split('\n').map(l => l.trim()).filter(Boolean);
       document.getElementById('import-line-count').textContent = `全 ${lines.length} 回`;
@@ -2827,9 +2800,6 @@
       });
     }
 
-    // ==========================================
-    // 10. ③ 学期設定 & 年間行事一括抽出
-    // ==========================================
     function updateMetaDisplay() {
       const y = document.getElementById('setting-year')?.value || '2026';
       const g = document.getElementById('setting-grade')?.value || '3';
@@ -3046,9 +3016,6 @@
       `).join('');
     }
 
-    // ==========================================
-    // 11. ④ 年間計画ビュー（1文字略称＆プルダウン即時変更＋自動繰り下げ）
-    // ==========================================
     function renderAnnualPlanView() {
       recalculateAllUnitProgress();
       const tbody = document.getElementById('annual-plan-tbody');
@@ -3158,9 +3125,6 @@
       showToast(sub ? `${sub.name}に変更し、単元を自動繰り下げしました` : '空きコマに変更し、単元を自動繰り下げしました');
     }
 
-    // ==========================================
-    // 12. タブ切り替え & Excel出力
-    // ==========================================
     function switchTab(tabName, shouldSave = true) {
       const views = ['weekly', 'timetable', 'units', 'settings', 'annual'];
       if (!views.includes(tabName)) tabName = 'weekly';
@@ -3235,9 +3199,6 @@
       showToast('Excelファイルを出力しました');
     }
 
-    // ==========================================
-    // 13. アプリ起動初期化（前回の続きから自動復元）
-    // ==========================================
     async function initApp() {
       const subjectSelect = document.getElementById('import-subject');
       const filterSelect = document.getElementById('filter-unit-subject');
