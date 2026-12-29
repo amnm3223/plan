@@ -96,7 +96,7 @@
               自動保存OK
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 hidden md:block">行事欄表示・単元の連続自動配置・自動繰り下がり</p>
+          <p class="text-[11px] text-slate-500 hidden md:block">書写対応・学期別時数自動集計・単元の連続自動配置</p>
         </div>
       </div>
 
@@ -250,16 +250,40 @@
 
         <!-- 右側：自動時数集計パネル & 今週の重点 (4カラム) -->
         <div class="xl:col-span-4 space-y-5">
-          <!-- 授業時数 自動集計テーブル -->
+          <!-- 授業時数 自動集計テーブル（年間累計・1学期・2学期・3学期切り替え） -->
           <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
               <div class="flex items-center gap-2">
                 <div class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
                   <i data-lucide="calculator" class="w-4 h-4"></i>
                 </div>
                 <h2 class="text-sm font-extrabold text-slate-900">授業時数 自動集計</h2>
               </div>
-              <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">書写は国語に合算</span>
+              <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">書写→国語に合算</span>
+            </div>
+
+            <!-- 集計対象期間タブ（年間 / 1学期 / 2学期 / 3学期） -->
+            <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl mb-3">
+              <button type="button" onclick="setHoursScope('ALL')" id="hours-scope-ALL" class="py-1.5 rounded-lg text-[11px] font-extrabold bg-white text-indigo-700 shadow-2xs transition-all">年間累計</button>
+              <button type="button" onclick="setHoursScope('term1')" id="hours-scope-term1" class="py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all">1学期</button>
+              <button type="button" onclick="setHoursScope('term2')" id="hours-scope-term2" class="py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all">2学期</button>
+              <button type="button" onclick="setHoursScope('term3')" id="hours-scope-term3" class="py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all">3学期</button>
+            </div>
+
+            <!-- 学期別サマリーバー -->
+            <div id="term-hours-summary-cards" class="grid grid-cols-3 gap-1.5 mb-3 text-center">
+              <div class="p-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div class="text-[10px] font-bold text-slate-500">1学期合計</div>
+                <div id="term1-total-display" class="text-xs font-extrabold text-slate-800">0h</div>
+              </div>
+              <div class="p-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div class="text-[10px] font-bold text-slate-500">2学期合計</div>
+                <div id="term2-total-display" class="text-xs font-extrabold text-slate-800">0h</div>
+              </div>
+              <div class="p-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div class="text-[10px] font-bold text-slate-500">3学期合計</div>
+                <div id="term3-total-display" class="text-xs font-extrabold text-slate-800">0h</div>
+              </div>
             </div>
 
             <div class="overflow-x-auto">
@@ -268,8 +292,8 @@
                   <tr class="border-b border-slate-200 text-slate-500 font-bold bg-slate-50/80">
                     <th class="py-2 px-2 text-left rounded-tl-lg">教科・区分</th>
                     <th class="py-2 px-1.5 text-right">今週</th>
-                    <th class="py-2 px-1.5 text-right">累計</th>
-                    <th class="py-2 px-1.5 text-right">目安</th>
+                    <th id="hours-col-total-label" class="py-2 px-1.5 text-right">年間計</th>
+                    <th id="hours-col-target-label" class="py-2 px-1.5 text-right">年目安</th>
                     <th class="py-2 px-2 text-right rounded-tr-lg">差</th>
                   </tr>
                 </thead>
@@ -284,8 +308,8 @@
                 <span class="inline-block w-2 h-2 rounded-full bg-rose-500"></span>
                 <span>赤色（▲）は標準目安より少ない時数を示します。</span>
               </p>
-              <p>※15分モジュール（1・2年：火水／3〜6年：火水木）は<strong>3回で1コマ（1時間）</strong>として該当教科の時数に加算されます。</p>
-              <p>※「打ち切り」コマはカット時数として別途集計されます。</p>
+              <p>※「書写」のコマ数は「国語」の時数へ自動合算されます（内訳は括弧内に表示）。</p>
+              <p>※15分モジュール（1・2年：火水／3〜6年：火水木）は<strong>3回で1コマ（1時間）</strong>として加算されます。</p>
             </div>
           </div>
 
@@ -320,7 +344,7 @@
               <span>ステップ 1</span>
             </div>
             <h2 class="text-xl font-extrabold text-slate-900">基本時間割（A週・B週＆モジュール）の設定</h2>
-            <p class="text-sm text-slate-500 mt-0.5">隔週で異なるA週・B週の時間割、15分モジュール、打ち切り枠を設定できます。書写は「国語」として配置します。</p>
+            <p class="text-sm text-slate-500 mt-0.5">隔週で異なるA週・B週の時間割、書写、15分モジュール、打ち切り枠を設定できます（書写の時数は国語へ自動合算されます）。</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
@@ -398,7 +422,7 @@
           <div class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">教科（※書写は「国語」）</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">教科（書写も選択可能）</label>
                 <select id="import-subject" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500"></select>
               </div>
               <div>
@@ -412,7 +436,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">単元・ドリル名</label>
-              <input type="text" id="import-unit-name" placeholder="例：たし算 / 朝モジュール：計算ドリル" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-500" />
+              <input type="text" id="import-unit-name" placeholder="例：たし算 / 毛筆：はらいの書き方" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-500" />
             </div>
 
             <div>
@@ -465,7 +489,7 @@
                 <span>ステップ 3</span>
               </div>
               <h2 class="text-lg font-extrabold text-slate-900">年度・学年・学期日程の設定</h2>
-              <p class="text-xs text-slate-500 mt-0.5">学年を選ぶと朝モジュール曜日（1・2年：火水／3〜6年：火水木）や標準目安時数が自動連動します。学期の期間外は長期休暇ボードになります。</p>
+              <p class="text-xs text-slate-500 mt-0.5">ここで設定した1〜3学期の期間をもとに、週案ボード右側の「学期別授業時数」が自動計算されます。</p>
             </div>
 
             <div class="grid grid-cols-3 gap-2.5">
@@ -626,7 +650,7 @@
               <span>年間・月間スケジュール一覧</span>
             </div>
             <h2 class="text-xl font-extrabold text-slate-900">④ 年間計画（教科配置の確認＆プルダウン変更）</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">プルダウンから教科や「行（行事）」に変更すると、その後の同じ教科の単元進度（1時→2時→3時…）が自動で後ろ倒しスライドされます。</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">プルダウンから教科（書写を含む）や「行（行事）」に変更すると、その後の同じ教科の単元進度（1時→2時→3時…）が自動で後ろ倒しスライドされます。</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
@@ -787,41 +811,56 @@
        ========================================== -->
   <script>
     // ==========================================
-    // 1. 教科マスター（「生活」追加・書写は国語に含む・打ち切り対応）
+    // 1. 教科マスター（「書写」を独立教科として追加し、時数集計では国語へ合算）
     // ==========================================
     const SUBJECTS = [
-      { id: 'kokugo', name: '国語', shortName: '国', subNote: '書写含む', bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-800', badge: 'bg-rose-100 text-rose-800', baseHours: 134, targetHours: 136.7 },
-      { id: 'shakai', name: '社会', shortName: '社', bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800', badge: 'bg-amber-100 text-amber-800', baseHours: 40, targetHours: 39 },
-      { id: 'sansu', name: '算数', shortName: '算', bg: 'bg-sky-50', border: 'border-sky-200', text: 'text-sky-800', badge: 'bg-sky-100 text-sky-800', baseHours: 100, targetHours: 97.6 },
-      { id: 'rika', name: '理科', shortName: '理', bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-800', badge: 'bg-emerald-100 text-emerald-800', baseHours: 52, targetHours: 50.2 },
-      { id: 'seikatsu', name: '生活', shortName: '生', bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-800', badge: 'bg-green-100 text-green-800', baseHours: 58, targetHours: 58.6 },
-      { id: 'ongaku', name: '音楽', shortName: '音', bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-800', badge: 'bg-purple-100 text-purple-800', baseHours: 35, targetHours: 33.5 },
-      { id: 'zuko', name: '図工', shortName: '図', bg: 'bg-orange-50', border: 'border-orange-200', text: 'text-orange-800', badge: 'bg-orange-100 text-orange-800', baseHours: 35, targetHours: 33.5 },
-      { id: 'taiiku', name: '体育', shortName: '体', bg: 'bg-teal-50', border: 'border-teal-200', text: 'text-teal-800', badge: 'bg-teal-100 text-teal-800', baseHours: 60, targetHours: 58.6 },
-      { id: 'gaikokugo', name: '外国語活動', shortName: '外', bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-800', badge: 'bg-indigo-100 text-indigo-800', baseHours: 20, targetHours: 19.5 },
-      { id: 'doutoku', name: '道徳', shortName: '道', bg: 'bg-pink-50', border: 'border-pink-200', text: 'text-pink-800', badge: 'bg-pink-100 text-pink-800', baseHours: 20, targetHours: 19.5 },
-      { id: 'sogo', name: '総合', shortName: '総', bg: 'bg-lime-50', border: 'border-lime-200', text: 'text-lime-800', badge: 'bg-lime-100 text-lime-800', baseHours: 40, targetHours: 39 },
-      { id: 'gakkatsu', name: '学活', shortName: '学', bg: 'bg-cyan-50', border: 'border-cyan-200', text: 'text-cyan-800', badge: 'bg-cyan-100 text-cyan-800', baseHours: 20, targetHours: 19.5 },
-      { id: 'gyoji', name: '行事', shortName: '行', bg: 'bg-yellow-50', border: 'border-yellow-200', text: 'text-yellow-800', badge: 'bg-yellow-100 text-yellow-800', baseHours: 1, targetHours: 0 },
+      { id: 'kokugo', name: '国語', shortName: '国', subNote: '書写合算', bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-800', badge: 'bg-rose-100 text-rose-800', baseHours: 0, targetHours: 235 },
+      { id: 'shosha', name: '書写', shortName: '書', subNote: '国語時数に合算', bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-800', badge: 'bg-red-100 text-red-800', baseHours: 0, targetHours: 0 },
+      { id: 'shakai', name: '社会', shortName: '社', bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800', badge: 'bg-amber-100 text-amber-800', baseHours: 0, targetHours: 70 },
+      { id: 'sansu', name: '算数', shortName: '算', bg: 'bg-sky-50', border: 'border-sky-200', text: 'text-sky-800', badge: 'bg-sky-100 text-sky-800', baseHours: 0, targetHours: 175 },
+      { id: 'rika', name: '理科', shortName: '理', bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-800', badge: 'bg-emerald-100 text-emerald-800', baseHours: 0, targetHours: 90 },
+      { id: 'seikatsu', name: '生活', shortName: '生', bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-800', badge: 'bg-green-100 text-green-800', baseHours: 0, targetHours: 105 },
+      { id: 'ongaku', name: '音楽', shortName: '音', bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-800', badge: 'bg-purple-100 text-purple-800', baseHours: 0, targetHours: 60 },
+      { id: 'zuko', name: '図工', shortName: '図', bg: 'bg-orange-50', border: 'border-orange-200', text: 'text-orange-800', badge: 'bg-orange-100 text-orange-800', baseHours: 0, targetHours: 60 },
+      { id: 'taiiku', name: '体育', shortName: '体', bg: 'bg-teal-50', border: 'border-teal-200', text: 'text-teal-800', badge: 'bg-teal-100 text-teal-800', baseHours: 0, targetHours: 105 },
+      { id: 'gaikokugo', name: '外国語活動', shortName: '外', bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-800', badge: 'bg-indigo-100 text-indigo-800', baseHours: 0, targetHours: 35 },
+      { id: 'doutoku', name: '道徳', shortName: '道', bg: 'bg-pink-50', border: 'border-pink-200', text: 'text-pink-800', badge: 'bg-pink-100 text-pink-800', baseHours: 0, targetHours: 35 },
+      { id: 'sogo', name: '総合', shortName: '総', bg: 'bg-lime-50', border: 'border-lime-200', text: 'text-lime-800', badge: 'bg-lime-100 text-lime-800', baseHours: 0, targetHours: 70 },
+      { id: 'gakkatsu', name: '学活', shortName: '学', bg: 'bg-cyan-50', border: 'border-cyan-200', text: 'text-cyan-800', badge: 'bg-cyan-100 text-cyan-800', baseHours: 0, targetHours: 35 },
+      { id: 'gyoji', name: '行事', shortName: '行', bg: 'bg-yellow-50', border: 'border-yellow-200', text: 'text-yellow-800', badge: 'bg-yellow-100 text-yellow-800', baseHours: 0, targetHours: 0 },
       { id: 'uchikiri', name: '打ち切り', shortName: '打', bg: 'bg-zinc-100', border: 'border-zinc-300', text: 'text-zinc-700', badge: 'bg-zinc-200 text-zinc-800', baseHours: 0, targetHours: 0 }
     ];
+
+    // 学年別の年間標準時数（学習指導要領）
+    const ANNUAL_TARGETS_BY_GRADE = {
+      1: { kokugo: 306, shakai: 0, sansu: 136, rika: 0, seikatsu: 102, ongaku: 68, zuko: 68, taiiku: 102, gaikokugo: 0, doutoku: 34, sogo: 0, gakkatsu: 34 },
+      2: { kokugo: 315, shakai: 0, sansu: 175, rika: 0, seikatsu: 105, ongaku: 70, zuko: 70, taiiku: 105, gaikokugo: 0, doutoku: 35, sogo: 0, gakkatsu: 35 },
+      3: { kokugo: 245, shakai: 70, sansu: 175, rika: 90, seikatsu: 0, ongaku: 60, zuko: 60, taiiku: 105, gaikokugo: 35, doutoku: 35, sogo: 70, gakkatsu: 35 },
+      4: { kokugo: 245, shakai: 90, sansu: 175, rika: 105, seikatsu: 0, ongaku: 60, zuko: 60, taiiku: 105, gaikokugo: 35, doutoku: 35, sogo: 70, gakkatsu: 35 },
+      5: { kokugo: 175, shakai: 100, sansu: 175, rika: 105, seikatsu: 0, ongaku: 50, zuko: 50, taiiku: 90, gaikokugo: 70, doutoku: 35, sogo: 70, gakkatsu: 35 },
+      6: { kokugo: 175, shakai: 105, sansu: 175, rika: 105, seikatsu: 0, ongaku: 50, zuko: 50, taiiku: 90, gaikokugo: 70, doutoku: 35, sogo: 70, gakkatsu: 35 }
+    };
+
+    // 学期ごとの標準時数配分比率（1学期約40%・2学期約43%・3学期約17%）
+    const TERM_TARGET_RATIOS = {
+      ALL: 1.0,
+      term1: 14 / 35,
+      term2: 15 / 35,
+      term3: 6 / 35
+    };
 
     function getSubject(id) {
       return SUBJECTS.find(s => s.id === id) || null;
     }
 
-    function getEffectiveSubjectHours(sub) {
+    function getEffectiveSubjectTarget(subId, scope = 'ALL') {
       const gradeEl = document.getElementById('setting-grade');
       const grade = gradeEl ? parseInt(gradeEl.value, 10) : 3;
-      if (grade <= 2) {
-        if (sub.id === 'seikatsu') return { base: 58, target: grade === 1 ? 56.8 : 58.6 };
-        if (sub.id === 'shakai' || sub.id === 'rika' || sub.id === 'sogo' || sub.id === 'gaikokugo') {
-          return { base: 0, target: 0 };
-        }
-      } else {
-        if (sub.id === 'seikatsu') return { base: 0, target: 0 };
-      }
-      return { base: sub.baseHours || 0, target: sub.targetHours || 0 };
+      const gradeMap = ANNUAL_TARGETS_BY_GRADE[grade] || ANNUAL_TARGETS_BY_GRADE[3];
+      const annualTarget = gradeMap[subId] || 0;
+      if (annualTarget === 0) return 0;
+      const ratio = TERM_TARGET_RATIOS[scope] || 1.0;
+      return Math.round(annualTarget * ratio * 10) / 10;
     }
 
     // ==========================================
@@ -832,20 +871,19 @@
         id: 'u-kokugo-1',
         subjectId: 'kokugo',
         type: 'regular',
-        title: '手紙の書き方（書写含む）',
+        title: '手紙の書き方',
         lessons: [
           '手紙の組み立てを知る',
           '伝えたいことをメモに書き出す',
-          'あて名の書き方を知る（書写・硬筆）',
-          'はがきに清書する（書写・硬筆）',
+          'はがきに下書きをする',
           '書いた手紙を読み合う'
         ]
       },
       {
-        id: 'u-kokugo-shosha',
-        subjectId: 'kokugo',
+        id: 'u-shosha-1',
+        subjectId: 'shosha',
         type: 'regular',
-        title: '書写（毛筆）：はらいの書き方',
+        title: '毛筆：はらいの書き方',
         lessons: [
           '左はらいの筆使いを確かめる',
           '「大」の文字を練習する',
@@ -966,7 +1004,7 @@
         1: ['kokugo', 'kokugo', 'kokugo', 'kokugo', 'kokugo'],
         2: ['sansu', 'sansu', 'sansu', 'sansu', 'sansu'],
         3: ['taiiku', 'shakai', 'rika', 'shakai', 'taiiku'],
-        4: ['rika', 'doutoku', 'zuko', 'zuko', 'rika'],
+        4: ['rika', 'doutoku', 'zuko', 'zuko', 'shosha'],
         5: ['ongaku', 'taiiku', 'gakkatsu', 'ongaku', 'kokugo'],
         6: ['sogo', '', 'gaikokugo', 'sogo', '']
       },
@@ -975,8 +1013,8 @@
         1: ['sansu', 'kokugo', 'sansu', 'kokugo', 'sansu'],
         2: ['kokugo', 'sansu', 'kokugo', 'sansu', 'kokugo'],
         3: ['shakai', 'taiiku', 'rika', 'taiiku', 'shakai'],
-        4: ['rika', 'doutoku', 'ongaku', 'zuko', 'rika'],
-        5: ['gaikokugo', 'sogo', 'gakkatsu', 'zuko', 'kokugo'],
+        4: ['rika', 'doutoku', 'ongaku', 'zuko', 'shosha'],
+        5: ['gaikokugo', 'sogo', 'gakkatsu', 'zuko', 'rika'],
         6: ['sogo', '', '', 'uchikiri', '']
       }
     };
@@ -984,6 +1022,7 @@
     const state = {
       currentWeekIndex: 23,
       activeTab: 'weekly',
+      hoursScope: 'ALL',
       maxPeriods: 6,
       selectedBrush: 'kokugo',
       editingPattern: 'A',
@@ -998,7 +1037,7 @@
         term3: { start: '2027-01-08', end: '2027-03-24' }
       },
       presetEvents: [
-        { id: 'pe-init-1', date: '2026-10-27', name: '避難訓練', gradeLabel: '全学年', type: 'event', startPeriod: 5, duration: 1 }
+        { id: 'pe-init-1', date: '2026-10-27', name: '避難訓練', gradeLabel: '全学年', type: 'event' }
       ],
       weeks: {}
     };
@@ -1181,6 +1220,7 @@
         state: {
           currentWeekIndex: state.currentWeekIndex,
           activeTab: state.activeTab,
+          hoursScope: state.hoursScope,
           startWeekPattern: state.startWeekPattern,
           terms: state.terms,
           presetEvents: state.presetEvents,
@@ -1317,6 +1357,7 @@
         if (typeof st.activeTab === 'string') {
           state.activeTab = st.activeTab;
         }
+        if (st.hoursScope) state.hoursScope = st.hoursScope;
         if (st.startWeekPattern) state.startWeekPattern = st.startWeekPattern;
         if (st.terms) state.terms = st.terms;
         if (Array.isArray(st.presetEvents)) state.presetEvents = st.presetEvents;
@@ -1415,11 +1456,6 @@
     // ==========================================
     // 4. 全週初期化・事前行事の反映・単元連続自動配置エンジン
     // ==========================================
-    /**
-     * 事前行事は週案ボード上部の「行事・休み」欄にのみ表示する。
-     * 「終日休み（holiday）」の場合のみ全コマを休みにし、
-     * 「行事（event）」の場合は1〜6時間目の授業コマには自動で入れない（教師が手動でどの校時か入力する）。
-     */
     function applySinglePresetEventToWeek(wd, d, preset) {
       wd.events[d] = {
         type: preset.type,
@@ -1547,11 +1583,6 @@
       }
     }
 
-    /**
-     * 単元・学習内容を時間順（第1週・月〜金・1校時〜6校時）に自動で連続配置する。
-     * ユーザーが特定の日のコマで「単元と何回目（例：1回目）」を指定（unitAnchor: true）した場合、
-     * そのコマを起点として、翌日以降の同じ教科のコマへ「2回目→3回目→次の単元の1回目…」が自動で続く。
-     */
     function recalculateAllUnitProgress() {
       ensureAllAcademicWeeksInitialized();
 
@@ -1589,7 +1620,6 @@
         }
         const cur = cursors[key];
 
-        // ユーザーがこのコマで特定の単元・回数（例：1時間目）を起点指定した場合、そこから次へ連続させる
         if (slot.unitAnchor && slot.unitId) {
           const anchorUnitIdx = matchingUnits.findIndex(u => u.id === slot.unitId);
           if (anchorUnitIdx !== -1) {
@@ -1976,23 +2006,40 @@
     }
 
     // ==========================================
-    // 6. 授業時数 自動集計テーブル
+    // 6. 授業時数 自動集計テーブル（年間累計＆1・2・3学期別計算、書写→国語合算）
     // ==========================================
-    function renderHoursSummary() {
-      const tbody = document.getElementById('hours-summary-body');
-      if (!tbody) return;
-      tbody.innerHTML = '';
+    function setHoursScope(scope) {
+      state.hoursScope = scope;
+      saveAppToStorage();
+      renderHoursSummary();
+    }
 
+    function calculateHoursBreakdown() {
       const wd = state.weeks[state.currentWeekIndex];
       const activeModDays = getActiveModuleDays();
 
       const weekCounts = {};
-      SUBJECTS.forEach(s => weekCounts[s.id] = 0);
+      const scopeCounts = { ALL: {}, term1: {}, term2: {}, term3: {} };
+      const termGrandTotals = { term1: 0, term2: 0, term3: 0 };
 
+      SUBJECTS.forEach(s => {
+        weekCounts[s.id] = 0;
+        scopeCounts.ALL[s.id] = 0;
+        scopeCounts.term1[s.id] = 0;
+        scopeCounts.term2[s.id] = 0;
+        scopeCounts.term3[s.id] = 0;
+      });
+
+      // 今週分（現在表示している週）
       if (wd) {
+        const curMon = getWeekMonday(state.currentWeekIndex);
         for (let d = 0; d < 5; d++) {
+          const dt = new Date(curMon);
+          dt.setDate(curMon.getDate() + d);
+          const tInfo = getTermForDate(dt);
           const ev = wd.events?.[d];
-          if (ev && ev.type === 'holiday') continue;
+          if (tInfo.isVacation || (ev && ev.type === 'holiday')) continue;
+
           if (activeModDays.includes(d) && wd.modules?.[d]?.subjectId) {
             const mSub = wd.modules[d].subjectId;
             if (weekCounts[mSub] !== undefined) weekCounts[mSub] += (1 / 3);
@@ -2006,33 +2053,104 @@
         }
       }
 
-      const totalCounts = {};
-      SUBJECTS.forEach(s => totalCounts[s.id] = 0);
-      Object.values(state.weeks).forEach(wItem => {
+      // 全週（年間・1学期・2学期・3学期）を日付の学期判定に基づいて集計
+      Object.entries(state.weeks).forEach(([wStr, wItem]) => {
+        const wIdx = parseInt(wStr, 10);
+        if (isNaN(wIdx)) return;
+        const monday = getWeekMonday(wIdx);
+
         for (let d = 0; d < 5; d++) {
+          const dt = new Date(monday);
+          dt.setDate(monday.getDate() + d);
+          const tInfo = getTermForDate(dt);
           const ev = wItem.events?.[d];
-          if (ev && ev.type === 'holiday') continue;
+          if (tInfo.isVacation || (ev && ev.type === 'holiday')) continue;
+
+          const termId = tInfo.id; // 'term1' | 'term2' | 'term3'
+
           if (activeModDays.includes(d) && wItem.modules?.[d]?.subjectId) {
             const mSub = wItem.modules[d].subjectId;
-            if (totalCounts[mSub] !== undefined) totalCounts[mSub] += (1 / 3);
+            if (scopeCounts.ALL[mSub] !== undefined) {
+              scopeCounts.ALL[mSub] += (1 / 3);
+              if (scopeCounts[termId]) scopeCounts[termId][mSub] += (1 / 3);
+              if (mSub !== 'uchikiri' && termGrandTotals[termId] !== undefined) {
+                termGrandTotals[termId] += (1 / 3);
+              }
+            }
           }
           for (let p = 1; p <= state.maxPeriods; p++) {
             const cSub = wItem.cells?.[d]?.[p]?.subjectId;
-            if (cSub && totalCounts[cSub] !== undefined) {
-              totalCounts[cSub] += 1;
+            if (cSub && scopeCounts.ALL[cSub] !== undefined) {
+              scopeCounts.ALL[cSub] += 1;
+              if (scopeCounts[termId]) scopeCounts[termId][cSub] += 1;
+              if (cSub !== 'uchikiri' && termGrandTotals[termId] !== undefined) {
+                termGrandTotals[termId] += 1;
+              }
             }
           }
         }
       });
 
+      return { weekCounts, scopeCounts, termGrandTotals };
+    }
+
+    function renderHoursSummary() {
+      const tbody = document.getElementById('hours-summary-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const activeScope = state.hoursScope || 'ALL';
+      ['ALL', 'term1', 'term2', 'term3'].forEach(sc => {
+        const btn = document.getElementById(`hours-scope-${sc}`);
+        if (!btn) return;
+        btn.className = sc === activeScope
+          ? 'py-1.5 rounded-lg text-[11px] font-extrabold bg-white text-indigo-700 shadow-2xs transition-all'
+          : 'py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all';
+      });
+
+      const totalHeader = document.getElementById('hours-col-total-label');
+      const targetHeader = document.getElementById('hours-col-target-label');
+      const scopeNameMap = { ALL: '年間計', term1: '1学期計', term2: '2学期計', term3: '3学期計' };
+      const targetNameMap = { ALL: '年目安', term1: '1学目安', term2: '2学目安', term3: '3学目安' };
+      if (totalHeader) totalHeader.textContent = scopeNameMap[activeScope] || '累計';
+      if (targetHeader) targetHeader.textContent = targetNameMap[activeScope] || '目安';
+
+      const { weekCounts, scopeCounts, termGrandTotals } = calculateHoursBreakdown();
+
+      // 1・2・3学期の総授業時数カードをリアルタイム更新
+      ['term1', 'term2', 'term3'].forEach(tKey => {
+        const el = document.getElementById(`${tKey}-total-display`);
+        if (el) {
+          el.textContent = `${Math.round((termGrandTotals[tKey] || 0) * 10) / 10}h`;
+        }
+      });
+
+      const currentScopeMap = scopeCounts[activeScope] || scopeCounts.ALL;
+
       SUBJECTS.forEach(sub => {
-        const eff = getEffectiveSubjectHours(sub);
-        const wVal = Math.round((weekCounts[sub.id] || 0) * 10) / 10;
-        const tVal = Math.round((eff.base + (totalCounts[sub.id] || 0)) * 10) / 10;
-        const target = eff.target;
+        // 「書写」は独立行ではなく「国語」に合算し、国語行の括弧内に書写時数を表示する
+        if (sub.id === 'shosha') return;
+
+        let rawWeek = weekCounts[sub.id] || 0;
+        let rawScope = currentScopeMap[sub.id] || 0;
+        let shoshaSubNote = '';
+
+        if (sub.id === 'kokugo') {
+          const shoshaW = Math.round((weekCounts.shosha || 0) * 10) / 10;
+          const shoshaS = Math.round((currentScopeMap.shosha || 0) * 10) / 10;
+          rawWeek += (weekCounts.shosha || 0);
+          rawScope += (currentScopeMap.shosha || 0);
+          if (shoshaS > 0 || shoshaW > 0) {
+            shoshaSubNote = `<span class="text-[10px] font-semibold text-rose-600 ml-1">(書写${shoshaS})</span>`;
+          }
+        }
+
+        const wVal = Math.round(rawWeek * 10) / 10;
+        const tVal = Math.round(rawScope * 10) / 10;
+        const target = getEffectiveSubjectTarget(sub.id, activeScope);
         const diff = Math.round((tVal - target) * 10) / 10;
 
-        if (target === 0 && wVal === 0 && (totalCounts[sub.id] || 0) === 0 && sub.id !== 'gyoji' && sub.id !== 'uchikiri') {
+        if (target === 0 && wVal === 0 && tVal === 0 && sub.id !== 'gyoji' && sub.id !== 'uchikiri') {
           return;
         }
 
@@ -2042,7 +2160,7 @@
         tr.innerHTML = `
           <td class="py-1.5 px-2 font-bold text-slate-800 flex items-center gap-1.5">
             <span class="inline-block w-2 h-2 rounded-full ${sub.badge.split(' ')[0]}"></span>
-            <span>${sub.name}</span>
+            <span>${sub.name}${shoshaSubNote}</span>
           </td>
           <td class="py-1.5 px-1.5 text-right font-semibold text-slate-700">${wVal > 0 ? wVal : '-'}</td>
           <td class="py-1.5 px-1.5 text-right font-extrabold text-slate-900">${tVal}</td>
@@ -2182,7 +2300,6 @@
       const unit = unitsData.find(u => u.id === unitId);
       const defaultLessonContent = unit ? (unit.lessons[step - 1] || '') : '';
       const isCustomManual = (!unitId && content !== '') || (unitId && content !== defaultLessonContent);
-      // 単元を選択して決定した場合、このコマを起点（anchor）にして次の日以降へ2回目・3回目…を自動連続させる
       const isUnitAnchor = Boolean(unitId);
 
       const payload = {
