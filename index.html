@@ -525,7 +525,7 @@
               <h3 class="text-base font-extrabold text-slate-900">データ自動保存・別端末引き継ぎ</h3>
               <span id="last-saved-indicator" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">自動保存有効</span>
             </div>
-            <p class="text-xs text-slate-500">変更内容はブラウザに自動保存されます。別のスマホやPCにデータを移す場合はファイル書き出し・読み込みをご利用ください。</p>
+            <p class="text-xs text-slate-500">変更内容はブラウザに自動保存され、次回開いた時も前回の続きから開きます。別のスマホやPCにデータを移す場合はファイル書き出し・読み込みをご利用ください。</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <button type="button" onclick="exportBackupJson()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all">
                 <i data-lucide="download" class="w-4 h-4"></i>
@@ -976,6 +976,7 @@
 
     const state = {
       currentWeekIndex: 23,
+      activeTab: 'weekly',
       maxPeriods: 6,
       selectedBrush: 'kokugo',
       editingPattern: 'A',
@@ -996,7 +997,7 @@
     };
 
     // ==========================================
-    // 3. 日付・年度週番号・学期判定・ストレージ永続化（過去キー自動救出対応）
+    // 3. 日付・年度週番号・学期判定・ストレージ永続化（多重自動保存＋前回位置復元）
     // ==========================================
     function getAcademicStartMonday(schoolYear) {
       const apr1 = new Date(schoolYear, 3, 1);
@@ -1074,10 +1075,14 @@
       }, 2600);
     }
 
-    const STORAGE_KEY = 'smart_weekly_plan_v2';
-    const LEGACY_KEYS = ['smart_weekly_plan_v1', 'smart_weekly_plan_data', 'weekly_plan_data', 'smartWeeklyPlan'];
+    const STORAGE_KEY = 'smart_weekly_plan_v3';
+    const LEGACY_KEYS = ['smart_weekly_plan_v2', 'smart_weekly_plan_v1', 'smart_weekly_plan_data', 'weekly_plan_data', 'smartWeeklyPlan'];
     const IDB_NAME = 'SmartWeeklyPlanDB';
     const IDB_STORE = 'appStateStore';
+    const CACHE_NAME = 'smart-weekly-plan-cache-v1';
+    const CACHE_URL = '/swp-state-backup.json';
+
+    let hasRestoredSavedState = false;
 
     function openAppIndexedDB() {
       return new Promise((resolve, reject) => {
@@ -1129,6 +1134,29 @@
       }
     }
 
+    async function saveToCacheStorage(jsonStr) {
+      try {
+        if (!('caches' in window)) return false;
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(CACHE_URL, new Response(jsonStr, { headers: { 'Content-Type': 'application/json' } }));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loadFromCacheStorage() {
+      try {
+        if (!('caches' in window)) return null;
+        const cache = await caches.open(CACHE_NAME);
+        const res = await cache.match(CACHE_URL);
+        if (!res) return null;
+        return await res.text();
+      } catch (e) {
+        return null;
+      }
+    }
+
     function updateStorageStatusBadge(savedMode = '端末保存OK') {
       const weekCount = Object.keys(state.weeks || {}).length;
       const unitCount = (unitsData || []).length;
@@ -1144,6 +1172,8 @@
         unitsData,
         baseTimetables,
         state: {
+          currentWeekIndex: state.currentWeekIndex,
+          activeTab: state.activeTab,
           startWeekPattern: state.startWeekPattern,
           terms: state.terms,
           presetEvents: state.presetEvents,
@@ -1162,7 +1192,7 @@
       const jsonStr = buildStoragePayloadString();
       let savedViaLocal = false;
 
-      // 1. localStorage へ保存
+      // 1. localStorage へ同期保存
       try {
         localStorage.setItem(STORAGE_KEY, jsonStr);
         savedViaLocal = true;
@@ -1170,14 +1200,23 @@
         console.warn('localStorage保存制限:', e);
       }
 
-      // 2. window.name へバックアップ（同一タブ内リロード対策）
+      // 2. sessionStorage へバックアップ
+      try {
+        sessionStorage.setItem(STORAGE_KEY, jsonStr);
+      } catch (e) {}
+
+      // 3. window.name へバックアップ（同一タブ内リロード対策）
       try {
         window.name = 'SWP_BACKUP:' + jsonStr;
       } catch (e) {}
 
-      // 3. IndexedDB へ永続保存（スマホ・WebView・iframe制限対策）
-      saveToIndexedDB(jsonStr).then((idbOk) => {
-        const modeLabel = (savedViaLocal || idbOk) ? '端末保存済' : '一時保存';
+      // 4. IndexedDB & CacheStorage へ永続保存（スマホ・PWA・WebView対策）
+      Promise.all([
+        saveToIndexedDB(jsonStr),
+        saveToCacheStorage(jsonStr)
+      ]).then(([idbOk, cacheOk]) => {
+        const isPersistent = savedViaLocal || idbOk || cacheOk;
+        const modeLabel = isPersistent ? '端末保存済' : '一時保存';
         updateStorageStatusBadge(modeLabel);
         const indicator = document.getElementById('last-saved-indicator');
         if (indicator) {
@@ -1209,7 +1248,18 @@
         }
       } catch (e) {}
 
-      // B. IndexedDB から検索
+      // B. sessionStorage から検索
+      try {
+        const sItem = sessionStorage.getItem(STORAGE_KEY);
+        if (sItem) {
+          const obj = JSON.parse(sItem);
+          if (obj && (obj.baseTimetables || obj.unitsData || (obj.state && obj.state.weeks) || obj.weeks)) {
+            candidates.push({ parsed: obj, source: 'sessionStorage' });
+          }
+        }
+      } catch (e) {}
+
+      // C. IndexedDB から検索
       const idbRaw = await loadFromIndexedDB();
       if (idbRaw) {
         try {
@@ -1220,7 +1270,18 @@
         } catch (e) {}
       }
 
-      // C. window.name から検索
+      // D. CacheStorage から検索
+      const cacheRaw = await loadFromCacheStorage();
+      if (cacheRaw) {
+        try {
+          const obj = JSON.parse(cacheRaw);
+          if (obj && (obj.baseTimetables || obj.unitsData || (obj.state && obj.state.weeks) || obj.weeks)) {
+            candidates.push({ parsed: obj, source: 'cacheStorage' });
+          }
+        } catch (e) {}
+      }
+
+      // E. window.name から検索
       try {
         if (typeof window.name === 'string' && window.name.startsWith('SWP_BACKUP:')) {
           const obj = JSON.parse(window.name.slice('SWP_BACKUP:'.length));
@@ -1232,7 +1293,7 @@
 
       if (candidates.length === 0) return null;
 
-      // 最も新しい保存日時（savedAt）またはデータ量が多いものを優先採用
+      // 最も新しい保存日時（savedAt）のデータを優先採用
       candidates.sort((a, b) => (b.parsed.savedAt || 0) - (a.parsed.savedAt || 0));
       return candidates[0];
     }
@@ -1242,7 +1303,7 @@
         const found = await findSavedPayloadFromAnySource();
         if (!found) {
           updateStorageStatusBadge('端末保存OK');
-          return;
+          return false;
         }
         const { parsed, source } = found;
 
@@ -1253,6 +1314,12 @@
           baseTimetables = parsed.baseTimetables;
         }
         const st = parsed.state || parsed;
+        if (typeof st.currentWeekIndex === 'number' && st.currentWeekIndex >= 1) {
+          state.currentWeekIndex = st.currentWeekIndex;
+        }
+        if (typeof st.activeTab === 'string') {
+          state.activeTab = st.activeTab;
+        }
         if (st.startWeekPattern) state.startWeekPattern = st.startWeekPattern;
         if (st.terms) state.terms = st.terms;
         if (Array.isArray(st.presetEvents)) state.presetEvents = st.presetEvents;
@@ -1281,11 +1348,12 @@
         updateMetaDisplay();
         if (source === 'legacy') {
           saveAppToStorage();
-          showToast('以前の保存データを自動復元しました');
         }
         updateStorageStatusBadge('端末保存済');
+        return true;
       } catch (e) {
         console.warn('データ読込エラー:', e);
+        return false;
       }
     }
 
@@ -1311,8 +1379,10 @@
           const parsed = JSON.parse(e.target.result);
           const jsonStr = JSON.stringify(parsed);
           try { localStorage.setItem(STORAGE_KEY, jsonStr); } catch (err) {}
+          try { sessionStorage.setItem(STORAGE_KEY, jsonStr); } catch (err) {}
           try { window.name = 'SWP_BACKUP:' + jsonStr; } catch (err) {}
           await saveToIndexedDB(jsonStr);
+          await saveToCacheStorage(jsonStr);
           await loadAppFromStorage();
           if (!state.weeks[state.currentWeekIndex]) {
             generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
@@ -1320,7 +1390,7 @@
           renderTimetableEditor();
           renderUnitList();
           renderPresetEventsList();
-          renderWeeklyBoard();
+          switchTab(state.activeTab || 'weekly', false);
           showToast('別端末の保存データを読み込みました');
         } catch (err) {
           showToast('ファイルの読み込みに失敗しました');
@@ -1332,11 +1402,15 @@
 
     async function resetAllSavedData() {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
       try { window.name = ''; } catch (e) {}
       try {
         const db = await openAppIndexedDB();
         const tx = db.transaction(IDB_STORE, 'readwrite');
         tx.objectStore(IDB_STORE).clear();
+      } catch (e) {}
+      try {
+        if ('caches' in window) await caches.delete(CACHE_NAME);
       } catch (e) {}
       location.reload();
     }
@@ -1545,8 +1619,8 @@
       state.currentWeekIndex = getWeekIndexForDate(new Date());
       if (!state.weeks[state.currentWeekIndex]) {
         generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
-        saveAppToStorage();
       }
+      saveAppToStorage();
       renderWeeklyBoard();
       showToast('今週の週案を表示しました');
     }
@@ -1557,8 +1631,8 @@
       state.currentWeekIndex = nextIdx;
       if (!state.weeks[nextIdx]) {
         generateWeekFromTimetable(nextIdx, delta > 0 ? prevIdx : nextIdx - 1);
-        saveAppToStorage();
       }
+      saveAppToStorage();
       renderWeeklyBoard();
     }
 
@@ -2711,8 +2785,11 @@
     // ==========================================
     // 12. タブ切り替え & Excel出力
     // ==========================================
-    function switchTab(tabName) {
+    function switchTab(tabName, shouldSave = true) {
       const views = ['weekly', 'timetable', 'units', 'settings', 'annual'];
+      if (!views.includes(tabName)) tabName = 'weekly';
+      state.activeTab = tabName;
+
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
         const btn = document.getElementById(`tab-btn-${v}`);
@@ -2729,6 +2806,10 @@
         renderAnnualPlanView();
       } else if (tabName === 'weekly') {
         renderWeeklyBoard();
+      }
+
+      if (shouldSave) {
+        saveAppToStorage();
       }
     }
 
@@ -2779,7 +2860,7 @@
     }
 
     // ==========================================
-    // 13. アプリ起動初期化（今日の日付の週・月を自動表示）
+    // 13. アプリ起動初期化（前回の続きから自動復元）
     // ==========================================
     async function initApp() {
       const subjectSelect = document.getElementById('import-subject');
@@ -2790,31 +2871,43 @@
         filterSelect.add(new Option(label, sub.id));
       });
 
-      // 保存済みデータを復元（localStorage / IndexedDB / window.name の3重バックアップから自動復元）
-      await loadAppFromStorage();
+      // 保存済みデータを復元（localStorage / sessionStorage / IndexedDB / CacheStorage / window.name の5重バックアップ）
+      hasRestoredSavedState = await loadAppFromStorage();
 
-      // 起動時は常に今日の日付（土日の場合は翌月曜）の週と、今日の月を表示
-      const today = new Date();
-      state.currentWeekIndex = getWeekIndexForDate(today);
+      // 保存データがない初回起動時のみ、今日の日付の週を初期セット
+      if (!hasRestoredSavedState) {
+        const today = new Date();
+        state.currentWeekIndex = getWeekIndexForDate(today);
+      }
+
       const monthFilterEl = document.getElementById('annual-month-filter');
       if (monthFilterEl) {
-        monthFilterEl.value = String(today.getMonth() + 1);
+        const activeMonday = getWeekMonday(state.currentWeekIndex);
+        monthFilterEl.value = String(activeMonday.getMonth() + 1);
       }
 
       if (!state.weeks[state.currentWeekIndex]) {
         generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
         saveAppToStorage();
       }
-
       renderTimetableEditor();
       renderUnitList();
       renderPresetEventsList();
-      renderWeeklyBoard();
+      switchTab(state.activeTab || 'weekly', false);
       lucide.createIcons();
+
+      if (hasRestoredSavedState) {
+        showToast(`前回の続き（第${state.currentWeekIndex}週）から復元しました`);
+      }
     }
 
-    window.addEventListener('beforeunload', () => {
-      saveAppToStorage();
+    // ページを閉じる・バックグラウンドへ回る瞬間に確実に保存
+    window.addEventListener('beforeunload', saveAppToStorage);
+    window.addEventListener('pagehide', saveAppToStorage);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        saveAppToStorage();
+      }
     });
 
     window.addEventListener('DOMContentLoaded', initApp);
