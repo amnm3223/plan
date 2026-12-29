@@ -55,6 +55,15 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+    /* 全文折り返し強制スタイル */
+    .full-wrap-text {
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      overflow: visible !important;
+      display: block !important;
+      -webkit-line-clamp: unset !important;
+    }
     @media print {
       @page {
         size: A4 landscape;
@@ -142,7 +151,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">スマート週案メーカー</h1>
             <span id="header-storage-status" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-              自動保存OK
+              全文表示版
             </span>
           </div>
           <p class="text-[11px] text-slate-500 hidden md:block">書写対応・時間割変更の赤字表示・学期別時数自動集計</p>
@@ -237,8 +246,8 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-xl border border-rose-200">
-            ※基本時間割からの変更は赤字表示
+          <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">
+            ✓ 全文表示モード有効
           </span>
           <button type="button" onclick="applyPresetEventsForCurrentWeek()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors">
             <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
@@ -1238,12 +1247,12 @@
       }
     }
 
-    function updateStorageStatusBadge(savedMode = '端末保存OK') {
+    function updateStorageStatusBadge(savedMode = '全文表示版') {
       const weekCount = Object.keys(state.weeks || {}).length;
       const unitCount = (unitsData || []).length;
       const badge = document.getElementById('header-storage-status');
       if (badge) {
-        badge.textContent = `${savedMode}: ${weekCount}週 / ${unitCount}単元`;
+        badge.textContent = `${savedMode} (${weekCount}週/${unitCount}単元)`;
       }
     }
 
@@ -1287,12 +1296,12 @@
         saveToCacheStorage(jsonStr)
       ]).then(([idbOk, cacheOk]) => {
         const isPersistent = savedViaLocal || idbOk || cacheOk;
-        const modeLabel = isPersistent ? '端末保存済' : '一時保存';
+        const modeLabel = isPersistent ? '全文表示版' : '一時保存';
         updateStorageStatusBadge(modeLabel);
         const indicator = document.getElementById('last-saved-indicator');
         if (indicator) {
           const now = new Date();
-          indicator.textContent = `${modeLabel} (${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')})`;
+          indicator.textContent = `自動保存済 (${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')})`;
         }
       });
     }
@@ -1366,7 +1375,7 @@
       try {
         const found = await findSavedPayloadFromAnySource();
         if (!found) {
-          updateStorageStatusBadge('端末保存OK');
+          updateStorageStatusBadge('全文表示版');
           return false;
         }
         const { parsed, source } = found;
@@ -1416,7 +1425,7 @@
         if (source === 'legacy') {
           saveAppToStorage();
         }
-        updateStorageStatusBadge('端末保存済');
+        updateStorageStatusBadge('全文表示版');
         return true;
       } catch (e) {
         return false;
@@ -1963,7 +1972,7 @@
         } else if (ev) {
           const isHol = ev.type === 'holiday';
           evCell.innerHTML = `
-            <button type="button" onclick="openEventModal(${d})" title="${ev.name}" class="w-full text-left px-2 py-1 rounded-lg text-[10.5px] font-bold leading-snug break-words whitespace-normal ${isHol ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-900 border border-amber-200'} hover:opacity-85 transition-opacity">
+            <button type="button" onclick="openEventModal(${d})" title="${ev.name}" class="w-full text-left px-2 py-1 rounded-lg text-[10.5px] font-bold leading-snug full-wrap-text ${isHol ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-900 border border-amber-200'} hover:opacity-85 transition-opacity">
               ${isHol ? '休：' : ''}${ev.name}
             </button>
           `;
@@ -1999,8 +2008,8 @@
                   <span class="text-[10px] font-extrabold ${titleTextClass}">${isModChanged ? '★' : ''}${modSub.name}</span>
                   ${stepText ? `<span class="text-[9px] font-bold px-1 rounded bg-white/80 ${isModChanged ? 'text-red-600' : 'text-slate-600'} shrink-0">${stepText}</span>` : ''}
                 </div>
-                ${modUnit ? `<div class="text-[9.5px] font-bold ${titleTextClass} leading-tight mt-0.5 break-words whitespace-normal">${modUnit.title}</div>` : ''}
-                <div class="text-[10px] ${bodyTextClass} mt-0.5 leading-snug break-words whitespace-normal">
+                ${modUnit ? `<div class="text-[9.5px] font-bold ${titleTextClass} leading-tight mt-0.5 full-wrap-text">${modUnit.title}</div>` : ''}
+                <div class="text-[10px] ${bodyTextClass} mt-0.5 leading-snug full-wrap-text">
                   ${mod.content || '<span class="text-slate-400">単元未割当</span>'}
                 </div>
               </button>
@@ -2086,8 +2095,8 @@
                   ${stepBadge ? `<span class="text-[9.5px] font-extrabold leading-none shrink-0 ${stepTextClass}">${stepBadge}</span>` : ''}
                 </div>
                 <div class="mt-1 w-full">
-                  ${unit ? `<div class="text-[9.5px] font-bold ${unitTextClass} leading-tight break-words whitespace-normal">${unit.title}</div>` : ''}
-                  <div class="text-[10.5px] ${contentTextClass} mt-0.5 leading-snug break-words whitespace-normal">${cell.content || defaultSpecialLabel}</div>
+                  ${unit ? `<div class="text-[9.5px] font-bold ${unitTextClass} leading-tight full-wrap-text">${unit.title}</div>` : ''}
+                  <div class="text-[10.5px] ${contentTextClass} mt-0.5 leading-snug full-wrap-text">${cell.content || defaultSpecialLabel}</div>
                 </div>
               </button>
             `;
