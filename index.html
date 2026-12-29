@@ -96,7 +96,7 @@
               自動保存OK
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 hidden md:block">選ぶだけで学習内容が自動展開・15分モジュール(3回=1コマ)・打ち切り時数管理</p>
+          <p class="text-[11px] text-slate-500 hidden md:block">選ぶだけで学習内容が自動展開・行事変更時も単元が自動スライド・時数集計</p>
         </div>
       </div>
 
@@ -393,7 +393,7 @@
               新規作成に戻る
             </button>
           </div>
-          <p class="text-xs text-slate-500">45分の通常授業と、15分モジュール（朝学習）の学習内容をそれぞれ分けて登録・一括貼り付けできます。</p>
+          <p class="text-xs text-slate-500">45分の通常授業と、15分モジュール（朝学習）の学習内容をそれぞれ分けて登録できます。登録順・時数順に時間割へ自動で連番配置されます。</p>
 
           <div class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -412,7 +412,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">単元・ドリル名</label>
-              <input type="text" id="import-unit-name" placeholder="例：手紙の書き方 / 朝モジュール：計算ドリル" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-500" />
+              <input type="text" id="import-unit-name" placeholder="例：たし算 / 朝モジュール：計算ドリル" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-500" />
             </div>
 
             <div>
@@ -631,7 +631,7 @@
               <span>年間・月間スケジュール一覧</span>
             </div>
             <h2 class="text-xl font-extrabold text-slate-900">④ 年間計画（教科配置の確認＆プルダウン変更）</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">月ごと・年間全体で各日の教科配置だけを見やすく一覧表示します。プルダウンから教科を変更すると週案ボードにも自動反映されます。</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">プルダウンから教科や「行事」に変更すると、その後の同じ教科の単元進度（1時→2時→3時…）が自動で後ろ倒しスライドされます。</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
@@ -698,7 +698,7 @@
 
       <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-2">1. 教科・種別をえらぶ（「打ち切り」も選択可能）</label>
+          <label class="block text-xs font-bold text-slate-700 mb-2">1. 教科・種別をえらぶ（別の教科や行事・打ち切りに変えると後ろが自動スライドします）</label>
           <div id="modal-subject-grid" class="grid grid-cols-4 gap-2"></div>
         </div>
 
@@ -792,8 +792,8 @@
           <label class="flex items-start gap-2.5 cursor-pointer">
             <input type="checkbox" id="event-shift-units" checked class="mt-0.5 rounded text-brand-600 focus:ring-brand-500" />
             <div class="text-xs">
-              <span class="font-bold text-indigo-950 block">重なった授業の単元を後ろへスライドする</span>
-              <span class="text-indigo-700">同じ教科の次のコマへ単元進度が自動で後ろ倒しされます。</span>
+              <span class="font-bold text-indigo-950 block">重なった授業の単元を後ろへ自動スライドする</span>
+              <span class="text-indigo-700">同じ教科の次のコマへ単元進度（1時・2時…）が自動で後ろ倒しされます。</span>
             </div>
           </label>
         </div>
@@ -1402,8 +1402,9 @@
           await saveToCacheStorage(jsonStr);
           await loadAppFromStorage();
           if (!state.weeks[state.currentWeekIndex]) {
-            generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+            generateWeekFromTimetable(state.currentWeekIndex);
           }
+          recalculateAllUnitProgress();
           renderTimetableEditor();
           renderUnitList();
           renderPresetEventsList();
@@ -1433,127 +1434,124 @@
     }
 
     // ==========================================
-    // 4. 週データの自動生成・単元進度引き継ぎ・長期休暇判定
+    // 4. 全週横断の単元進度自動連番＆自動スライド再計算エンジン
     // ==========================================
-    function findLastLessonProgressBeforeWeek(weekIndex, subjectId, lessonType) {
-      for (let w = weekIndex - 1; w >= 1; w--) {
+    function recalculateAllUnitProgress() {
+      const weekKeys = Object.keys(state.weeks)
+        .map(k => parseInt(k, 10))
+        .filter(n => !isNaN(n))
+        .sort((a, b) => a - b);
+
+      if (weekKeys.length === 0) return;
+
+      const activeModDays = getActiveModuleDays();
+      const cursors = {}; // key: `${lessonType}_${subjectId}` -> { unitIdx, step }
+
+      function getNextStepForSlot(subjectId, lessonType) {
+        if (!subjectId || subjectId === 'gyoji' || subjectId === 'uchikiri') {
+          return null;
+        }
+        const matchingUnits = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === lessonType);
+        if (matchingUnits.length === 0) {
+          return null;
+        }
+
+        const key = `${lessonType}_${subjectId}`;
+        if (!cursors[key]) {
+          cursors[key] = { unitIdx: 0, step: 1 };
+        }
+        const cur = cursors[key];
+
+        // 登録済み単元をすべて消化し終わった後は空で返す（手動入力分は別途保持）
+        if (cur.unitIdx >= matchingUnits.length) {
+          return { exhausted: true };
+        }
+
+        const unit = matchingUnits[cur.unitIdx];
+        const step = cur.step;
+        const content = unit.lessons[step - 1] || '';
+
+        if (cur.step < unit.lessons.length) {
+          cur.step += 1;
+        } else {
+          cur.unitIdx += 1;
+          cur.step = 1;
+        }
+
+        return { exhausted: false, unitId: unit.id, step, content };
+      }
+
+      for (const w of weekKeys) {
         const wd = state.weeks[w];
         if (!wd) continue;
-        if (lessonType === 'module') {
-          for (let d = 4; d >= 0; d--) {
-            const m = wd.modules && wd.modules[d];
-            if (m && m.subjectId === subjectId && m.unitId) {
-              return { unitId: m.unitId, step: m.step || 1 };
-            }
+        const monday = getWeekMonday(w);
+
+        for (let d = 0; d < 5; d++) {
+          const dayDate = new Date(monday);
+          dayDate.setDate(monday.getDate() + d);
+          const termInfo = getTermForDate(dayDate);
+          const ev = wd.events?.[d];
+          const isHoliday = ev && ev.type === 'holiday';
+
+          // 長期休暇・終日休みの日は授業が進まないためスキップ
+          if (termInfo.isVacation || isHoliday) {
+            continue;
           }
-        } else {
-          for (let d = 4; d >= 0; d--) {
-            for (let p = state.maxPeriods; p >= 1; p--) {
-              const c = wd.cells && wd.cells[d] && wd.cells[d][p];
-              if (c && c.subjectId === subjectId && c.unitId) {
-                return { unitId: c.unitId, step: c.step || 1 };
-              }
-            }
-          }
-        }
-      }
-      return null;
-    }
 
-    function getNextLessonAssignment(progressMap, subjectId, lessonType) {
-      if (!subjectId || subjectId === 'gyoji' || subjectId === 'uchikiri') {
-        return { unitId: '', step: 1, content: '' };
-      }
-      const key = `${lessonType}_${subjectId}`;
-      const matchingUnits = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === lessonType);
-      if (matchingUnits.length === 0) {
-        return { unitId: '', step: 1, content: '' };
-      }
-
-      if (!progressMap[key]) {
-        const prev = findLastLessonProgressBeforeWeek(state.currentWeekIndex, subjectId, lessonType);
-        if (prev) {
-          const uIdx = matchingUnits.findIndex(u => u.id === prev.unitId);
-          if (uIdx !== -1) {
-            if (prev.step < matchingUnits[uIdx].lessons.length) {
-              progressMap[key] = { unitIdx: uIdx, step: prev.step + 1 };
-            } else if (uIdx + 1 < matchingUnits.length) {
-              progressMap[key] = { unitIdx: uIdx + 1, step: 1 };
-            } else {
-              progressMap[key] = { unitIdx: uIdx, step: prev.step };
-            }
-          } else {
-            progressMap[key] = { unitIdx: 0, step: 1 };
-          }
-        } else {
-          progressMap[key] = { unitIdx: 0, step: 1 };
-        }
-      }
-
-      const cur = progressMap[key];
-      const unit = matchingUnits[cur.unitIdx];
-      if (!unit) return { unitId: '', step: 1, content: '' };
-
-      const content = unit.lessons[cur.step - 1] || '';
-      const assigned = { unitId: unit.id, step: cur.step, content };
-
-      if (cur.step < unit.lessons.length) {
-        cur.step += 1;
-      } else if (cur.unitIdx + 1 < matchingUnits.length) {
-        cur.unitIdx += 1;
-        cur.step = 1;
-      }
-
-      return assigned;
-    }
-
-    function generateWeekFromTimetable(weekIndex, prevWeekIndex = null) {
-      const pattern = (state.weeks[weekIndex] && state.weeks[weekIndex].pattern) || getDefaultPatternForWeek(weekIndex);
-      const tt = baseTimetables[pattern] || baseTimetables.A;
-      const monday = getWeekMonday(weekIndex);
-      const activeModDays = getActiveModuleDays();
-
-      const progressMap = {};
-      if (prevWeekIndex && state.weeks[prevWeekIndex]) {
-        const prevWd = state.weeks[prevWeekIndex];
-        SUBJECTS.forEach(sub => {
-          ['regular', 'module'].forEach(lType => {
-            const matchingUnits = unitsData.filter(u => u.subjectId === sub.id && (u.type || 'regular') === lType);
-            if (matchingUnits.length === 0) return;
-            let lastUnitId = '';
-            let lastStep = 0;
-            if (lType === 'module') {
-              for (let d = 0; d < 5; d++) {
-                const m = prevWd.modules?.[d];
-                if (m && m.subjectId === sub.id && m.unitId) {
-                  lastUnitId = m.unitId;
-                  lastStep = m.step || 1;
-                }
-              }
-            } else {
-              for (let d = 0; d < 5; d++) {
-                for (let p = 1; p <= state.maxPeriods; p++) {
-                  const c = prevWd.cells?.[d]?.[p];
-                  if (c && c.subjectId === sub.id && c.unitId) {
-                    lastUnitId = c.unitId;
-                    lastStep = c.step || 1;
+          // 1) 朝モジュール（15分）
+          if (activeModDays.includes(d) && wd.modules && wd.modules[d]) {
+            const modSlot = wd.modules[d];
+            if (modSlot.subjectId) {
+              const matchingUnits = unitsData.filter(u => u.subjectId === modSlot.subjectId && (u.type || 'regular') === 'module');
+              if (matchingUnits.length > 0 && !modSlot.manualOverride) {
+                const next = getNextStepForSlot(modSlot.subjectId, 'module');
+                if (next && !next.exhausted) {
+                  modSlot.unitId = next.unitId;
+                  modSlot.step = next.step;
+                  modSlot.content = next.content;
+                } else if (next && next.exhausted) {
+                  // 単元リストの終端を超えた場合、かつて自動割り当てだったものだけクリア
+                  if (modSlot.unitId) {
+                    modSlot.unitId = '';
+                    modSlot.step = 1;
+                    modSlot.content = '';
                   }
                 }
               }
             }
-            if (lastUnitId) {
-              const uIdx = matchingUnits.findIndex(u => u.id === lastUnitId);
-              if (uIdx !== -1) {
-                if (lastStep < matchingUnits[uIdx].lessons.length) {
-                  progressMap[`${lType}_${sub.id}`] = { unitIdx: uIdx, step: lastStep + 1 };
-                } else if (uIdx + 1 < matchingUnits.length) {
-                  progressMap[`${lType}_${sub.id}`] = { unitIdx: uIdx + 1, step: 1 };
+          }
+
+          // 2) 1〜6校時（45分通常授業）
+          for (let p = 1; p <= state.maxPeriods; p++) {
+            const cell = wd.cells && wd.cells[d] && wd.cells[d][p];
+            if (!cell || !cell.subjectId) continue;
+            if (cell.subjectId === 'gyoji' || cell.subjectId === 'uchikiri') continue;
+
+            const matchingUnits = unitsData.filter(u => u.subjectId === cell.subjectId && (u.type || 'regular') === 'regular');
+            if (matchingUnits.length > 0 && !cell.manualOverride) {
+              const next = getNextStepForSlot(cell.subjectId, 'regular');
+              if (next && !next.exhausted) {
+                cell.unitId = next.unitId;
+                cell.step = next.step;
+                cell.content = next.content;
+              } else if (next && next.exhausted) {
+                if (cell.unitId) {
+                  cell.unitId = '';
+                  cell.step = 1;
+                  cell.content = '';
                 }
               }
             }
-          });
-        });
+          }
+        }
       }
+    }
+
+    function generateWeekFromTimetable(weekIndex) {
+      const pattern = (state.weeks[weekIndex] && state.weeks[weekIndex].pattern) || getDefaultPatternForWeek(weekIndex);
+      const tt = baseTimetables[pattern] || baseTimetables.A;
+      const monday = getWeekMonday(weekIndex);
+      const activeModDays = getActiveModuleDays();
 
       const existingWeek = state.weeks[weekIndex] || {};
       const weekData = {
@@ -1588,17 +1586,12 @@
         const isVacation = termInfo.isVacation;
 
         const modSubId = (!isVacation && !isHoliday && activeModDays.includes(d)) ? (tt.modules?.[d] || '') : '';
-        if (modSubId) {
-          const assignedMod = getNextLessonAssignment(progressMap, modSubId, 'module');
-          weekData.modules[d] = {
-            subjectId: modSubId,
-            unitId: assignedMod.unitId,
-            step: assignedMod.step,
-            content: assignedMod.content
-          };
-        } else {
-          weekData.modules[d] = { subjectId: '', unitId: '', step: 1, content: '' };
-        }
+        weekData.modules[d] = {
+          subjectId: modSubId,
+          unitId: '',
+          step: 1,
+          content: ''
+        };
 
         weekData.cells[d] = {};
         for (let p = 1; p <= state.maxPeriods; p++) {
@@ -1611,22 +1604,18 @@
             continue;
           }
           const subId = (tt[p] && tt[p][d]) ? tt[p][d] : '';
-          if (subId) {
-            const assigned = getNextLessonAssignment(progressMap, subId, 'regular');
-            weekData.cells[d][p] = {
-              subjectId: subId,
-              unitId: assigned.unitId,
-              step: assigned.step,
-              content: assigned.content
-            };
-          } else {
-            weekData.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '' };
-          }
+          weekData.cells[d][p] = {
+            subjectId: subId,
+            unitId: '',
+            step: 1,
+            content: ''
+          };
         }
       }
 
       state.weeks[weekIndex] = weekData;
-      return weekData;
+      recalculateAllUnitProgress();
+      return state.weeks[weekIndex];
     }
 
     // ==========================================
@@ -1635,7 +1624,7 @@
     function jumpToTodayWeek() {
       state.currentWeekIndex = getWeekIndexForDate(new Date());
       if (!state.weeks[state.currentWeekIndex]) {
-        generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+        generateWeekFromTimetable(state.currentWeekIndex);
       }
       saveAppToStorage();
       renderWeeklyBoard();
@@ -1647,7 +1636,9 @@
       const nextIdx = Math.max(1, prevIdx + delta);
       state.currentWeekIndex = nextIdx;
       if (!state.weeks[nextIdx]) {
-        generateWeekFromTimetable(nextIdx, delta > 0 ? prevIdx : nextIdx - 1);
+        generateWeekFromTimetable(nextIdx);
+      } else {
+        recalculateAllUnitProgress();
       }
       saveAppToStorage();
       renderWeeklyBoard();
@@ -1657,17 +1648,17 @@
       const wd = state.weeks[state.currentWeekIndex];
       if (!wd) return;
       wd.pattern = wd.pattern === 'A' ? 'B' : 'A';
-      generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+      generateWeekFromTimetable(state.currentWeekIndex);
       saveAppToStorage();
       renderWeeklyBoard();
       showToast(`${state.weeks[state.currentWeekIndex].pattern}週の時間割に切り替えました`);
     }
 
     function applyTimetableToCurrentWeek() {
-      generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+      generateWeekFromTimetable(state.currentWeekIndex);
       saveAppToStorage();
       renderWeeklyBoard();
-      showToast('基本時間割を今週に反映しました');
+      showToast('基本時間割を今週に反映しました（単元進度も自動調整済み）');
     }
 
     function applyPresetEventsForCurrentWeek() {
@@ -1702,9 +1693,10 @@
           appliedCount++;
         }
       }
+      recalculateAllUnitProgress();
       saveAppToStorage();
       renderWeeklyBoard();
-      showToast(appliedCount > 0 ? `${appliedCount}件の事前行事を今週に反映しました` : '今週に該当する事前行事はありません');
+      showToast(appliedCount > 0 ? `${appliedCount}件の事前行事を反映し、単元進度を後ろ倒ししました` : '今週に該当する事前行事はありません');
     }
 
     function saveWeeklyFocus(val) {
@@ -1751,7 +1743,7 @@
     function renderWeeklyBoard() {
       let wd = state.weeks[state.currentWeekIndex];
       if (!wd) {
-        wd = generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+        wd = generateWeekFromTimetable(state.currentWeekIndex);
       }
       const monday = getWeekMonday(state.currentWeekIndex);
       const friday = new Date(monday);
@@ -1978,7 +1970,6 @@
         const target = eff.target;
         const diff = Math.round((tVal - target) * 10) / 10;
 
-        // 他学年の対象外教科で、かつ時数も0の場合は表示をスッキリ省略
         if (target === 0 && wVal === 0 && (totalCounts[sub.id] || 0) === 0 && sub.id !== 'gyoji' && sub.id !== 'uchikiri') {
           return;
         }
@@ -2120,32 +2111,42 @@
       const step = parseInt(document.getElementById('modal-step-select').value, 10) || 1;
       const content = document.getElementById('modal-content-input').value.trim();
 
-      const payload = { subjectId, unitId, step, content };
+      const unit = unitsData.find(u => u.id === unitId);
+      const defaultLessonContent = unit ? (unit.lessons[step - 1] || '') : '';
+      // 単元の既定文言以外を直接手入力した場合のみmanualOverrideにする
+      const isCustomManual = (!unitId && content !== '') || (unitId && content !== defaultLessonContent);
+
+      const payload = { subjectId, unitId, step, content, manualOverride: isCustomManual };
       if (periodOrModule === 'module') {
         wd.modules[dayIdx] = payload;
       } else {
         wd.cells[dayIdx][periodOrModule] = payload;
       }
+
+      // 教科変更や単元進度のズレを全週にわたって自動連番・スライド再計算
+      recalculateAllUnitProgress();
+
       saveAppToStorage();
       closeCellModal();
       renderWeeklyBoard();
-      showToast('コマを更新しました');
+      showToast('コマを更新し、単元の順番を自動調整しました');
     }
 
     function clearCellData() {
       if (!state.editingTarget) return;
       const wd = state.weeks[state.currentWeekIndex];
       const { dayIdx, periodOrModule } = state.editingTarget;
-      const empty = { subjectId: '', unitId: '', step: 1, content: '' };
+      const empty = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false };
       if (periodOrModule === 'module') {
         wd.modules[dayIdx] = empty;
       } else {
         wd.cells[dayIdx][periodOrModule] = empty;
       }
+      recalculateAllUnitProgress();
       saveAppToStorage();
       closeCellModal();
       renderWeeklyBoard();
-      showToast('コマを空にしました');
+      showToast('コマを空にし、単元の順番を自動調整しました');
     }
 
     // 行事モーダル
@@ -2195,6 +2196,7 @@
       const name = document.getElementById('event-name-input').value.trim() || (state.currentEventType === 'holiday' ? '休業日' : '特別行事');
       const startPeriod = parseInt(document.getElementById('event-start-period').value, 10) || 1;
       const duration = parseInt(document.getElementById('event-duration').value, 10) || 1;
+      const shouldShift = document.getElementById('event-shift-units')?.checked ?? true;
 
       wd.events[d] = { type: state.currentEventType, name, startPeriod, duration };
 
@@ -2211,21 +2213,25 @@
         }
       }
 
+      if (shouldShift) {
+        recalculateAllUnitProgress();
+      }
+
       saveAppToStorage();
       closeEventModal();
       renderWeeklyBoard();
-      showToast('行事・予定を登録しました');
+      showToast(shouldShift ? '行事を登録し、重なった授業の単元を後ろへスライドしました' : '行事・予定を登録しました');
     }
 
     function removeDayEvent() {
       if (state.editingEventDay === null) return;
       const wd = state.weeks[state.currentWeekIndex];
       delete wd.events[state.editingEventDay];
-      generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
+      generateWeekFromTimetable(state.currentWeekIndex);
       saveAppToStorage();
       closeEventModal();
       renderWeeklyBoard();
-      showToast('行事を削除しました');
+      showToast('行事を削除し、元の時間割と単元順に戻しました');
     }
 
     // ==========================================
@@ -2358,7 +2364,7 @@
         if (idx !== -1) {
           unitsData[idx] = { ...unitsData[idx], subjectId, type: lessonType, title, lessons };
         }
-        showToast('単元内容を変更して保存しました');
+        showToast('単元内容を変更し、時間割の順番に自動反映しました');
       } else {
         unitsData.push({
           id: 'u-' + Date.now(),
@@ -2367,9 +2373,10 @@
           title,
           lessons
         });
-        showToast('新しい単元を登録しました');
+        showToast('新しい単元を登録し、時間割へ自動配置しました');
       }
 
+      recalculateAllUnitProgress();
       resetUnitForm();
       saveAppToStorage();
       renderUnitList();
@@ -2410,9 +2417,11 @@
     function deleteUnit(unitId) {
       unitsData = unitsData.filter(u => u.id !== unitId);
       if (state.editingUnitId === unitId) resetUnitForm();
+      recalculateAllUnitProgress();
       saveAppToStorage();
       renderUnitList();
-      showToast('単元を削除しました');
+      renderWeeklyBoard();
+      showToast('単元を削除し、順番を詰めました');
     }
 
     function renderUnitList() {
@@ -2482,6 +2491,7 @@
         term3: { start: document.getElementById('term3-start').value, end: document.getElementById('term3-end').value }
       };
       updateMetaDisplay();
+      recalculateAllUnitProgress();
       saveAppToStorage();
       renderTimetableEditor();
       renderWeeklyBoard();
@@ -2668,7 +2678,7 @@
     }
 
     // ==========================================
-    // 11. ④ 年間計画ビュー（1文字略称＆プルダウン即時変更）
+    // 11. ④ 年間計画ビュー（1文字略称＆プルダウン即時変更＋自動スライド）
     // ==========================================
     function renderAnnualPlanView() {
       const tbody = document.getElementById('annual-plan-tbody');
@@ -2692,7 +2702,7 @@
           if (monthFilter !== 'ALL' && String(m) !== monthFilter) continue;
 
           if (!state.weeks[w] && !weekGenerated) {
-            generateWeekFromTimetable(w, w - 1);
+            generateWeekFromTimetable(w);
             weekGenerated = true;
           }
           const wd = state.weeks[w];
@@ -2753,48 +2763,27 @@
 
     function onAnnualSubjectChange(weekIdx, dayIdx, periodOrMod, newSubId) {
       if (!state.weeks[weekIdx]) {
-        generateWeekFromTimetable(weekIdx, weekIdx - 1);
+        generateWeekFromTimetable(weekIdx);
       }
       const wd = state.weeks[weekIdx];
       const isMod = periodOrMod === 'module';
-      const lType = isMod ? 'module' : 'regular';
 
-      let unitId = '';
-      let step = 1;
-      let content = '';
-      if (newSubId && newSubId !== 'gyoji' && newSubId !== 'uchikiri') {
-        const prev = findLastLessonProgressBeforeWeek(weekIdx, newSubId, lType);
-        const matching = unitsData.filter(u => u.subjectId === newSubId && (u.type || 'regular') === lType);
-        if (matching.length > 0) {
-          if (prev) {
-            const uIdx = matching.findIndex(u => u.id === prev.unitId);
-            if (uIdx !== -1 && prev.step < matching[uIdx].lessons.length) {
-              unitId = matching[uIdx].id;
-              step = prev.step + 1;
-              content = matching[uIdx].lessons[step - 1] || '';
-            } else if (uIdx !== -1 && uIdx + 1 < matching.length) {
-              unitId = matching[uIdx + 1].id;
-              step = 1;
-              content = matching[uIdx + 1].lessons[0] || '';
-            } else {
-              unitId = matching[0].id;
-              step = 1;
-              content = matching[0].lessons[0] || '';
-            }
-          } else {
-            unitId = matching[0].id;
-            step = 1;
-            content = matching[0].lessons[0] || '';
-          }
-        }
-      }
+      const payload = {
+        subjectId: newSubId,
+        unitId: '',
+        step: 1,
+        content: newSubId === 'gyoji' ? '行事' : '',
+        manualOverride: false
+      };
 
-      const payload = { subjectId: newSubId, unitId, step, content };
       if (isMod) {
         wd.modules[dayIdx] = payload;
       } else {
         wd.cells[dayIdx][parseInt(periodOrMod, 10)] = payload;
       }
+
+      // 変更したコマ以降の単元進度（1時・2時…）を全週で自動スライド再計算
+      recalculateAllUnitProgress();
 
       saveAppToStorage();
       renderAnnualPlanView();
@@ -2802,7 +2791,7 @@
         renderWeeklyBoard();
       }
       const sub = newSubId ? getSubject(newSubId) : null;
-      showToast(sub ? `${sub.name}に変更しました` : '空きコマに変更しました');
+      showToast(sub ? `${sub.name}に変更し、単元の順番を自動スライドしました` : '空きコマに変更し、単元の順番を自動スライドしました');
     }
 
     // ==========================================
@@ -2908,9 +2897,11 @@
       }
 
       if (!state.weeks[state.currentWeekIndex]) {
-        generateWeekFromTimetable(state.currentWeekIndex, state.currentWeekIndex - 1);
-        saveAppToStorage();
+        generateWeekFromTimetable(state.currentWeekIndex);
+      } else {
+        recalculateAllUnitProgress();
       }
+      saveAppToStorage();
       renderTimetableEditor();
       renderUnitList();
       renderPresetEventsList();
