@@ -132,16 +132,16 @@
   <!-- ==========================================
        TOP NAVIGATION HEADER
        ========================================== -->
-  <header class="no-print sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+  <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-brand-500/20 shrink-0">
           <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
         </div>
-        <div>
+        <div class="hidden sm:block">
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">スマート週案メーカー</h1>
-            <span id="header-storage-status" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">スマート週案メーカー</h1>
+            <span id="header-storage-status" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
               自動保存OK
             </span>
           </div>
@@ -149,41 +149,41 @@
         </div>
       </div>
 
-      <!-- ナビゲーションタブ -->
-      <nav class="flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200/60 overflow-x-auto">
-        <button type="button" onclick="switchTab('weekly')" id="tab-btn-weekly" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-700 shadow-sm">
-          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+      <!-- ナビゲーションタブ（スマホでも文字が縦割れしないよう whitespace-nowrap 指定） -->
+      <nav class="flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200/60 overflow-x-auto max-w-full">
+        <button type="button" onclick="switchTab('weekly')" id="tab-btn-weekly" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-700 shadow-sm">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           <span>週案ボード</span>
         </button>
-        <button type="button" onclick="switchTab('timetable')" id="tab-btn-timetable" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
-          <i data-lucide="clock" class="w-4 h-4"></i>
-          <span>① 基本時間割(A/B)</span>
+        <button type="button" onclick="switchTab('timetable')" id="tab-btn-timetable" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="clock" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span>① 基本時間割</span>
         </button>
-        <button type="button" onclick="switchTab('units')" id="tab-btn-units" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
-          <span>② 単元一覧・順番</span>
+        <button type="button" onclick="switchTab('units')" id="tab-btn-units" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span>② 単元一覧</span>
         </button>
-        <button type="button" onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
-          <i data-lucide="settings-2" class="w-4 h-4"></i>
-          <span>③ 学期・行事・Excel</span>
+        <button type="button" onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span>③ 学期・行事</span>
         </button>
-        <button type="button" onclick="switchTab('annual')" id="tab-btn-annual" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
-          <i data-lucide="calendar-range" class="w-4 h-4"></i>
+        <button type="button" onclick="switchTab('annual')" id="tab-btn-annual" class="tab-btn shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <i data-lucide="calendar-range" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           <span>④ 年間計画</span>
         </button>
       </nav>
 
-      <!-- 右側アクション -->
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="exportBackupJson()" title="他の端末に引き継ぐための全データ保存" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all">
+      <!-- 右側アクション（iOS Safari対応の即時window.print呼び出し） -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="exportBackupJson()" title="全データ保存" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span class="hidden md:inline">データ保存</span>
         </button>
-        <button type="button" onclick="exportToExcel()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 transition-all">
+        <button type="button" onclick="exportToExcel()" title="Excel出力" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 transition-all">
           <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Excel出力</span>
         </button>
-        <button type="button" onclick="printWeeklyPlan()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition-all">
+        <button type="button" onclick="triggerNativePrint()" title="A4印刷 / PDF保存" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition-all">
           <i data-lucide="printer" class="w-4 h-4"></i>
           <span class="hidden sm:inline">A4印刷</span>
         </button>
@@ -197,20 +197,20 @@
   <!-- ==========================================
        MAIN CONTENT AREA
        ========================================== -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
     <!-- ==========================================================
          VIEW 1: 週案ボード & 自動時数集計（メイン画面）
          ========================================================== -->
-    <section id="view-weekly" class="space-y-5">
+    <section id="view-weekly" class="space-y-4 sm:space-y-5">
       <!-- 週コントロールバー -->
-      <div class="no-print bg-white rounded-3xl p-4 shadow-xs border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
+      <div class="no-print bg-white rounded-3xl p-3.5 sm:p-4 shadow-xs border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
           <div class="flex items-center bg-slate-100 rounded-2xl p-1">
             <button type="button" onclick="changeWeek(-1)" class="p-2 rounded-xl hover:bg-white hover:shadow-xs text-slate-600 transition-all" title="前の週">
               <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
-            <div class="px-4 text-center min-w-[200px]">
+            <div class="px-3 sm:px-4 text-center min-w-[180px] sm:min-w-[200px]">
               <div class="flex items-center justify-center gap-1.5 mb-0.5">
                 <span id="week-term-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-700">2学期</span>
                 <span id="week-number-badge" class="text-[11px] font-bold text-brand-600 uppercase tracking-wider">第23週</span>
@@ -218,9 +218,9 @@
                   A週
                 </button>
               </div>
-              <div id="week-date-range" class="text-sm sm:text-base font-extrabold text-slate-900">2026年 10月19日(月) 〜 10月23日(金)</div>
+              <div id="week-date-range" class="text-xs sm:text-base font-extrabold text-slate-900">2026年 10月19日(月) 〜 10月23日(金)</div>
             </div>
-            <button type="button" onclick="changeWeek(1)" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1 shadow-sm transition-all" title="次の週へ（単元の続きが自動配置されます）">
+            <button type="button" onclick="changeWeek(1)" class="px-2.5 sm:px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1 shadow-sm transition-all" title="次の週へ">
               <span>次の週</span>
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
@@ -240,11 +240,11 @@
           <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-xl border border-rose-200">
             ※基本時間割からの変更は赤字表示
           </span>
-          <button type="button" onclick="applyPresetEventsForCurrentWeek()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors">
+          <button type="button" onclick="applyPresetEventsForCurrentWeek()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors">
             <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
             <span>事前行事を反映</span>
           </button>
-          <button type="button" onclick="applyTimetableToCurrentWeek()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition-colors">
+          <button type="button" onclick="applyTimetableToCurrentWeek()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition-colors">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span>基本時間割を今週に反映</span>
           </button>
@@ -1172,25 +1172,14 @@
     }
 
     // ==========================================
-    // A4印刷処理（iframe・プレビュー環境でも動作するようフォールバック搭載）
+    // iPhone / Safari 対応の同期即時プリント呼び出し
     // ==========================================
-    function printWeeklyPlan() {
-      try {
-        if (state.activeTab !== 'weekly') {
-          switchTab('weekly', false);
-        }
-        renderWeeklyBoard();
-        setTimeout(() => {
-          try {
-            window.focus();
-            window.print();
-          } catch (e) {
-            showToast('印刷ダイアログが開けない場合は Ctrl+P（Macは Cmd+P）を押してください');
-          }
-        }, 120);
-      } catch (err) {
-        showToast('キーボードの Ctrl+P（Macは Cmd+P）でA4印刷できます');
+    function triggerNativePrint() {
+      if (state.activeTab !== 'weekly') {
+        switchTab('weekly', false);
       }
+      // ユーザー操作の同期イベント内で直接 window.print() を呼ぶことで iOS Safari のブロックを回避
+      window.print();
     }
 
     const STORAGE_KEY = 'smart_weekly_plan_v3';
@@ -1657,6 +1646,29 @@
       }
     }
 
+    // 「打ち切り」「行事」や教科不一致の古い unitId を確実にクリーンアップするヘルパー
+    function sanitizeSlotUnitBinding(slot, lessonType) {
+      if (!slot) return;
+      if (!slot.subjectId || slot.subjectId === 'uchikiri' || slot.subjectId === 'gyoji') {
+        slot.unitId = '';
+        slot.step = 1;
+        slot.unitAnchor = false;
+        slot.manualOverride = false;
+        if (slot.subjectId === 'uchikiri' && !slot.content) {
+          slot.content = '授業打ち切り';
+        }
+        return;
+      }
+      if (slot.unitId) {
+        const unit = unitsData.find(u => u.id === slot.unitId);
+        if (!unit || unit.subjectId !== slot.subjectId || (unit.type || 'regular') !== lessonType) {
+          slot.unitId = '';
+          slot.step = 1;
+          slot.unitAnchor = false;
+        }
+      }
+    }
+
     function recalculateAllUnitProgress() {
       ensureAllAcademicWeeksInitialized();
 
@@ -1680,7 +1692,10 @@
       }
 
       function processSlot(slot, subjectId, lessonType) {
-        if (!slot || !subjectId || subjectId === 'gyoji' || subjectId === 'uchikiri') {
+        if (!slot) return;
+        sanitizeSlotUnitBinding(slot, lessonType);
+
+        if (!subjectId || subjectId === 'gyoji' || subjectId === 'uchikiri') {
           return;
         }
         const matchingUnits = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === lessonType);
@@ -1986,7 +2001,8 @@
           const isModChanged = (mod?.subjectId || '') !== baseModSubId;
 
           if (modSub) {
-            const modUnit = unitsData.find(u => u.id === mod.unitId);
+            const isSpecialSlot = modSub.id === 'uchikiri' || modSub.id === 'gyoji';
+            const modUnit = !isSpecialSlot ? unitsData.find(u => u.id === mod.unitId) : null;
             const stepText = modUnit ? `${mod.step}/${modUnit.lessons.length}` : '';
             const cardBorderClass = isModChanged ? 'border-2 border-red-500 bg-red-50/70' : `border ${modSub.bg} ${modSub.border}`;
             const titleTextClass = isModChanged ? 'text-red-600' : modSub.text;
@@ -2056,16 +2072,15 @@
 
           const cell = wd.cells?.[d]?.[p];
           const sub = cell && cell.subjectId ? getSubject(cell.subjectId) : null;
-          // 基本時間割（A週またはB週）の教科と異なるかを判定
           const baseSubId = (baseTt[p] && baseTt[p][d]) ? baseTt[p][d] : '';
           const currentSubId = cell?.subjectId || '';
           const isChangedFromBase = currentSubId !== baseSubId;
 
           if (sub) {
-            const unit = unitsData.find(u => u.id === cell.unitId);
+            const isSpecialSlot = sub.id === 'uchikiri' || sub.id === 'gyoji';
+            const unit = !isSpecialSlot ? unitsData.find(u => u.id === cell.unitId) : null;
             const stepBadge = unit ? `${cell.step}/${unit.lessons.length}` : '';
 
-            // 基本時間割から変わったコマは赤枠＋赤字にする
             const containerClass = isChangedFromBase
               ? 'border-2 border-red-500 bg-red-50/75'
               : `border ${sub.bg} ${sub.border}`;
@@ -2076,6 +2091,8 @@
             const contentTextClass = isChangedFromBase ? 'text-red-700 font-bold' : 'text-slate-800 font-medium';
             const stepTextClass = isChangedFromBase ? 'text-red-600' : 'text-slate-500';
 
+            const defaultSpecialLabel = sub.id === 'uchikiri' ? '授業打ち切り' : (sub.id === 'gyoji' ? (ev?.name || '行事') : '');
+
             td.innerHTML = `
               <button type="button" onclick="openCellModal(${d}, ${p})" class="w-full h-full text-left p-2 rounded-2xl ${containerClass} hover:shadow-xs transition-all flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-1">
@@ -2084,7 +2101,7 @@
                 </div>
                 <div class="mt-1">
                   ${unit ? `<div class="text-[10px] font-bold ${unitTextClass} truncate">${unit.title}</div>` : ''}
-                  <div class="text-[11px] ${contentTextClass} line-clamp-2 leading-snug">${cell.content || (sub.id === 'uchikiri' ? '授業打ち切り' : (sub.id === 'gyoji' ? (ev?.name || '行事') : ''))}</div>
+                  <div class="text-[11px] ${contentTextClass} line-clamp-2 leading-snug">${cell.content || defaultSpecialLabel}</div>
                 </div>
               </button>
             `;
@@ -2332,8 +2349,14 @@
       const stepSelect = document.getElementById('modal-step-select');
       const contentInput = document.getElementById('modal-content-input');
 
+      // 「打ち切り」「行事」を選んだときは単元選択欄をリセットして空にする（以前の教科の単元が残らないようにする）
       if (subjectId === 'uchikiri' || subjectId === 'gyoji') {
         unitSection.classList.add('hidden');
+        unitSelect.innerHTML = '<option value="">（単元なし）</option>';
+        unitSelect.value = '';
+        stepSelect.innerHTML = '<option value="1">-</option>';
+        stepSelect.value = '1';
+
         const wd = state.weeks[state.currentWeekIndex];
         const dayIdx = state.editingTarget?.dayIdx;
         const dayEventName = (dayIdx !== undefined && wd?.events?.[dayIdx]?.name) ? wd.events[dayIdx].name : '';
@@ -2353,6 +2376,8 @@
         unitSelect.value = selectedUnitId;
       } else if (matching.length > 0 && !currentContent) {
         unitSelect.value = matching[0].id;
+      } else {
+        unitSelect.value = '';
       }
 
       onModalUnitChange(selectedStep, currentContent);
@@ -2391,14 +2416,17 @@
       const wd = state.weeks[state.currentWeekIndex];
       const { dayIdx, periodOrModule } = state.editingTarget;
       const subjectId = document.getElementById('modal-subject-grid').dataset.selectedSubject;
-      const unitId = document.getElementById('modal-unit-select').value;
-      const step = parseInt(document.getElementById('modal-step-select').value, 10) || 1;
+      const isSpecialSlot = subjectId === 'uchikiri' || subjectId === 'gyoji';
+
+      // 「打ち切り」「行事」の場合は必ず unitId と unitAnchor を空にして保存する
+      const unitId = isSpecialSlot ? '' : document.getElementById('modal-unit-select').value;
+      const step = isSpecialSlot ? 1 : (parseInt(document.getElementById('modal-step-select').value, 10) || 1);
       const content = document.getElementById('modal-content-input').value.trim();
 
-      const unit = unitsData.find(u => u.id === unitId);
+      const unit = !isSpecialSlot ? unitsData.find(u => u.id === unitId) : null;
       const defaultLessonContent = unit ? (unit.lessons[step - 1] || '') : '';
-      const isCustomManual = (!unitId && content !== '') || (unitId && content !== defaultLessonContent);
-      const isUnitAnchor = Boolean(unitId);
+      const isCustomManual = !isSpecialSlot && ((!unitId && content !== '') || (unitId && content !== defaultLessonContent));
+      const isUnitAnchor = !isSpecialSlot && Boolean(unitId);
 
       const payload = {
         subjectId,
@@ -3107,7 +3135,7 @@
         subjectId: newSubId,
         unitId: '',
         step: 1,
-        content: newSubId === 'gyoji' ? (wd.events?.[dayIdx]?.name || '行事') : '',
+        content: newSubId === 'gyoji' ? (wd.events?.[dayIdx]?.name || '行事') : (newSubId === 'uchikiri' ? '授業打ち切り' : ''),
         manualOverride: false,
         unitAnchor: false
       };
@@ -3143,10 +3171,10 @@
         const btn = document.getElementById(`tab-btn-${v}`);
         if (v === tabName) {
           el.classList.remove('hidden');
-          btn.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-700 shadow-sm';
+          btn.className = 'tab-btn shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-700 shadow-sm';
         } else {
           el.classList.add('hidden');
-          btn.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          btn.className = 'tab-btn shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
         }
       });
 
