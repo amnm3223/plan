@@ -150,9 +150,6 @@
         <div class="hidden sm:block">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">スマート週案メーカー</h1>
-            <span id="header-storage-status" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-              下校時刻対応版
-            </span>
           </div>
           <p class="text-[11px] text-slate-500 hidden md:block">書写対応・下校時刻管理・時間割変更の赤字表示・学期別時数自動集計</p>
         </div>
@@ -219,12 +216,13 @@
             <button type="button" onclick="changeWeek(-1)" class="p-2 rounded-xl hover:bg-white hover:shadow-xs text-slate-600 transition-all" title="前の週">
               <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
-            <div class="px-3 sm:px-4 text-center min-w-[180px] sm:min-w-[200px]">
+            <div class="px-3 sm:px-4 text-center min-w-[190px] sm:min-w-[220px]">
               <div class="flex items-center justify-center gap-1.5 mb-0.5">
                 <span id="week-term-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-700">2学期</span>
                 <span id="week-number-badge" class="text-[11px] font-bold text-brand-600 uppercase tracking-wider">第23週</span>
-                <button type="button" onclick="toggleCurrentWeekPattern()" id="week-pattern-badge" title="クリックでA週/B週を切り替え" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
-                  A週
+                <button type="button" onclick="toggleCurrentWeekPattern()" id="week-pattern-badge" title="クリックで今週だけ臨時でA週/B週に切り替え" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex items-center gap-1">
+                  <span>A週</span>
+                  <span class="text-[9px] opacity-85">⇄切替</span>
                 </button>
               </div>
               <div id="week-date-range" class="text-xs sm:text-base font-extrabold text-slate-900">2026年 10月19日(月) 〜 10月23日(金)</div>
@@ -284,7 +282,7 @@
                   <th id="day-header-3" class="w-[18.4%] py-2.5 px-2 text-center border-r border-slate-200"></th>
                   <th id="day-header-4" class="w-[18.4%] py-2.5 px-2 text-center"></th>
                 </tr>
-                <!-- 下校時刻行（日付と行事の間に追加） -->
+                <!-- 下校時刻行（日付と行事の間） -->
                 <tr class="bg-sky-50/50 border-b border-slate-200">
                   <td class="py-1.5 px-1 text-center text-[10.5px] font-bold text-sky-700 border-r border-slate-200 leading-tight">下校<br>時刻</td>
                   <td id="dismissal-cell-0" class="p-1 border-r border-slate-200 align-middle"></td>
@@ -421,7 +419,7 @@
             <button type="button" id="copy-a-to-b-btn" onclick="copyPatternAToB()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
               A週の内容をコピー
             </button>
-            <button type="button" onclick="applyTimetableToAllUneditedWeeks(); switchTab('weekly');" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all">
+            <button type="button" onclick="confirmAndApplyAllWeeks()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all">
               保存して全週へ反映
             </button>
           </div>
@@ -644,7 +642,7 @@
 
         <!-- 右側：下校時刻リスト入力 ＆ 年間行事計画の自動抽出 -->
         <div class="lg:col-span-7 space-y-5">
-          <!-- ★新規追加：下校時刻リストの一括入力パネル -->
+          <!-- 下校時刻リストの一括入力パネル -->
           <div class="bg-white rounded-3xl p-6 shadow-xs border border-sky-200/90 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1176,7 +1174,7 @@
         term2: { start: '2026-08-25', end: '2026-12-24' },
         term3: { start: '2027-01-07', end: '2027-03-24' }
       },
-      dismissalTimes: {}, // { '2027-01-19': '13時20分', ... }
+      dismissalTimes: {},
       presetEvents: [
         { id: 'pe-init-1', date: '2026-10-27', name: '避難訓練', gradeLabel: '全学年', type: 'event' }
       ],
@@ -1344,15 +1342,6 @@
       }
     }
 
-    function updateStorageStatusBadge(savedMode = '下校時刻対応版') {
-      const weekCount = Object.keys(state.weeks || {}).length;
-      const unitCount = (unitsData || []).length;
-      const badge = document.getElementById('header-storage-status');
-      if (badge) {
-        badge.textContent = `${savedMode} (${weekCount}週/${unitCount}単元)`;
-      }
-    }
-
     function buildStoragePayloadString() {
       const payload = {
         savedAt: Date.now(),
@@ -1379,23 +1368,14 @@
 
     function saveAppToStorage() {
       const jsonStr = buildStoragePayloadString();
-      let savedViaLocal = false;
-
-      try {
-        localStorage.setItem(STORAGE_KEY, jsonStr);
-        savedViaLocal = true;
-      } catch (e) {}
-
+      try { localStorage.setItem(STORAGE_KEY, jsonStr); } catch (e) {}
       try { sessionStorage.setItem(STORAGE_KEY, jsonStr); } catch (e) {}
       try { window.name = 'SWP_BACKUP:' + jsonStr; } catch (e) {}
 
       Promise.all([
         saveToIndexedDB(jsonStr),
         saveToCacheStorage(jsonStr)
-      ]).then(([idbOk, cacheOk]) => {
-        const isPersistent = savedViaLocal || idbOk || cacheOk;
-        const modeLabel = isPersistent ? '下校時刻対応版' : '一時保存';
-        updateStorageStatusBadge(modeLabel);
+      ]).then(() => {
         const indicator = document.getElementById('last-saved-indicator');
         if (indicator) {
           const now = new Date();
@@ -1473,7 +1453,6 @@
       try {
         const found = await findSavedPayloadFromAnySource();
         if (!found) {
-          updateStorageStatusBadge('下校時刻対応版');
           return false;
         }
         const { parsed, source } = found;
@@ -1524,7 +1503,6 @@
         if (source === 'legacy') {
           saveAppToStorage();
         }
-        updateStorageStatusBadge('下校時刻対応版');
         return true;
       } catch (e) {
         return false;
@@ -1576,6 +1554,9 @@
     }
 
     async function resetAllSavedData() {
+      if (!confirm('保存されているすべてのデータを初期状態に戻しますか？この操作は元に戻せません。')) {
+        return;
+      }
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
       try { window.name = ''; } catch (e) {}
@@ -1611,7 +1592,6 @@
         let rest = line.replace(dateMatch[0], '').replace(/^[\s:：・\-〜]+/, '').trim();
         if (!rest) return;
 
-        // 13:20 のようなコロン表記は 13時20分 に見やすく整形（すでに「時」が入っていればそのまま）
         rest = rest.replace(/^(\d{1,2}):(\d{2})/, '$1時$2分');
 
         state.dismissalTimes[ymd] = rest;
@@ -1651,6 +1631,7 @@
     }
 
     function clearAllDismissalTimes() {
+      if (!confirm('登録済みの下校時刻をすべて削除しますか？')) return;
       state.dismissalTimes = {};
       saveAppToStorage();
       renderDismissalTimesList();
@@ -1776,8 +1757,8 @@
       return appliedCount;
     }
 
-    function buildSingleWeekStructure(weekIndex) {
-      const pattern = (state.weeks[weekIndex] && state.weeks[weekIndex].pattern) || getDefaultPatternForWeek(weekIndex);
+    function buildSingleWeekStructure(weekIndex, forcedPattern = null) {
+      const pattern = forcedPattern || (state.weeks[weekIndex] && state.weeks[weekIndex].pattern) || getDefaultPatternForWeek(weekIndex);
       const tt = baseTimetables[pattern] || baseTimetables.A;
       const monday = getWeekMonday(weekIndex);
       const activeModDays = getActiveModuleDays();
@@ -1785,6 +1766,7 @@
       const existingWeek = state.weeks[weekIndex] || {};
       const weekData = {
         pattern,
+        isTemporaryPattern: existingWeek.isTemporaryPattern || false,
         focusText: existingWeek.focusText || '',
         vacationNotes: existingWeek.vacationNotes || {},
         events: existingWeek.events || {},
@@ -2005,10 +1987,23 @@
       return state.weeks[weekIndex];
     }
 
+    function confirmAndApplyAllWeeks() {
+      const ok = confirm(
+        '【確認】すべての週（1学期〜3学期）の時間割を基本時間割で上書きしますか？\n\n※すでに各週で個別に変更した時間割（赤字枠）もすべてリセットされます。'
+      );
+      if (!ok) return;
+      applyTimetableToAllUneditedWeeks();
+      switchTab('weekly');
+    }
+
     function applyTimetableToAllUneditedWeeks() {
       const maxWeek = Math.max(53, state.currentWeekIndex);
       for (let w = 1; w <= maxWeek; w++) {
-        buildSingleWeekStructure(w);
+        const defaultPat = getDefaultPatternForWeek(w);
+        if (state.weeks[w]) {
+          state.weeks[w].isTemporaryPattern = false;
+        }
+        buildSingleWeekStructure(w, defaultPat);
       }
       syncAllPresetEventsToWeeks(true);
       recalculateAllUnitProgress();
@@ -2018,7 +2013,7 @@
     }
 
     // ==========================================
-    // 5. 週案ボード描画（日付→下校時刻→行事→モジュール→授業）
+    // 5. 週案ボード描画＆操作
     // ==========================================
     function jumpToTodayWeek() {
       state.currentWeekIndex = getWeekIndexForDate(new Date());
@@ -2039,14 +2034,32 @@
     function toggleCurrentWeekPattern() {
       const wd = state.weeks[state.currentWeekIndex];
       if (!wd) return;
-      wd.pattern = wd.pattern === 'A' ? 'B' : 'A';
+      const nextPat = wd.pattern === 'A' ? 'B' : 'A';
+      const defaultPat = getDefaultPatternForWeek(state.currentWeekIndex);
+      const isTemp = nextPat !== defaultPat;
+
+      const msg = isTemp
+        ? `第${state.currentWeekIndex}週を臨時で「${nextPat}週」に変更しますか？\n\n（※前後の週のA週・B週の順番はそのまま保たれ、今週だけ${nextPat}週の時間割になります）`
+        : `第${state.currentWeekIndex}週を通常の「${nextPat}週」に戻しますか？`;
+
+      if (!confirm(msg)) return;
+
+      wd.pattern = nextPat;
+      wd.isTemporaryPattern = isTemp;
       generateWeekFromTimetable(state.currentWeekIndex);
       saveAppToStorage();
       renderWeeklyBoard();
-      showToast(`${state.weeks[state.currentWeekIndex].pattern}週の時間割に切り替えました`);
+      showToast(isTemp ? `今週（第${state.currentWeekIndex}週）を臨時で${nextPat}週に切り替えました` : `通常の${nextPat}週に戻しました`);
     }
 
     function applyTimetableToCurrentWeek() {
+      const wd = state.weeks[state.currentWeekIndex];
+      const pat = wd ? wd.pattern : 'A';
+      const ok = confirm(
+        `【確認】第${state.currentWeekIndex}週（${pat}週）の時間割を基本時間割に戻しますか？\n\n※今週個別に変更したコマはリセットされ、基本時間割が再配置されます（他の週は変わりません）。`
+      );
+      if (!ok) return;
+
       generateWeekFromTimetable(state.currentWeekIndex);
       saveAppToStorage();
       renderWeeklyBoard();
@@ -2138,6 +2151,8 @@
       const dayNames = ['月', '火', '水', '木', '金'];
       const activeModDays = getActiveModuleDays();
       const baseTt = baseTimetables[wd.pattern] || baseTimetables.A;
+      const defaultPat = getDefaultPatternForWeek(state.currentWeekIndex);
+      const isTempPattern = wd.pattern !== defaultPat;
 
       const wednesday = new Date(monday);
       wednesday.setDate(monday.getDate() + 2);
@@ -2151,15 +2166,19 @@
 
       document.getElementById('week-number-badge').textContent = `第${state.currentWeekIndex}週`;
       const patternBadge = document.getElementById('week-pattern-badge');
-      patternBadge.textContent = `${wd.pattern}週`;
-      patternBadge.className = wd.pattern === 'A'
-        ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors'
-        : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-600 text-white hover:bg-purple-700 transition-colors';
+      patternBadge.innerHTML = isTempPattern
+        ? `<span>臨時${wd.pattern}週</span><span class="text-[9px] opacity-90">⇄戻す</span>`
+        : `<span>${wd.pattern}週</span><span class="text-[9px] opacity-85">⇄切替</span>`;
+      patternBadge.className = isTempPattern
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-600 text-white hover:bg-amber-700 transition-colors flex items-center gap-1 shadow-2xs'
+        : (wd.pattern === 'A'
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex items-center gap-1'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-600 text-white hover:bg-purple-700 transition-colors flex items-center gap-1');
 
       const rangeText = `${monday.getFullYear()}年 ${monday.getMonth() + 1}月${monday.getDate()}日(月) 〜 ${friday.getMonth() + 1}月${friday.getDate()}日(金)`;
       document.getElementById('week-date-range').textContent = rangeText;
       const printTitle = document.getElementById('print-week-title');
-      if (printTitle) printTitle.textContent = `第${state.currentWeekIndex}週（${wd.pattern}週） ${rangeText}`;
+      if (printTitle) printTitle.textContent = `第${state.currentWeekIndex}週（${isTempPattern ? '臨時' : ''}${wd.pattern}週） ${rangeText}`;
 
       document.getElementById('weekly-focus-text').value = wd.focusText || '';
 
@@ -2799,6 +2818,7 @@
     }
 
     function copyPatternAToB() {
+      if (!confirm('A週の時間割の内容をB週へ上書きコピーしますか？')) return;
       baseTimetables.B = JSON.parse(JSON.stringify(baseTimetables.A));
       saveAppToStorage();
       renderTimetableEditor();
@@ -2993,6 +3013,7 @@
     }
 
     function deleteUnit(unitId) {
+      if (!confirm('この単元を削除しますか？')) return;
       unitsData = unitsData.filter(u => u.id !== unitId);
       if (state.editingUnitId === unitId) resetUnitForm();
       recalculateAllUnitProgress();
@@ -3247,6 +3268,7 @@
     }
 
     function clearAllPresetEvents() {
+      if (!confirm('登録済みの事前予定をすべて削除しますか？')) return;
       state.presetEvents = [];
       saveAppToStorage();
       renderPresetEventsList();
@@ -3304,7 +3326,7 @@
           tr.className = tInfo.isVacation ? 'bg-amber-50/40' : (isHoliday ? 'bg-rose-50/40' : 'hover:bg-slate-50');
 
           const dateLabel = `${m}/${dt.getDate()}(${dayNames[d]})`;
-          const subTag = tInfo.isVacation ? '休暇' : (isHoliday ? '休' : `第${w}週`);
+          const subTag = tInfo.isVacation ? '休暇' : (isHoliday ? '休' : `第${w}週(${wd?.pattern || 'A'})`);
 
           let rowHtml = `
             <td class="py-1 px-2 border-r border-slate-200 whitespace-nowrap">
