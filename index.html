@@ -151,10 +151,10 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">スマート週案メーカー</h1>
             <span id="header-storage-status" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-              全文表示版
+              下校時刻対応版
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 hidden md:block">書写対応・時間割変更の赤字表示・学期別時数自動集計</p>
+          <p class="text-[11px] text-slate-500 hidden md:block">書写対応・下校時刻管理・時間割変更の赤字表示・学期別時数自動集計</p>
         </div>
       </div>
 
@@ -246,9 +246,10 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">
-            ✓ 全文表示モード有効
-          </span>
+          <button type="button" onclick="switchTab('settings')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition-colors">
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            <span>下校時刻をまとめて入力</span>
+          </button>
           <button type="button" onclick="applyPresetEventsForCurrentWeek()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors">
             <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
             <span>事前行事を反映</span>
@@ -282,6 +283,15 @@
                   <th id="day-header-2" class="w-[18.4%] py-2.5 px-2 text-center border-r border-slate-200"></th>
                   <th id="day-header-3" class="w-[18.4%] py-2.5 px-2 text-center border-r border-slate-200"></th>
                   <th id="day-header-4" class="w-[18.4%] py-2.5 px-2 text-center"></th>
+                </tr>
+                <!-- 下校時刻行（日付と行事の間に追加） -->
+                <tr class="bg-sky-50/50 border-b border-slate-200">
+                  <td class="py-1.5 px-1 text-center text-[10.5px] font-bold text-sky-700 border-r border-slate-200 leading-tight">下校<br>時刻</td>
+                  <td id="dismissal-cell-0" class="p-1 border-r border-slate-200 align-middle"></td>
+                  <td id="dismissal-cell-1" class="p-1 border-r border-slate-200 align-middle"></td>
+                  <td id="dismissal-cell-2" class="p-1 border-r border-slate-200 align-middle"></td>
+                  <td id="dismissal-cell-3" class="p-1 border-r border-slate-200 align-middle"></td>
+                  <td id="dismissal-cell-4" class="p-1 align-middle"></td>
                 </tr>
                 <!-- 行事・休み行 -->
                 <tr class="bg-amber-50/40 border-b border-slate-200">
@@ -531,7 +541,7 @@
     </section>
 
     <!-- ==========================================================
-         VIEW 4: ③ 学期・行事・Excel書式＆データ保存設定
+         VIEW 4: ③ 学期・下校時刻・行事・データ保存設定
          ========================================================== -->
     <section id="view-settings" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -632,61 +642,102 @@
           </div>
         </div>
 
-        <!-- 右：学校の年間計画から全学年・該当学年の行事を一括抽出＆事前登録 -->
-        <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-extrabold text-slate-900">年間行事計画の自動抽出・事前予定登録</h2>
-              <p class="text-xs text-slate-500 mt-0.5">
-                登録した予定は週案ボード上部の<strong>「行事・休み」欄に表示</strong>されます（設定学年：<span id="target-grade-hint" class="font-bold text-brand-600">3年</span>）。
-              </p>
-            </div>
-            <button type="button" onclick="insertSampleAnnualPlan()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">
-              サンプルを試す
-            </button>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+        <!-- 右側：下校時刻リスト入力 ＆ 年間行事計画の自動抽出 -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- ★新規追加：下校時刻リストの一括入力パネル -->
+          <div class="bg-white rounded-3xl p-6 shadow-xs border border-sky-200/90 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-slate-700">① Excel / CSVファイルまたはコピペから一括抽出</span>
-              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                <span>年間計画Excel/CSVを選択</span>
-                <input type="file" accept=".xlsx,.xls,.csv" onchange="handleAnnualPlanFileUpload(this)" class="hidden" />
-              </label>
-            </div>
-            <p class="text-[11px] text-slate-500">
-              対応例：<code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">12/11 お手伝い大作戦 3年②③④</code>
-            </p>
-            <textarea id="annual-plan-paste-text" rows="4" placeholder="年間行事予定表のテキストをここに貼り付け..." class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs leading-relaxed focus:outline-none focus:border-brand-500"></textarea>
-            <button type="button" onclick="parseAndImportAnnualPlanText()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-all">
-              テキストから一括抽出して行事欄へ反映する
-            </button>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/70 space-y-2.5">
-            <div class="text-xs font-extrabold text-amber-900">② 個別に事前予定を追加（週案ボードの「行事・休み」欄に表示されます）</div>
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input type="date" id="preset-event-date" class="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold" />
-              <input type="text" id="preset-event-name" placeholder="行事・予定名" class="sm:col-span-5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium" />
-              <select id="preset-event-type" class="sm:col-span-2 rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-bold">
-                <option value="event">行事・予定</option>
-                <option value="holiday">終日休み</option>
-              </select>
-              <button type="button" onclick="addPresetEvent()" class="sm:col-span-2 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
-                追加
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold mb-1">
+                  <span>週案ボード「日付」と「行事」の間に表示</span>
+                </div>
+                <h2 class="text-lg font-extrabold text-slate-900">下校時刻リストの登録（まとめて貼り付け）</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  「1月19日 13時20分」のように1行ずつ入力して反映を押すと、該当する日の<strong>週案ボード「下校時刻」欄へ自動で入ります</strong>。
+                </p>
+              </div>
+              <button type="button" onclick="insertSampleDismissalTimes()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200">
+                入力例を入れる
               </button>
             </div>
-          </div>
 
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-700">登録済みの事前行事・予定一覧</span>
-              <button type="button" onclick="clearAllPresetEvents()" class="text-[11px] font-bold text-rose-600 hover:underline">
-                すべてクリア
+            <div class="p-4 rounded-2xl bg-sky-50/50 border border-sky-200/80 space-y-3">
+              <p class="text-[11px] text-slate-600">
+                対応書式：<code class="bg-white px-1.5 py-0.5 rounded border border-sky-200">1月19日 13時20分</code> ／ <code class="bg-white px-1.5 py-0.5 rounded border border-sky-200">1/20 14:45</code> ／ <code class="bg-white px-1.5 py-0.5 rounded border border-sky-200">2月3日 15時10分（委員会）</code>
+              </p>
+              <textarea id="dismissal-paste-text" rows="4" placeholder="1月19日 13時20分&#10;1月20日 14時50分&#10;1月21日 15時35分" class="w-full rounded-xl border border-sky-200 bg-white p-2.5 text-xs leading-relaxed focus:outline-none focus:border-sky-500"></textarea>
+              <button type="button" onclick="parseAndImportDismissalTimes()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all">
+                下校時刻リストを週案ボードへ反映する
               </button>
             </div>
-            <div id="preset-events-list" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-700">登録済みの下校時刻一覧</span>
+                <button type="button" onclick="clearAllDismissalTimes()" class="text-[11px] font-bold text-rose-600 hover:underline">
+                  すべてクリア
+                </button>
+              </div>
+              <div id="dismissal-times-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[180px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- 年間行事計画の自動抽出・事前予定登録 -->
+          <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200/80 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">年間行事計画の自動抽出・事前予定登録</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  登録した予定は週案ボード上部の<strong>「行事・休み」欄に表示</strong>されます（設定学年：<span id="target-grade-hint" class="font-bold text-brand-600">3年</span>）。
+                </p>
+              </div>
+              <button type="button" onclick="insertSampleAnnualPlan()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">
+                サンプルを試す
+              </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-700">① Excel / CSVファイルまたはコピペから一括抽出</span>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                  <span>年間計画Excel/CSVを選択</span>
+                  <input type="file" accept=".xlsx,.xls,.csv" onchange="handleAnnualPlanFileUpload(this)" class="hidden" />
+                </label>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                対応例：<code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">12/11 お手伝い大作戦 3年②③④</code>
+              </p>
+              <textarea id="annual-plan-paste-text" rows="4" placeholder="年間行事予定表のテキストをここに貼り付け..." class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs leading-relaxed focus:outline-none focus:border-brand-500"></textarea>
+              <button type="button" onclick="parseAndImportAnnualPlanText()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-all">
+                テキストから一括抽出して行事欄へ反映する
+              </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/70 space-y-2.5">
+              <div class="text-xs font-extrabold text-amber-900">② 個別に事前予定を追加（週案ボードの「行事・休み」欄に表示されます）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input type="date" id="preset-event-date" class="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold" />
+                <input type="text" id="preset-event-name" placeholder="行事・予定名" class="sm:col-span-5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium" />
+                <select id="preset-event-type" class="sm:col-span-2 rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-bold">
+                  <option value="event">行事・予定</option>
+                  <option value="holiday">終日休み</option>
+                </select>
+                <button type="button" onclick="addPresetEvent()" class="sm:col-span-2 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+                  追加
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-700">登録済みの事前行事・予定一覧</span>
+                <button type="button" onclick="clearAllPresetEvents()" class="text-[11px] font-bold text-rose-600 hover:underline">
+                  すべてクリア
+                </button>
+              </div>
+              <div id="preset-events-list" class="space-y-1.5 max-h-[240px] overflow-y-auto pr-1"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -852,6 +903,50 @@
           </button>
           <button type="button" onclick="saveDayEvent()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm">
             登録する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 3: 下校時刻個別編集モーダル
+       ========================================== -->
+  <div id="dismissal-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-sky-50/80 border-b border-sky-200/70 flex items-center justify-between">
+        <div>
+          <span id="dismissal-modal-date" class="text-xs font-bold text-sky-700">1月19日(火) の下校時刻</span>
+          <h3 class="text-base font-bold text-slate-900">下校時刻の入力・変更</h3>
+        </div>
+        <button type="button" onclick="closeDismissalModal()" class="p-2 rounded-xl text-slate-500 hover:bg-sky-100 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">下校時刻（自由表記可）</label>
+          <input type="text" id="dismissal-time-input" placeholder="例：13時20分 / 14:45（短縮）" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="document.getElementById('dismissal-time-input').value='13時20分'" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700">13時20分</button>
+          <button type="button" onclick="document.getElementById('dismissal-time-input').value='14時30分'" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700">14時30分</button>
+          <button type="button" onclick="document.getElementById('dismissal-time-input').value='14時50分'" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700">14時50分</button>
+          <button type="button" onclick="document.getElementById('dismissal-time-input').value='15時35分'" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700">15時35分</button>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button type="button" onclick="removeSingleDismissalTime()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">
+          削除する
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeDismissalModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/60">
+            キャンセル
+          </button>
+          <button type="button" onclick="saveSingleDismissalTime()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-sm">
+            決定する
           </button>
         </div>
       </div>
@@ -1073,6 +1168,7 @@
       startWeekPattern: 'A',
       editingTarget: null,
       editingEventDay: null,
+      editingDismissalDate: null,
       currentEventType: 'event',
       editingUnitId: null,
       terms: {
@@ -1080,6 +1176,7 @@
         term2: { start: '2026-08-25', end: '2026-12-24' },
         term3: { start: '2027-01-07', end: '2027-03-24' }
       },
+      dismissalTimes: {}, // { '2027-01-19': '13時20分', ... }
       presetEvents: [
         { id: 'pe-init-1', date: '2026-10-27', name: '避難訓練', gradeLabel: '全学年', type: 'event' }
       ],
@@ -1247,7 +1344,7 @@
       }
     }
 
-    function updateStorageStatusBadge(savedMode = '全文表示版') {
+    function updateStorageStatusBadge(savedMode = '下校時刻対応版') {
       const weekCount = Object.keys(state.weeks || {}).length;
       const unitCount = (unitsData || []).length;
       const badge = document.getElementById('header-storage-status');
@@ -1267,6 +1364,7 @@
           hoursScope: state.hoursScope,
           startWeekPattern: state.startWeekPattern,
           terms: state.terms,
+          dismissalTimes: state.dismissalTimes,
           presetEvents: state.presetEvents,
           weeks: state.weeks
         },
@@ -1296,7 +1394,7 @@
         saveToCacheStorage(jsonStr)
       ]).then(([idbOk, cacheOk]) => {
         const isPersistent = savedViaLocal || idbOk || cacheOk;
-        const modeLabel = isPersistent ? '全文表示版' : '一時保存';
+        const modeLabel = isPersistent ? '下校時刻対応版' : '一時保存';
         updateStorageStatusBadge(modeLabel);
         const indicator = document.getElementById('last-saved-indicator');
         if (indicator) {
@@ -1375,7 +1473,7 @@
       try {
         const found = await findSavedPayloadFromAnySource();
         if (!found) {
-          updateStorageStatusBadge('全文表示版');
+          updateStorageStatusBadge('下校時刻対応版');
           return false;
         }
         const { parsed, source } = found;
@@ -1398,6 +1496,7 @@
         }
         if (st.startWeekPattern) state.startWeekPattern = st.startWeekPattern;
         if (st.terms) state.terms = st.terms;
+        if (st.dismissalTimes && typeof st.dismissalTimes === 'object') state.dismissalTimes = st.dismissalTimes;
         if (Array.isArray(st.presetEvents)) state.presetEvents = st.presetEvents;
         if (st.weeks && typeof st.weeks === 'object') state.weeks = st.weeks;
 
@@ -1425,7 +1524,7 @@
         if (source === 'legacy') {
           saveAppToStorage();
         }
-        updateStorageStatusBadge('全文表示版');
+        updateStorageStatusBadge('下校時刻対応版');
         return true;
       } catch (e) {
         return false;
@@ -1464,6 +1563,7 @@
           recalculateAllUnitProgress();
           renderTimetableEditor();
           renderUnitList();
+          renderDismissalTimesList();
           renderPresetEventsList();
           switchTab(state.activeTab || 'weekly', false);
           showToast('別端末の保存データを読み込みました');
@@ -1488,6 +1588,135 @@
         if ('caches' in window) await caches.delete(CACHE_NAME);
       } catch (e) {}
       location.reload();
+    }
+
+    // ==========================================
+    // 下校時刻の解析・登録・編集機能
+    // ==========================================
+    function parseAndImportDismissalTimes() {
+      const rawText = document.getElementById('dismissal-paste-text')?.value || '';
+      const schoolYear = parseInt(document.getElementById('setting-year')?.value, 10) || 2026;
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      let count = 0;
+      lines.forEach(line => {
+        const dateMatch = line.match(/(?:(\d{4})[\/\-年])?(\d{1,2})[\/\-月](\d{1,2})日?/);
+        if (!dateMatch) return;
+
+        const m = parseInt(dateMatch[2], 10);
+        const d = parseInt(dateMatch[3], 10);
+        const y = dateMatch[1] ? parseInt(dateMatch[1], 10) : (m <= 3 ? schoolYear + 1 : schoolYear);
+        const ymd = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+        let rest = line.replace(dateMatch[0], '').replace(/^[\s:：・\-〜]+/, '').trim();
+        if (!rest) return;
+
+        // 13:20 のようなコロン表記は 13時20分 に見やすく整形（すでに「時」が入っていればそのまま）
+        rest = rest.replace(/^(\d{1,2}):(\d{2})/, '$1時$2分');
+
+        state.dismissalTimes[ymd] = rest;
+        count++;
+      });
+
+      if (count === 0) {
+        showToast('「1月19日 13時20分」の形式で日付と時刻を入力してください');
+        return;
+      }
+
+      saveAppToStorage();
+      renderDismissalTimesList();
+      renderWeeklyBoard();
+      showToast(`${count}日分の下校時刻を週案ボードへ反映しました`);
+    }
+
+    function insertSampleDismissalTimes() {
+      const el = document.getElementById('dismissal-paste-text');
+      if (!el) return;
+      el.value = [
+        '1月19日 13時20分',
+        '1月20日 14時50分',
+        '1月21日 15時35分',
+        '1月22日 14時50分',
+        '1月23日 14時30分'
+      ].join('\n');
+      showToast('入力例を入れました。「下校時刻リストを週案ボードへ反映する」を押してください');
+    }
+
+    function deleteDismissalTime(ymd) {
+      delete state.dismissalTimes[ymd];
+      saveAppToStorage();
+      renderDismissalTimesList();
+      renderWeeklyBoard();
+      showToast('下校時刻を削除しました');
+    }
+
+    function clearAllDismissalTimes() {
+      state.dismissalTimes = {};
+      saveAppToStorage();
+      renderDismissalTimesList();
+      renderWeeklyBoard();
+      showToast('下校時刻をすべてクリアしました');
+    }
+
+    function renderDismissalTimesList() {
+      const container = document.getElementById('dismissal-times-list');
+      if (!container) return;
+      const entries = Object.entries(state.dismissalTimes || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="col-span-2 text-center py-4 text-xs text-slate-400">登録済みの下校時刻はありません</div>`;
+        return;
+      }
+      container.innerHTML = entries.map(([ymd, timeStr]) => {
+        const parts = ymd.split('-');
+        const label = `${parseInt(parts[1], 10)}月${parseInt(parts[2], 10)}日`;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-sky-50/70 border border-sky-200/80 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-slate-800">${label}</span>
+              <span class="font-bold text-sky-800">${timeStr}</span>
+            </div>
+            <button type="button" onclick="deleteDismissalTime('${ymd}')" class="text-rose-500 hover:text-rose-700 font-bold px-1">削除</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDismissalModal(ymd, labelText) {
+      state.editingDismissalDate = ymd;
+      document.getElementById('dismissal-modal-date').textContent = `${labelText} の下校時刻`;
+      document.getElementById('dismissal-time-input').value = state.dismissalTimes[ymd] || '';
+      document.getElementById('dismissal-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('dismissal-time-input').focus(), 50);
+    }
+
+    function closeDismissalModal() {
+      document.getElementById('dismissal-modal').classList.add('hidden');
+      state.editingDismissalDate = null;
+    }
+
+    function saveSingleDismissalTime() {
+      if (!state.editingDismissalDate) return;
+      const val = document.getElementById('dismissal-time-input').value.trim();
+      if (val) {
+        state.dismissalTimes[state.editingDismissalDate] = val;
+      } else {
+        delete state.dismissalTimes[state.editingDismissalDate];
+      }
+      saveAppToStorage();
+      renderDismissalTimesList();
+      closeDismissalModal();
+      renderWeeklyBoard();
+      showToast('下校時刻を更新しました');
+    }
+
+    function removeSingleDismissalTime() {
+      if (!state.editingDismissalDate) return;
+      delete state.dismissalTimes[state.editingDismissalDate];
+      saveAppToStorage();
+      renderDismissalTimesList();
+      closeDismissalModal();
+      renderWeeklyBoard();
+      showToast('下校時刻を削除しました');
     }
 
     // ==========================================
@@ -1789,7 +2018,7 @@
     }
 
     // ==========================================
-    // 5. 週案ボード描画（全文表示・自動高さ調整対応）
+    // 5. 週案ボード描画（日付→下校時刻→行事→モジュール→授業）
     // ==========================================
     function jumpToTodayWeek() {
       state.currentWeekIndex = getWeekIndexForDate(new Date());
@@ -1941,13 +2170,34 @@
         const ymd = formatDateYMD(dt);
         const tInfo = getTermForDate(dt);
         dayTermInfos.push(tInfo);
+        const dateTitle = `${dt.getMonth() + 1}/${dt.getDate()}(${dayNames[d]})`;
 
         const headerEl = document.getElementById(`day-header-${d}`);
         headerEl.innerHTML = `
-          <div class="text-xs font-extrabold ${tInfo.isVacation ? 'text-amber-700' : 'text-slate-800'}">${dt.getMonth() + 1}/${dt.getDate()}(${dayNames[d]})</div>
+          <div class="text-xs font-extrabold ${tInfo.isVacation ? 'text-amber-700' : 'text-slate-800'}">${dateTitle}</div>
           <div class="text-[10px] font-bold ${tInfo.isVacation ? 'text-amber-600' : 'text-slate-400'}">${tInfo.label}</div>
         `;
 
+        // 下校時刻セル（日付と行事の間）
+        const disCell = document.getElementById(`dismissal-cell-${d}`);
+        const disVal = state.dismissalTimes?.[ymd] || '';
+        if (tInfo.isVacation) {
+          disCell.innerHTML = `<div class="text-center text-[10px] text-slate-300">—</div>`;
+        } else if (disVal) {
+          disCell.innerHTML = `
+            <button type="button" onclick="openDismissalModal('${ymd}', '${dateTitle}')" class="w-full text-center px-1.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-sky-100/90 text-sky-900 border border-sky-200 hover:bg-sky-200/80 transition-colors full-wrap-text">
+              ${disVal}
+            </button>
+          `;
+        } else {
+          disCell.innerHTML = `
+            <button type="button" onclick="openDismissalModal('${ymd}', '${dateTitle}')" class="no-print w-full text-center py-0.5 rounded-lg text-[10px] font-semibold text-slate-400 hover:bg-sky-100/60 hover:text-sky-700 transition-colors">
+              + 下校時刻
+            </button>
+          `;
+        }
+
+        // 行事・休みセル
         const evCell = document.getElementById(`event-cell-${d}`);
         let ev = wd.events?.[d];
         if (!ev && !tInfo.isVacation) {
@@ -1984,6 +2234,7 @@
           `;
         }
 
+        // 朝モジュールセル
         const modCell = document.getElementById(`module-cell-${d}`);
         const isHoliday = ev && ev.type === 'holiday';
         if (tInfo.isVacation || isHoliday || !activeModDays.includes(d)) {
@@ -3153,6 +3404,9 @@
         renderAnnualPlanView();
       } else if (tabName === 'weekly') {
         renderWeeklyBoard();
+      } else if (tabName === 'settings') {
+        renderDismissalTimesList();
+        renderPresetEventsList();
       }
 
       if (shouldSave) {
@@ -3174,13 +3428,16 @@
       const dayNames = ['月', '火', '水', '木', '金'];
 
       const header = ['校時'];
+      const dismissalRow = ['下校時刻'];
       for (let d = 0; d < 5; d++) {
         const dt = new Date(monday);
         dt.setDate(monday.getDate() + d);
+        const ymd = formatDateYMD(dt);
         header.push(`${dt.getMonth() + 1}/${dt.getDate()}(${dayNames[d]})`);
+        dismissalRow.push(state.dismissalTimes?.[ymd] || '');
       }
 
-      const rows = [header];
+      const rows = [header, dismissalRow];
       const modRow = ['朝ﾓｼﾞｭｰﾙ'];
       for (let d = 0; d < 5; d++) {
         const m = wd.modules?.[d];
@@ -3234,6 +3491,7 @@
       saveAppToStorage();
       renderTimetableEditor();
       renderUnitList();
+      renderDismissalTimesList();
       renderPresetEventsList();
       switchTab(state.activeTab || 'weekly', false);
       lucide.createIcons();
