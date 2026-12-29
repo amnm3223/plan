@@ -121,7 +121,7 @@
         margin-bottom: 8px !important;
       }
       #weekly-grid-body td {
-        height: 54px !important;
+        height: auto !important;
         padding: 2px !important;
       }
     }
@@ -264,15 +264,15 @@
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full border-collapse min-w-[780px]">
+            <table class="w-full border-collapse min-w-[780px] table-fixed">
               <thead>
                 <tr class="bg-slate-50/90 border-b border-slate-200">
-                  <th class="w-16 py-3 px-2 text-center text-xs font-bold text-slate-500 border-r border-slate-200">校時</th>
-                  <th id="day-header-0" class="w-[18%] py-2.5 px-2 text-center border-r border-slate-200"></th>
-                  <th id="day-header-1" class="w-[18%] py-2.5 px-2 text-center border-r border-slate-200"></th>
-                  <th id="day-header-2" class="w-[18%] py-2.5 px-2 text-center border-r border-slate-200"></th>
-                  <th id="day-header-3" class="w-[18%] py-2.5 px-2 text-center border-r border-slate-200"></th>
-                  <th id="day-header-4" class="w-[18%] py-2.5 px-2 text-center"></th>
+                  <th class="w-14 py-3 px-1 text-center text-xs font-bold text-slate-500 border-r border-slate-200">校時</th>
+                  <th id="day-header-0" class="w-[18.4%] py-2.5 px-2 text-center border-r border-slate-200"></th>
+                  <th id="day-header-1" class="w-[18.4%] py-2.5 px-2 text-center border-r border-slate-200"></th>
+                  <th id="day-header-2" class="w-[18.4%] py-2.5 px-2 text-center border-r border-slate-200"></th>
+                  <th id="day-header-3" class="w-[18.4%] py-2.5 px-2 text-center border-r border-slate-200"></th>
+                  <th id="day-header-4" class="w-[18.4%] py-2.5 px-2 text-center"></th>
                 </tr>
                 <!-- 行事・休み行 -->
                 <tr class="bg-amber-50/40 border-b border-slate-200">
@@ -1482,7 +1482,7 @@
     }
 
     // ==========================================
-    // 4. 全週初期化・単元連続自動配置エンジン（空ロック解除＆未設定時の自動補完対応）
+    // 4. 全週初期化・単元連続自動配置エンジン
     // ==========================================
     function applySinglePresetEventToWeek(wd, d, preset) {
       wd.events[d] = {
@@ -1623,7 +1623,6 @@
         }
         return;
       }
-      // 空文字で手動上書きロックがかかっている古いデータを自動解除
       if (slot.manualOverride && (!slot.content || slot.content.trim() === '')) {
         slot.manualOverride = false;
       }
@@ -1697,7 +1696,6 @@
           return;
         }
 
-        // 登録済みの全単元の時間数を使い切った場合は、余ったコマが空白に見えないよう未配置表示にする
         if (cur.unitIdx >= matchingUnits.length) {
           slot.unitId = '';
           slot.step = 1;
@@ -1731,7 +1729,6 @@
             continue;
           }
 
-          // 学期期間内なのに中身が完全空欄のまま初期化されていた日があれば基本時間割を自動補完
           let allCellsEmpty = true;
           for (let p = 1; p <= state.maxPeriods; p++) {
             if (wd.cells?.[d]?.[p]?.subjectId) {
@@ -1783,7 +1780,7 @@
     }
 
     // ==========================================
-    // 5. 週案ボード描画・週移動・長期休暇自由入力
+    // 5. 週案ボード描画（全文表示・自動高さ調整対応）
     // ==========================================
     function jumpToTodayWeek() {
       state.currentWeekIndex = getWeekIndexForDate(new Date());
@@ -1966,7 +1963,7 @@
         } else if (ev) {
           const isHol = ev.type === 'holiday';
           evCell.innerHTML = `
-            <button type="button" onclick="openEventModal(${d})" title="${ev.name}" class="w-full text-left px-2 py-1 rounded-lg text-[11px] font-bold ${isHol ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-900 border border-amber-200'} hover:opacity-85 transition-opacity truncate">
+            <button type="button" onclick="openEventModal(${d})" title="${ev.name}" class="w-full text-left px-2 py-1 rounded-lg text-[10.5px] font-bold leading-snug break-words whitespace-normal ${isHol ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-900 border border-amber-200'} hover:opacity-85 transition-opacity">
               ${isHol ? '休：' : ''}${ev.name}
             </button>
           `;
@@ -2000,9 +1997,10 @@
               <button type="button" onclick="openCellModal(${d}, 'module')" class="w-full text-left p-1.5 rounded-xl ${cardBorderClass} hover:shadow-xs transition-all">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-[10px] font-extrabold ${titleTextClass}">${isModChanged ? '★' : ''}${modSub.name}</span>
-                  ${stepText ? `<span class="text-[9px] font-bold px-1 rounded bg-white/80 ${isModChanged ? 'text-red-600' : 'text-slate-600'}">${stepText}</span>` : ''}
+                  ${stepText ? `<span class="text-[9px] font-bold px-1 rounded bg-white/80 ${isModChanged ? 'text-red-600' : 'text-slate-600'} shrink-0">${stepText}</span>` : ''}
                 </div>
-                <div class="text-[10px] ${bodyTextClass} line-clamp-2 mt-0.5 leading-tight">
+                ${modUnit ? `<div class="text-[9.5px] font-bold ${titleTextClass} leading-tight mt-0.5 break-words whitespace-normal">${modUnit.title}</div>` : ''}
+                <div class="text-[10px] ${bodyTextClass} mt-0.5 leading-snug break-words whitespace-normal">
                   ${mod.content || '<span class="text-slate-400">単元未割当</span>'}
                 </div>
               </button>
@@ -2049,11 +2047,11 @@
           }
 
           const td = document.createElement('td');
-          td.className = `p-1.5 ${d < 4 ? 'border-r border-slate-200' : ''} align-top h-[74px]`;
+          td.className = `p-1 ${d < 4 ? 'border-r border-slate-200' : ''} align-top min-h-[68px]`;
 
           const ev = wd.events?.[d];
           if (ev && ev.type === 'holiday') {
-            td.innerHTML = `<div class="h-full flex items-center justify-center rounded-xl bg-rose-50/60 text-[11px] font-bold text-rose-400">休み</div>`;
+            td.innerHTML = `<div class="min-h-[62px] flex items-center justify-center rounded-xl bg-rose-50/60 text-[11px] font-bold text-rose-400">休み</div>`;
             tr.appendChild(td);
             continue;
           }
@@ -2082,20 +2080,20 @@
             const defaultSpecialLabel = sub.id === 'uchikiri' ? '授業打ち切り' : (sub.id === 'gyoji' ? (ev?.name || '行事') : '');
 
             td.innerHTML = `
-              <button type="button" onclick="openCellModal(${d}, ${p})" class="w-full h-full text-left p-2 rounded-2xl ${containerClass} hover:shadow-xs transition-all flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${badgeClass}">${isChangedFromBase ? '★' : ''}${sub.name}</span>
-                  ${stepBadge ? `<span class="text-[10px] font-extrabold ${stepTextClass}">${stepBadge}</span>` : ''}
+              <button type="button" onclick="openCellModal(${d}, ${p})" class="w-full min-h-[62px] text-left p-1.5 rounded-xl ${containerClass} hover:shadow-xs transition-all flex flex-col justify-start">
+                <div class="flex items-center justify-between gap-1 w-full">
+                  <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold leading-none ${badgeClass}">${isChangedFromBase ? '★' : ''}${sub.name}</span>
+                  ${stepBadge ? `<span class="text-[9.5px] font-extrabold leading-none shrink-0 ${stepTextClass}">${stepBadge}</span>` : ''}
                 </div>
-                <div class="mt-1">
-                  ${unit ? `<div class="text-[10px] font-bold ${unitTextClass} truncate">${unit.title}</div>` : ''}
-                  <div class="text-[11px] ${contentTextClass} line-clamp-2 leading-snug">${cell.content || defaultSpecialLabel}</div>
+                <div class="mt-1 w-full">
+                  ${unit ? `<div class="text-[9.5px] font-bold ${unitTextClass} leading-tight break-words whitespace-normal">${unit.title}</div>` : ''}
+                  <div class="text-[10.5px] ${contentTextClass} mt-0.5 leading-snug break-words whitespace-normal">${cell.content || defaultSpecialLabel}</div>
                 </div>
               </button>
             `;
           } else {
             td.innerHTML = `
-              <button type="button" onclick="openCellModal(${d}, ${p})" class="no-print w-full h-full rounded-2xl border border-dashed ${isChangedFromBase ? 'border-red-400 bg-red-50/40 text-red-500' : 'border-slate-200 text-slate-300'} hover:border-brand-300 hover:bg-brand-50/30 flex items-center justify-center hover:text-brand-500 transition-colors">
+              <button type="button" onclick="openCellModal(${d}, ${p})" class="no-print w-full min-h-[62px] rounded-xl border border-dashed ${isChangedFromBase ? 'border-red-400 bg-red-50/40 text-red-500' : 'border-slate-200 text-slate-300'} hover:border-brand-300 hover:bg-brand-50/30 flex items-center justify-center hover:text-brand-500 transition-colors">
                 <span class="text-xs font-bold">${isChangedFromBase ? '空き(変更)' : '+'}</span>
               </button>
             `;
