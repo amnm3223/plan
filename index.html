@@ -96,7 +96,7 @@
               自動保存OK
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 hidden md:block">行事の即時自動反映・単元順の自由並び替え・自動繰り下がり</p>
+          <p class="text-[11px] text-slate-500 hidden md:block">行事欄表示・単元の連続自動配置・自動繰り下がり</p>
         </div>
       </div>
 
@@ -393,7 +393,7 @@
               新規作成に戻る
             </button>
           </div>
-          <p class="text-xs text-slate-500">単元の並び順（右側一覧の「↑」「↓」でいつでも変更可）のとおりに、1時間目から最後の時間まで自動で時間割へ入ります。単元が終わると次の単元の1回目に自動で進みます。</p>
+          <p class="text-xs text-slate-500">単元の並び順（右側一覧の「↑」「↓」でいつでも変更可）のとおりに、1時間目から最後の時間まで自動で時間割へ入ります。途中の日に「1回目」を指定すると、次の日の同じ教科のコマへ「2回目・3回目…」が自動で続きます。</p>
 
           <div class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -561,7 +561,7 @@
             <div>
               <h2 class="text-lg font-extrabold text-slate-900">年間行事計画の自動抽出・事前予定登録</h2>
               <p class="text-xs text-slate-500 mt-0.5">
-                登録・抽出した行事は週案ボードの「行事・休み」欄と対象コマに即時反映されます（設定学年：<span id="target-grade-hint" class="font-bold text-brand-600">3年</span>）。
+                登録した予定は週案ボード上部の<strong>「行事・休み」欄に表示</strong>されます（授業コマへの割り当ては週案ボード上で自由に設定できます／設定学年：<span id="target-grade-hint" class="font-bold text-brand-600">3年</span>）。
               </p>
             </div>
             <button type="button" onclick="insertSampleAnnualPlan()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">
@@ -579,32 +579,24 @@
               </label>
             </div>
             <p class="text-[11px] text-slate-500">
-              対応例：<code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">12/11 お手伝い大作戦 3年②③④</code>（丸数字や「5時間目」、祝日・振替休業日を自動判定）
+              対応例：<code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">12/11 お手伝い大作戦 3年②③④</code>（週案ボードの「行事・休み」欄に表示されます）
             </p>
             <textarea id="annual-plan-paste-text" rows="4" placeholder="年間行事予定表のテキストをここに貼り付け（例：12/11 お手伝い大作戦 3年②③④）..." class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs leading-relaxed focus:outline-none focus:border-brand-500"></textarea>
             <button type="button" onclick="parseAndImportAnnualPlanText()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-all">
-              テキストから一括抽出して週案へ反映する
+              テキストから一括抽出して行事欄へ反映する
             </button>
           </div>
 
           <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/70 space-y-2.5">
-            <div class="text-xs font-extrabold text-amber-900">② 個別に事前予定を追加（追加するとすぐ週案ボードへ反映されます）</div>
+            <div class="text-xs font-extrabold text-amber-900">② 個別に事前予定を追加（週案ボードの「行事・休み」欄に表示されます）</div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <input type="date" id="preset-event-date" class="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold" />
-              <input type="text" id="preset-event-name" placeholder="行事・予定名" class="sm:col-span-4 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium" />
+              <input type="text" id="preset-event-name" placeholder="行事・予定名" class="sm:col-span-5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium" />
               <select id="preset-event-type" class="sm:col-span-2 rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-bold">
-                <option value="event">行事</option>
+                <option value="event">行事・予定</option>
                 <option value="holiday">終日休み</option>
               </select>
-              <select id="preset-event-start" class="sm:col-span-2 rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-bold">
-                <option value="1">1時間目</option>
-                <option value="2">2時間目</option>
-                <option value="3">3時間目</option>
-                <option value="4">4時間目</option>
-                <option value="5" selected>5時間目</option>
-                <option value="6">6時間目</option>
-              </select>
-              <button type="button" onclick="addPresetEvent()" class="sm:col-span-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+              <button type="button" onclick="addPresetEvent()" class="sm:col-span-2 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
                 追加
               </button>
             </div>
@@ -634,7 +626,7 @@
               <span>年間・月間スケジュール一覧</span>
             </div>
             <h2 class="text-xl font-extrabold text-slate-900">④ 年間計画（教科配置の確認＆プルダウン変更）</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">プルダウンから教科や「行（行事）」に変更すると、週案ボードの行事欄にも反映され、その後の同じ教科の単元進度（1時→2時→3時…）が自動で後ろ倒しスライドされます。</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">プルダウンから教科や「行（行事）」に変更すると、その後の同じ教科の単元進度（1時→2時→3時…）が自動で後ろ倒しスライドされます。</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
@@ -707,7 +699,7 @@
 
         <div id="modal-unit-section" class="space-y-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">2. 単元・ドリル（自動配置）</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. 単元・ドリル（ここから次の日へ自動配置）</label>
             <select id="modal-unit-select" onchange="onModalUnitChange()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500"></select>
           </div>
 
@@ -741,7 +733,7 @@
   </div>
 
   <!-- ==========================================
-       MODAL 2: 行事・休み登録モーダル
+       MODAL 2: 行事・休み登録モーダル（上の行事欄のみ表示）
        ========================================== -->
   <div id="event-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -759,7 +751,7 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">種別</label>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setEventType('event')" id="ev-type-event" class="py-2 px-3 rounded-xl text-xs font-bold border border-brand-500 bg-brand-50 text-brand-700">特別行事（授業時間内）</button>
+            <button type="button" onclick="setEventType('event')" id="ev-type-event" class="py-2 px-3 rounded-xl text-xs font-bold border border-brand-500 bg-brand-50 text-brand-700">行事・予定（行事欄に表示）</button>
             <button type="button" onclick="setEventType('holiday')" id="ev-type-holiday" class="py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">終日休み（祝日・振休）</button>
           </div>
         </div>
@@ -769,36 +761,8 @@
           <input type="text" id="event-name-input" placeholder="例：避難訓練 / 遠足 / 授業参観" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-500" />
         </div>
 
-        <div id="event-time-range-row" class="grid grid-cols-2 gap-3">
-          <div>
-            <label id="event-start-label" class="block text-xs font-bold text-slate-700 mb-1">開始校時</label>
-            <select id="event-start-period" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold">
-              <option value="1">1時間目から</option>
-              <option value="2">2時間目から</option>
-              <option value="3">3時間目から</option>
-              <option value="4">4時間目から</option>
-              <option value="5" selected>5時間目から</option>
-              <option value="6">6時間目から</option>
-            </select>
-          </div>
-          <div id="event-duration-col">
-            <label class="block text-xs font-bold text-slate-700 mb-1">コマ数</label>
-            <select id="event-duration" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold">
-              <option value="1">1時間分</option>
-              <option value="2">2時間分</option>
-              <option value="3">3時間分</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2">
-          <label class="flex items-start gap-2.5 cursor-pointer">
-            <input type="checkbox" id="event-shift-units" checked class="mt-0.5 rounded text-brand-600 focus:ring-brand-500" />
-            <div class="text-xs">
-              <span class="font-bold text-indigo-950 block">重なった授業の単元を後ろへ自動繰り下げする</span>
-              <span class="text-indigo-700">同じ教科の次のコマへ単元進度（1時・2時…）が自動で後ろ倒しされます。</span>
-            </div>
-          </label>
+        <div id="event-note-box" class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
+          ※入力した予定は上の<strong>「行事・休み」欄に表示</strong>されます。1〜6時間目の授業コマは自動では書き換わらないため、必要に応じて各コマをクリックして「行事」等へ編集してください。
         </div>
       </div>
 
@@ -811,7 +775,7 @@
             やめる
           </button>
           <button type="button" onclick="saveDayEvent()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm">
-            入れる
+            登録する
           </button>
         </div>
       </div>
@@ -1449,36 +1413,27 @@
     }
 
     // ==========================================
-    // 4. 全週初期化・事前行事の即時自動同期・単元自動繰り下げエンジン
+    // 4. 全週初期化・事前行事の反映・単元連続自動配置エンジン
     // ==========================================
+    /**
+     * 事前行事は週案ボード上部の「行事・休み」欄にのみ表示する。
+     * 「終日休み（holiday）」の場合のみ全コマを休みにし、
+     * 「行事（event）」の場合は1〜6時間目の授業コマには自動で入れない（教師が手動でどの校時か入力する）。
+     */
     function applySinglePresetEventToWeek(wd, d, preset) {
       wd.events[d] = {
         type: preset.type,
         name: preset.name,
-        startPeriod: preset.startPeriod || 1,
-        duration: preset.duration || 1,
         presetId: preset.id
       };
       if (preset.type === 'holiday') {
-        wd.modules[d] = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false };
+        wd.modules[d] = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false, unitAnchor: false };
         for (let p = 1; p <= state.maxPeriods; p++) {
-          wd.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false };
-        }
-      } else {
-        const startP = preset.startPeriod || 1;
-        const dur = preset.duration || 1;
-        for (let p = startP; p < startP + dur; p++) {
-          if (p <= state.maxPeriods) {
-            wd.cells[d][p] = { subjectId: 'gyoji', unitId: '', step: 1, content: preset.name, manualOverride: false };
-          }
+          wd.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false, unitAnchor: false };
         }
       }
     }
 
-    /**
-     * 登録されているすべての事前行事（state.presetEvents）を該当する週の
-     * 「行事・休み」欄および対象コマへ即座に同期する。
-     */
     function syncAllPresetEventsToWeeks(overwriteExisting = true) {
       ensureAllAcademicWeeksInitialized();
       const maxWeek = Math.max(53, state.currentWeekIndex);
@@ -1497,7 +1452,6 @@
 
           if (!overwriteExisting && wd.events[d]) continue;
 
-          // 同じ日に複数行事がある場合は名前を連結し、各時間帯に行事コマを入れる
           if (matchingPresets.length === 1) {
             applySinglePresetEventToWeek(wd, d, matchingPresets[0]);
             appliedCount++;
@@ -1508,22 +1462,10 @@
               applySinglePresetEventToWeek(wd, d, hol);
             } else {
               const combinedName = matchingPresets.map(p => p.name).join('・');
-              const first = matchingPresets[0];
               wd.events[d] = {
                 type: 'event',
-                name: combinedName,
-                startPeriod: first.startPeriod || 1,
-                duration: first.duration || 1
+                name: combinedName
               };
-              matchingPresets.forEach(p => {
-                const sp = p.startPeriod || 1;
-                const dur = p.duration || 1;
-                for (let period = sp; period < sp + dur; period++) {
-                  if (period <= state.maxPeriods) {
-                    wd.cells[d][period] = { subjectId: 'gyoji', unitId: '', step: 1, content: p.name, manualOverride: false };
-                  }
-                }
-              });
             }
             appliedCount++;
           }
@@ -1559,9 +1501,7 @@
           if (preset) {
             weekData.events[d] = {
               type: preset.type,
-              name: preset.name,
-              startPeriod: preset.startPeriod || 1,
-              duration: preset.duration || 1
+              name: preset.name
             };
           }
         }
@@ -1582,10 +1522,6 @@
         for (let p = 1; p <= state.maxPeriods; p++) {
           if (isVacation || isHoliday) {
             weekData.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '' };
-            continue;
-          }
-          if (ev && ev.type === 'event' && p >= ev.startPeriod && p < ev.startPeriod + (ev.duration || 1)) {
-            weekData.cells[d][p] = { subjectId: 'gyoji', unitId: '', step: 1, content: ev.name };
             continue;
           }
           const subId = (tt[p] && tt[p][d]) ? tt[p][d] : '';
@@ -1611,6 +1547,11 @@
       }
     }
 
+    /**
+     * 単元・学習内容を時間順（第1週・月〜金・1校時〜6校時）に自動で連続配置する。
+     * ユーザーが特定の日のコマで「単元と何回目（例：1回目）」を指定（unitAnchor: true）した場合、
+     * そのコマを起点として、翌日以降の同じ教科のコマへ「2回目→3回目→次の単元の1回目…」が自動で続く。
+     */
     function recalculateAllUnitProgress() {
       ensureAllAcademicWeeksInitialized();
 
@@ -1622,13 +1563,24 @@
       const activeModDays = getActiveModuleDays();
       const cursors = {};
 
-      function consumeNextLesson(subjectId, lessonType) {
-        if (!subjectId || subjectId === 'gyoji' || subjectId === 'uchikiri') {
-          return null;
+      function advanceCursor(cur, matchingUnits) {
+        const unit = matchingUnits[cur.unitIdx];
+        if (!unit) return;
+        if (cur.step < unit.lessons.length) {
+          cur.step += 1;
+        } else {
+          cur.unitIdx += 1;
+          cur.step = 1;
+        }
+      }
+
+      function processSlot(slot, subjectId, lessonType) {
+        if (!slot || !subjectId || subjectId === 'gyoji' || subjectId === 'uchikiri') {
+          return;
         }
         const matchingUnits = unitsData.filter(u => u.subjectId === subjectId && (u.type || 'regular') === lessonType);
         if (matchingUnits.length === 0) {
-          return null;
+          return;
         }
 
         const key = `${lessonType}_${subjectId}`;
@@ -1637,22 +1589,42 @@
         }
         const cur = cursors[key];
 
+        // ユーザーがこのコマで特定の単元・回数（例：1時間目）を起点指定した場合、そこから次へ連続させる
+        if (slot.unitAnchor && slot.unitId) {
+          const anchorUnitIdx = matchingUnits.findIndex(u => u.id === slot.unitId);
+          if (anchorUnitIdx !== -1) {
+            const unit = matchingUnits[anchorUnitIdx];
+            const safeStep = Math.max(1, Math.min(slot.step || 1, unit.lessons.length));
+            slot.step = safeStep;
+            if (!slot.manualOverride) {
+              slot.content = unit.lessons[safeStep - 1] || '';
+            }
+            cur.unitIdx = anchorUnitIdx;
+            cur.step = safeStep;
+            advanceCursor(cur, matchingUnits);
+            return;
+          }
+        }
+
+        if (slot.manualOverride) {
+          return;
+        }
+
         if (cur.unitIdx >= matchingUnits.length) {
-          return { exhausted: true };
+          if (slot.unitId) {
+            slot.unitId = '';
+            slot.step = 1;
+            slot.content = '';
+          }
+          return;
         }
 
         const unit = matchingUnits[cur.unitIdx];
         const step = cur.step;
-        const content = unit.lessons[step - 1] || '';
-
-        if (cur.step < unit.lessons.length) {
-          cur.step += 1;
-        } else {
-          cur.unitIdx += 1;
-          cur.step = 1;
-        }
-
-        return { exhausted: false, unitId: unit.id, step, content };
+        slot.unitId = unit.id;
+        slot.step = step;
+        slot.content = unit.lessons[step - 1] || '';
+        advanceCursor(cur, matchingUnits);
       }
 
       for (const w of weekKeys) {
@@ -1673,41 +1645,13 @@
 
           if (activeModDays.includes(d) && wd.modules && wd.modules[d]) {
             const modSlot = wd.modules[d];
-            if (modSlot.subjectId && modSlot.subjectId !== 'gyoji' && modSlot.subjectId !== 'uchikiri') {
-              const matchingUnits = unitsData.filter(u => u.subjectId === modSlot.subjectId && (u.type || 'regular') === 'module');
-              if (matchingUnits.length > 0 && !modSlot.manualOverride) {
-                const next = consumeNextLesson(modSlot.subjectId, 'module');
-                if (next && !next.exhausted) {
-                  modSlot.unitId = next.unitId;
-                  modSlot.step = next.step;
-                  modSlot.content = next.content;
-                } else if (next && next.exhausted && modSlot.unitId) {
-                  modSlot.unitId = '';
-                  modSlot.step = 1;
-                  modSlot.content = '';
-                }
-              }
-            }
+            processSlot(modSlot, modSlot.subjectId, 'module');
           }
 
           for (let p = 1; p <= state.maxPeriods; p++) {
             const cell = wd.cells && wd.cells[d] && wd.cells[d][p];
-            if (!cell || !cell.subjectId) continue;
-            if (cell.subjectId === 'gyoji' || cell.subjectId === 'uchikiri') continue;
-
-            const matchingUnits = unitsData.filter(u => u.subjectId === cell.subjectId && (u.type || 'regular') === 'regular');
-            if (matchingUnits.length > 0 && !cell.manualOverride) {
-              const next = consumeNextLesson(cell.subjectId, 'regular');
-              if (next && !next.exhausted) {
-                cell.unitId = next.unitId;
-                cell.step = next.step;
-                cell.content = next.content;
-              } else if (next && next.exhausted && cell.unitId) {
-                cell.unitId = '';
-                cell.step = 1;
-                cell.content = '';
-              }
-            }
+            if (!cell) continue;
+            processSlot(cell, cell.subjectId, 'regular');
           }
         }
       }
@@ -1764,7 +1708,7 @@
       generateWeekFromTimetable(state.currentWeekIndex);
       saveAppToStorage();
       renderWeeklyBoard();
-      showToast('基本時間割を今週に反映し、単元進度を自動繰り下げ調整しました');
+      showToast('基本時間割を今週に反映し、単元進度を自動調整しました');
     }
 
     function applyPresetEventsForCurrentWeek() {
@@ -1788,19 +1732,8 @@
               const combinedName = matchingPresets.map(p => p.name).join('・');
               wd.events[d] = {
                 type: 'event',
-                name: combinedName,
-                startPeriod: matchingPresets[0].startPeriod || 1,
-                duration: matchingPresets[0].duration || 1
+                name: combinedName
               };
-              matchingPresets.forEach(p => {
-                const sp = p.startPeriod || 1;
-                const dur = p.duration || 1;
-                for (let period = sp; period < sp + dur; period++) {
-                  if (period <= state.maxPeriods) {
-                    wd.cells[d][period] = { subjectId: 'gyoji', unitId: '', step: 1, content: p.name, manualOverride: false };
-                  }
-                }
-              });
             }
           }
           appliedCount++;
@@ -1809,7 +1742,7 @@
       recalculateAllUnitProgress();
       saveAppToStorage();
       renderWeeklyBoard();
-      showToast(appliedCount > 0 ? `${appliedCount}日分の事前行事を反映し、単元を後ろへ繰り下げました` : '今週に該当する事前行事はありません');
+      showToast(appliedCount > 0 ? `${appliedCount}日分の予定を行事欄に反映しました` : '今週に該当する事前予定はありません');
     }
 
     function saveWeeklyFocus(val) {
@@ -1902,12 +1835,20 @@
         `;
 
         const evCell = document.getElementById(`event-cell-${d}`);
-        // wd.events[d] が無くても presetEvents に該当日の行事があれば自動補完
         let ev = wd.events?.[d];
         if (!ev && !tInfo.isVacation) {
-          const preset = state.presetEvents.find(pe => pe.date === ymd);
-          if (preset) {
-            applySinglePresetEventToWeek(wd, d, preset);
+          const matchingPresets = state.presetEvents.filter(pe => pe.date === ymd);
+          if (matchingPresets.length > 0) {
+            if (matchingPresets.length === 1) {
+              applySinglePresetEventToWeek(wd, d, matchingPresets[0]);
+            } else {
+              const hasHoliday = matchingPresets.some(p => p.type === 'holiday');
+              if (hasHoliday) {
+                applySinglePresetEventToWeek(wd, d, matchingPresets.find(p => p.type === 'holiday'));
+              } else {
+                wd.events[d] = { type: 'event', name: matchingPresets.map(p => p.name).join('・') };
+              }
+            }
             ev = wd.events[d];
           }
         }
@@ -1918,7 +1859,7 @@
           const isHol = ev.type === 'holiday';
           evCell.innerHTML = `
             <button type="button" onclick="openEventModal(${d})" title="${ev.name}" class="w-full text-left px-2 py-1 rounded-lg text-[11px] font-bold ${isHol ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-900 border border-amber-200'} hover:opacity-85 transition-opacity truncate">
-              ${isHol ? '休：' : `${ev.startPeriod}限〜 `}${ev.name}
+              ${isHol ? '休：' : ''}${ev.name}
             </button>
           `;
         } else {
@@ -2015,7 +1956,7 @@
                 </div>
                 <div class="mt-1">
                   ${unit ? `<div class="text-[10px] font-bold ${sub.text} truncate">${unit.title}</div>` : ''}
-                  <div class="text-[11px] font-medium text-slate-800 line-clamp-2 leading-snug">${cell.content || (sub.id === 'uchikiri' ? '授業打ち切り' : '')}</div>
+                  <div class="text-[11px] font-medium text-slate-800 line-clamp-2 leading-snug">${cell.content || (sub.id === 'uchikiri' ? '授業打ち切り' : (sub.id === 'gyoji' ? (ev?.name || '行事') : ''))}</div>
                 </div>
               </button>
             `;
@@ -2159,7 +2100,10 @@
         btn.onclick = () => {
           renderModalSubjectGrid(sub.id);
           const isMod = state.editingTarget?.periodOrModule === 'module';
-          populateModalUnits(sub.id, isMod ? 'module' : 'regular', '', 1, '');
+          const wd = state.weeks[state.currentWeekIndex];
+          const dayIdx = state.editingTarget?.dayIdx;
+          const dayEventName = (sub.id === 'gyoji' && dayIdx !== undefined && wd?.events?.[dayIdx]?.name) ? wd.events[dayIdx].name : '';
+          populateModalUnits(sub.id, isMod ? 'module' : 'regular', '', 1, dayEventName);
         };
         grid.appendChild(btn);
       });
@@ -2174,7 +2118,10 @@
 
       if (subjectId === 'uchikiri' || subjectId === 'gyoji') {
         unitSection.classList.add('hidden');
-        contentInput.value = currentContent || (subjectId === 'uchikiri' ? '授業打ち切り' : '');
+        const wd = state.weeks[state.currentWeekIndex];
+        const dayIdx = state.editingTarget?.dayIdx;
+        const dayEventName = (dayIdx !== undefined && wd?.events?.[dayIdx]?.name) ? wd.events[dayIdx].name : '';
+        contentInput.value = currentContent || (subjectId === 'uchikiri' ? '授業打ち切り' : dayEventName);
         return;
       }
       unitSection.classList.remove('hidden');
@@ -2235,36 +2182,37 @@
       const unit = unitsData.find(u => u.id === unitId);
       const defaultLessonContent = unit ? (unit.lessons[step - 1] || '') : '';
       const isCustomManual = (!unitId && content !== '') || (unitId && content !== defaultLessonContent);
+      // 単元を選択して決定した場合、このコマを起点（anchor）にして次の日以降へ2回目・3回目…を自動連続させる
+      const isUnitAnchor = Boolean(unitId);
 
-      const payload = { subjectId, unitId, step, content, manualOverride: isCustomManual };
+      const payload = {
+        subjectId,
+        unitId,
+        step,
+        content,
+        manualOverride: isCustomManual,
+        unitAnchor: isUnitAnchor
+      };
+
       if (periodOrModule === 'module') {
         wd.modules[dayIdx] = payload;
       } else {
         const periodNum = parseInt(periodOrModule, 10);
         wd.cells[dayIdx][periodNum] = payload;
-        // コマを「行事」にした場合、上の「行事・休み」欄にも反映
-        if (subjectId === 'gyoji' && !wd.events[dayIdx]) {
-          wd.events[dayIdx] = {
-            type: 'event',
-            name: content || '特別行事',
-            startPeriod: periodNum,
-            duration: 1
-          };
-        }
       }
 
       recalculateAllUnitProgress();
       saveAppToStorage();
       closeCellModal();
       renderWeeklyBoard();
-      showToast('コマを更新し、単元の順番を自動繰り下げ調整しました');
+      showToast(isUnitAnchor ? '設定した単元から次の日以降へ自動で続きを配置しました' : 'コマを更新し、単元の順番を自動調整しました');
     }
 
     function clearCellData() {
       if (!state.editingTarget) return;
       const wd = state.weeks[state.currentWeekIndex];
       const { dayIdx, periodOrModule } = state.editingTarget;
-      const empty = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false };
+      const empty = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false, unitAnchor: false };
       if (periodOrModule === 'module') {
         wd.modules[dayIdx] = empty;
       } else {
@@ -2277,7 +2225,7 @@
       showToast('コマを空にし、単元の順番を自動調整しました');
     }
 
-    // 行事モーダル
+    // 行事モーダル（上の行事・休み欄にのみ反映）
     function openEventModal(dayIdx) {
       const wd = state.weeks[state.currentWeekIndex];
       state.editingEventDay = dayIdx;
@@ -2290,8 +2238,6 @@
       const existing = wd.events?.[dayIdx];
       setEventType(existing ? existing.type : 'event');
       document.getElementById('event-name-input').value = existing ? existing.name : '';
-      document.getElementById('event-start-period').value = existing ? String(existing.startPeriod || 5) : '5';
-      document.getElementById('event-duration').value = existing ? String(existing.duration || 1) : '1';
 
       document.getElementById('event-modal').classList.remove('hidden');
     }
@@ -2305,15 +2251,12 @@
       state.currentEventType = type;
       const btnEv = document.getElementById('ev-type-event');
       const btnHol = document.getElementById('ev-type-holiday');
-      const rangeRow = document.getElementById('event-time-range-row');
       if (type === 'event') {
         btnEv.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-brand-500 bg-brand-50 text-brand-700';
         btnHol.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
-        rangeRow.classList.remove('hidden');
       } else {
         btnHol.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-rose-500 bg-rose-50 text-rose-700';
         btnEv.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
-        rangeRow.classList.add('hidden');
       }
     }
 
@@ -2322,33 +2265,21 @@
       const wd = state.weeks[state.currentWeekIndex];
       const d = state.editingEventDay;
       const name = document.getElementById('event-name-input').value.trim() || (state.currentEventType === 'holiday' ? '休業日' : '特別行事');
-      const startPeriod = parseInt(document.getElementById('event-start-period').value, 10) || 1;
-      const duration = parseInt(document.getElementById('event-duration').value, 10) || 1;
-      const shouldShift = document.getElementById('event-shift-units')?.checked ?? true;
 
-      wd.events[d] = { type: state.currentEventType, name, startPeriod, duration };
+      wd.events[d] = { type: state.currentEventType, name };
 
       if (state.currentEventType === 'holiday') {
-        wd.modules[d] = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false };
+        wd.modules[d] = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false, unitAnchor: false };
         for (let p = 1; p <= state.maxPeriods; p++) {
-          wd.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false };
+          wd.cells[d][p] = { subjectId: '', unitId: '', step: 1, content: '', manualOverride: false, unitAnchor: false };
         }
-      } else {
-        for (let p = startPeriod; p < startPeriod + duration; p++) {
-          if (p <= state.maxPeriods) {
-            wd.cells[d][p] = { subjectId: 'gyoji', unitId: '', step: 1, content: name, manualOverride: false };
-          }
-        }
-      }
-
-      if (shouldShift) {
         recalculateAllUnitProgress();
       }
 
       saveAppToStorage();
       closeEventModal();
       renderWeeklyBoard();
-      showToast(shouldShift ? '行事を登録し、重なった授業の単元を後ろへ自動繰り下げしました' : '行事・予定を登録しました');
+      showToast(state.currentEventType === 'holiday' ? '終日休みを登録し、単元を後ろへ繰り下げました' : '上の行事欄に予定を表示しました');
     }
 
     function removeDayEvent() {
@@ -2359,15 +2290,17 @@
       dt.setDate(monday.getDate() + state.editingEventDay);
       const ymd = formatDateYMD(dt);
 
-      // 該当日の事前行事からも削除して再出現を防ぐ
+      const wasHoliday = wd.events[state.editingEventDay]?.type === 'holiday';
       state.presetEvents = state.presetEvents.filter(pe => pe.date !== ymd);
       delete wd.events[state.editingEventDay];
-      generateWeekFromTimetable(state.currentWeekIndex);
+      if (wasHoliday) {
+        generateWeekFromTimetable(state.currentWeekIndex);
+      }
       saveAppToStorage();
       renderPresetEventsList();
       closeEventModal();
       renderWeeklyBoard();
-      showToast('行事を削除し、元の時間割と単元順に戻しました');
+      showToast('行事を削除しました');
     }
 
     // ==========================================
@@ -2652,7 +2585,7 @@
     }
 
     // ==========================================
-    // 10. ③ 学期設定 & 年間行事一括抽出（即時週案反映）
+    // 10. ③ 学期設定 & 年間行事一括抽出（上の行事欄のみ反映）
     // ==========================================
     function updateMetaDisplay() {
       const y = document.getElementById('setting-year')?.value || '2026';
@@ -2684,7 +2617,6 @@
       const schoolYear = parseInt(document.getElementById('setting-year')?.value, 10) || 2026;
       const targetGrade = parseInt(document.getElementById('setting-grade')?.value, 10) || 3;
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const circleMap = { '①': 1, '②': 2, '③': 3, '④': 4, '⑤': 5, '⑥': 6 };
 
       const extracted = [];
       lines.forEach(line => {
@@ -2706,26 +2638,10 @@
         }
         const gradeLabel = isAllGrades ? '全学年' : `${targetGrade}年`;
 
-        let startPeriod = 1;
-        let duration = 1;
-        const circles = [...line.matchAll(/[①②③④⑤⑥]/g)].map(cm => circleMap[cm[0]]);
-        if (circles.length > 0) {
-          startPeriod = Math.min(...circles);
-          duration = Math.max(...circles) - startPeriod + 1;
-        } else {
-          const periodMatch = line.match(/([1-6１-６])(?:時間目|校時)/);
-          if (periodMatch) {
-            const pch = periodMatch[1];
-            startPeriod = '１２３４５６'.includes(pch) ? '１２３４５６'.indexOf(pch) + 1 : parseInt(pch, 10);
-          }
-        }
-
         const isHoliday = /祝日|振替休業|振休|国民の休日|開校記念日|天皇誕生日|春分の日|秋分の日|山の日|海の日|敬老の日|スポーツの日|文化の日|勤労感謝の日|昭和の日|憲法記念日|みどりの日|こどもの日|成人の日|建国記念の日/.test(line);
 
         let cleanName = line
           .replace(dateMatch[0], '')
-          .replace(/[①②③④⑤⑥〜～\-]/g, ' ')
-          .replace(/([1-6１-６])(?:時間目|校時)/g, '')
           .replace(/全学年|全校|[1-6１-６]年/g, '')
           .replace(/\s+/g, ' ')
           .trim();
@@ -2736,9 +2652,7 @@
           date: ymd,
           name: cleanName,
           gradeLabel,
-          type: isHoliday ? 'holiday' : 'event',
-          startPeriod,
-          duration
+          type: isHoliday ? 'holiday' : 'event'
         });
       });
 
@@ -2759,14 +2673,13 @@
       });
       state.presetEvents.sort((a, b) => a.date.localeCompare(b.date));
 
-      // 抽出した行事を全週の週案ボード「行事・休み」欄と該当コマへ即時反映＆単元自動繰り下げ
       syncAllPresetEventsToWeeks(true);
       recalculateAllUnitProgress();
 
       saveAppToStorage();
       renderPresetEventsList();
       renderWeeklyBoard();
-      showToast(`${items.length}件の行事を週案ボードへ即時反映し、単元を繰り下げました`);
+      showToast(`${items.length}件の予定を週案ボード上部の行事欄へ表示しました`);
     }
 
     function handleAnnualPlanFileUpload(input) {
@@ -2803,16 +2716,15 @@
         `1/11 成人の日（祝日）`,
         `2/19 授業参観・懇談会 全学年⑤`
       ].join('\n');
-      showToast('サンプルを入力しました。「テキストから一括抽出して週案へ反映する」を押してください');
+      showToast('サンプルを入力しました。「テキストから一括抽出して行事欄へ反映する」を押してください');
     }
 
     function addPresetEvent() {
       const date = document.getElementById('preset-event-date').value;
       const name = document.getElementById('preset-event-name').value.trim();
       const type = document.getElementById('preset-event-type').value;
-      const startPeriod = parseInt(document.getElementById('preset-event-start').value, 10) || 1;
       if (!date || !name) {
-        showToast('日付と行事名を入力してください');
+        showToast('日付と行事・予定名を入力してください');
         return;
       }
       state.presetEvents.push({
@@ -2820,13 +2732,10 @@
         date,
         name,
         gradeLabel: '個別',
-        type,
-        startPeriod,
-        duration: 1
+        type
       });
       state.presetEvents.sort((a, b) => a.date.localeCompare(b.date));
 
-      // 追加した行事を即座に週案ボードの「行事・休み」欄と対象コマへ反映
       syncAllPresetEventsToWeeks(true);
       recalculateAllUnitProgress();
 
@@ -2834,7 +2743,7 @@
       renderPresetEventsList();
       renderWeeklyBoard();
       document.getElementById('preset-event-name').value = '';
-      showToast('行事を週案ボードへ反映し、単元を自動繰り下げしました');
+      showToast('予定を週案ボードの「行事・休み」欄に表示しました');
     }
 
     function deletePresetEvent(id) {
@@ -2849,7 +2758,9 @@
             dt.setDate(monday.getDate() + d);
             if (formatDateYMD(dt) === target.date) {
               delete state.weeks[wIdx].events[d];
-              buildSingleWeekStructure(wIdx);
+              if (target.type === 'holiday') {
+                buildSingleWeekStructure(wIdx);
+              }
             }
           }
         }
@@ -2859,7 +2770,7 @@
       saveAppToStorage();
       renderPresetEventsList();
       renderWeeklyBoard();
-      showToast('事前行事を削除し、週案ボードを更新しました');
+      showToast('事前予定を削除し、週案ボードを更新しました');
     }
 
     function clearAllPresetEvents() {
@@ -2881,7 +2792,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-extrabold text-slate-800">${pe.date}</span>
             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${pe.type === 'holiday' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">
-              ${pe.type === 'holiday' ? '終日休み' : `${pe.startPeriod}限〜(${pe.duration || 1}コマ)`}
+              ${pe.type === 'holiday' ? '終日休み' : '行事欄表示'}
             </span>
             <span class="font-bold text-slate-700">${pe.name}</span>
           </div>
@@ -2979,8 +2890,9 @@
         subjectId: newSubId,
         unitId: '',
         step: 1,
-        content: newSubId === 'gyoji' ? '行事' : '',
-        manualOverride: false
+        content: newSubId === 'gyoji' ? (wd.events?.[dayIdx]?.name || '行事') : '',
+        manualOverride: false,
+        unitAnchor: false
       };
 
       if (isMod) {
@@ -2988,14 +2900,6 @@
       } else {
         const periodNum = parseInt(periodOrMod, 10);
         wd.cells[dayIdx][periodNum] = payload;
-        if (newSubId === 'gyoji' && !wd.events[dayIdx]) {
-          wd.events[dayIdx] = {
-            type: 'event',
-            name: '行事',
-            startPeriod: periodNum,
-            duration: 1
-          };
-        }
       }
 
       recalculateAllUnitProgress();
